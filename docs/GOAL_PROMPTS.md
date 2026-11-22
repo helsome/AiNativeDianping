@@ -15,7 +15,7 @@
 - 本地目录：`/Users/helson/.t3/projects/opendots/AiNativeDianping`
 - GitHub 仓库与 Issues：`https://github.com/helsome/AiNativeDianping/issues`（`#1`–`#18`）
 - 总控与 DAG 编排：`DEVELOP.md`、`docs/ARCHITECTURE_AND_PLAN.md`、`AGENTS.md`、`CLAUDE.md`
-- 历史核查基线：`b996d7c`（开始时请先检查 `git status`、`git log -n 5` 与 GitHub Issue 最新开启状态，自动从首个未完成 Issue 续跑）
+- 历史核查基线：`origin/main` 最新提交（开始时请先检查 `git status`、`git log -n 5` 与 GitHub Issue 最新开启状态，自动从首个未完成 Issue 续跑）
 
 先做：
 1. 阅读 `AGENTS.md`、`DEVELOP.md`、`docs/ARCHITECTURE_AND_PLAN.md` 与 `.agents/skills/poteto-mode/SKILL.md`（若在 Claude Code 中运行，先读 `.agents/docs/harness/claude-code.md`）。
@@ -91,3 +91,12 @@
 4. 外环自进化：运行 `/maintain-verification-skill` 更新 `.agents/skills/verify-dianping/features/` 验证地图并全量实机复验，确认零回归；
 5. 收口交付：提交推送代码、更新 `DEVELOP.md` 历程、关闭 GitHub Issue，并向我汇报实机证据路径与最终变更。
 ```
+
+---
+
+## 四、使用前检查与小贴士
+
+- **启动前先开 Docker Desktop**：确保 `#1`/`#2`/`#3` 能够直接拉起 MySQL 8、Redis 7、RabbitMQ 3、PostgreSQL 16 与 Java 容器完成实机验证。
+- **想分两段推进**：先用「第二套 · 稳健分波接力版」打穿 Wave 0–2 统一 AI 基座（`#1`–`#7`），验收通过后再用「第一套 · 全量一条龙版」从 `#8` 续跑到 `#18`。
+- **任何新点子走许愿池**：直接套用「第三套 · 许愿池自进化模板」，保证自动落入统一 `ai-core` 与 `pstack` 双环验证，不打零散补丁。
+

@@ -2,7 +2,7 @@
 
 > **开发范式**：**Issue-Driven（任务图驱动） + `pstack` 双环自进化验证（Inner Loop 实机举证 + Outer Loop 验证地图自演化）**  
 > **私有协同仓库**：`https://github.com/helsome/AiNativeDianping`  
-> **架构总纲**：[`docs/ARCHITECTURE_AND_PLAN.md`](docs/ARCHITECTURE_AND_PLAN.md)  
+> **架构总纲**：[`docs/ARCHITECTURE_AND_PLAN.md`](docs/ARCHITECTURE_AND_PLAN.md) ｜ **Goal 一条龙提示词包**：[`docs/GOAL_PROMPTS.md`](docs/GOAL_PROMPTS.md) ｜ **交互式 DAG 视图**：[`docs/issue-dag.html`](docs/issue-dag.html)  
 > **内置 Agent 技能库**：`.agents/skills/`（已通过符号链接同步至 `.cursor/skills/` 与 `.claude/skills/`，内置全部 58 个官方 `pstack` 技能 + 项目级 `verify-dianping`）
 
 ---
@@ -177,5 +177,6 @@ flowchart TD
 | 日期 | 阶段 / Issue | Commit / 动作 | 核心产出与验证证据 | 状态 |
 |---|---|---|---|---|
 | **2026-11-23** | Bootstrap | `4da0ed8` | 建立私有仓库 `helsome/AiNativeDianping`；导入 `haopengmai/dianping` 至 `apps/dianping-java`；剥离 Windows `nginx.exe`；脱敏 `MailUtils.java` 硬编码授权码；落盘 `docs/ARCHITECTURE_AND_PLAN.md`（1 基座 × 5 策略 × 10 场景） | ✅ Done |
-| **2026-11-23** | Issue DAG & pstack | 本次提交 | 注入官方 `pstack` 全套 58 个技能（`.agents/` + `.cursor/` + `.claude/` 符号链接）；初始化 `verify-dianping` v0 骨架与 `AGENTS.md`/`CLAUDE.md`；在 GitHub 建齐 18 个结构化标签与 `#1`–`#18` DAG 编排 Issue；创建总控 `DEVELOP.md` | ✅ Done |
+| **2026-11-23** | Issue DAG & pstack | `b996d7c` | 注入官方 `pstack` 全套 58 个技能（`.agents/` + `.cursor/` + `.claude/` 符号链接）；初始化 `verify-dianping` v0 骨架与 `AGENTS.md`/`CLAUDE.md`；在 GitHub 建齐 18 个结构化标签与 `#1`–`#18` DAG 编排 Issue；创建总控 `DEVELOP.md` | ✅ Done |
+| **2026-11-23** | Goal Pack & DAG HTML | `f4d0ec5` → 当前 | 新增 `docs/GOAL_PROMPTS.md`（全量一条龙 / 分波接力 / 许愿池 3 套 Goal 提示词）与浏览器可交互 DAG 视图 `docs/issue-dag.html` | ✅ Done |
 | *待推进* | Wave 0 (`#1 → #2 → #3`) | — | Monorepo 骨架 + Docker Compose + Java 7 Bug 修复 + `verify-dianping` v1 实机自证 | ⬜ Next |

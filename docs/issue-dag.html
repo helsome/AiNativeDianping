@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AiNativeDianping Issue DAG 编排图</title>
+<style>
+  :root {
+    --background: #0d1117;
+    --foreground: #e6edf3;
+    --muted-foreground: #8b949e;
+    --card: #161b22;
+    --secondary: #21262d;
+    --secondary-foreground: #e6edf3;
+    --border: #30363d;
+    --primary: #58a6ff;
+    --ring: #58a6ff;
+    --destructive: #f85149;
+    --destructive-surface: rgba(248, 81, 73, 0.14);
+    --success: #3fb950;
+    --accent-surface: rgba(63, 185, 80, 0.14);
+    --warning: #d29922;
+    --warning-surface: rgba(210, 153, 34, 0.14);
+    --info: #58a6ff;
+    --chart-4: #a371f7;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --background: #ffffff;
+      --foreground: #1f2328;
+      --muted-foreground: #656d76;
+      --card: #f6f8fa;
+      --secondary: #eaeef2;
+      --secondary-foreground: #1f2328;
+      --border: #d0d7de;
+      --primary: #0969da;
+      --ring: #0969da;
+      --destructive: #cf222e;
+      --destructive-surface: rgba(207, 34, 46, 0.1);
+      --success: #1a7f37;
+      --accent-surface: rgba(26, 127, 55, 0.1);
+      --warning: #9a6700;
+      --warning-surface: rgba(154, 103, 0, 0.1);
+      --info: #0969da;
+      --chart-4: #8250df;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--background);
+    max-width: 1040px;
+    margin: 24px auto;
+    padding: 0 16px 32px;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--foreground);
+    line-height: 1.45;
+  }
+  .dag-root {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    font-size: 12px;
+  }
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .dot-serial { background: var(--destructive); }
+  .dot-parallel { background: var(--success, var(--chart-2)); }
+  .dot-verify { background: var(--chart-4, var(--accent)); }
+  .hint-text {
+    color: var(--muted-foreground);
+    font-size: 11px;
+  }
+  .wave-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+  .wave-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .wave-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wave-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .wave-badge {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--secondary);
+    color: var(--secondary-foreground, var(--foreground));
+  }
+  .mode-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .mode-serial {
+    background: var(--destructive-surface, rgba(239,68,68,0.12));
+    color: var(--destructive);
+    border-color: var(--destructive);
+  }
+  .mode-parallel {
+    background: var(--accent-surface, rgba(16,185,129,0.12));
+    color: var(--success, var(--chart-2));
+    border-color: var(--success, var(--chart-2));
+  }
+  .mode-mix {
+    background: var(--warning-surface, rgba(245,158,11,0.12));
+    color: var(--warning);
+    border-color: var(--warning);
+  }
+  .nodes-grid {
+    display: grid;
+    gap: 8px;
+  }
+  .cols-1 { grid-template-columns: 1fr; }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media (max-width: 640px) {
+    .cols-3, .cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 420px) {
+    .cols-2, .cols-3, .cols-5 { grid-template-columns: 1fr; }
+  }
+  .node-card {
+    background: var(--background);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    color: var(--foreground);
+    width: 100%;
+    font-family: inherit;
+  }
+  .node-card:hover {
+    transform: translateY(-1px);
+  }
+  .node-serial { border-left: 4px solid var(--destructive); }
+  .node-parallel { border-left: 4px solid var(--success, var(--chart-2)); }
+  .node-verify { border-left: 4px solid var(--chart-4, var(--accent)); }
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .issue-id {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .node-name {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .node-meta {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    line-height: 1.3;
+  }
+  .node-deps {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin: -4px 0;
+  }
+  .flow-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  /* Interactive highlight states */
+  .dimmed { opacity: 0.28; }
+  .is-selected {
+    border-color: var(--ring, var(--primary)) !important;
+    box-shadow: 0 0 0 2px var(--ring, var(--primary));
+    opacity: 1 !important;
+  }
+  .is-upstream {
+    border-color: var(--warning) !important;
+    opacity: 1 !important;
+  }
+  .is-downstream {
+    border-color: var(--info, var(--chart-1)) !important;
+    opacity: 1 !important;
+  }
+  .inspector {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 10px 14px;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .inspector-detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .pill-up { color: var(--warning); font-weight: 600; font-family: var(--font-mono, monospace); }
+  .pill-down { color: var(--info, var(--chart-1)); font-weight: 600; font-family: var(--font-mono, monospace); }
+  .reset-btn {
+    background: var(--secondary);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<div class="dag-root">
+  <div class="legend-bar">
+    <div class="legend-items">
+      <span class="legend-chip"><span class="dot dot-serial"></span>串行门禁（不可跳过）</span>
+      <span class="legend-chip"><span class="dot dot-parallel"></span>同波并行（目录隔离零冲突）</span>
+      <span class="legend-chip"><span class="dot dot-verify"></span>pstack 实机验证/自进化</span>
+    </div>
+    <span class="hint-text">点击任意 Issue 卡片高亮上下游依赖链</span>
+  </div>
+
+  <div class="wave-list" id="waveList">
+    <!-- Wave 0 -->
+    <div class="wave-row">
+      <div class="wave-header">
+        <div class="wave-title"><span class="wave-badge">Wave 0</span>基础底座、Java 缺陷清理与验证尺子起跑</div>
+        <span class="mode-pill mode-serial">⚠️ 强串行 #1 → #2 → #3</span>
+      </div>
+      <div class="nodes-grid cols-3">
+        <button class="node-card node-serial" data-id="1">
+          <div class="node-top"><span class="issue-id">#1</span><span class="tag">Infra</span></div>
+          <div class="node-name">Monorepo + Contracts + Docker</div>
+          <div class="node-meta">Workspace / MySQL+Redis+MQ+PG</div>
+          <div class="node-deps">前置: 无 → 解锁: #2,#5,#6</div>
+        </button>
+        <button class="node-card node-serial" data-id="2">
+          <div class="node-top"><span class="issue-id">#2</span><span class="tag">Java Fix</span></div>
+          <div class="node-name">Java 7 处 Bug 修复 + GEO 预热</div>
+          <div class="node-meta">Feed/缓存/Lua/签到/MQ/种子数据</div>
+          <div class="node-deps">前置: #1 → 解锁: #3,#4</div>
+        </button>
+        <button class="node-card node-verify" data-id="3">
+          <div class="node-top"><span class="issue-id">#3</span><span class="tag">pstack 内环</span></div>
+          <div class="node-name">verify-dianping v1 实机自证</div>
+          <div class="node-meta">launch / doctor / drive / cleanup</div>
+          <div class="node-deps">前置: #2 → 全程举证基线</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span class="flow-line"></span><span>↓ 解锁 Wave 1（#5/#6 随 #1 启动，#4 随 #2 启动）</span><span class="flow-line"></span></div>
+
+    <!-- Wave 1 -->
+    <div class="wave-row">
+      <div class="wave-header">
+        <div class="wave-title"><span class="wave-badge">Wave 1</span>Java 极薄契约 &amp; AI Core 基础设施</div>
+        <span class="mode-pill mode-parallel">⚡ 3 路全并行（零文件冲突）</span>
+      </div>
+      <div class="nodes-grid cols-3">
+        <button class="node-card node-parallel" data-id="4">
+          <div class="node-top"><span class="issue-id">#4</span><span class="tag">Java 契约</span></div>
+          <div class="node-name">6 项薄契约 + MQ 领域事件</div>
+          <div class="node-meta">HMAC / shop/search / 查单 / 评论 / MQ</div>
+          <div class="node-deps">前置: #2 → 汇合: #7</div>
+        </button>
+        <button class="node-card node-parallel" data-id="5">
+          <div class="node-top"><span class="issue-id">#5</span><span class="tag">AI 治理</span></div>
+          <div class="node-name">Gateway / Budget / Ledger / Policy</div>
+          <div class="node-meta">Pi AI / 降级熔断 / 双事务 / Langfuse</div>
+          <div class="node-deps">前置: #1 → 汇合: #7</div>
+        </button>
+        <button class="node-card node-parallel" data-id="6">
+          <div class="node-top"><span class="issue-id">#6</span><span class="tag">记忆/知识</span></div>
+          <div class="node-name">Mem0 + WeKnora 版本 Wiki</div>
+          <div class="node-meta">SHA-256隔离 / in_flight / 64位哈希Gap</div>
+          <div class="node-deps">前置: #1 → 汇合: #7</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span class="flow-line"></span><span>↓ 三路汇合装配统一执行内核</span><span class="flow-line"></span></div>
+
+    <!-- Wave 2 -->
+    <div class="wave-row">
+      <div class="wave-header">
+        <div class="wave-title"><span class="wave-badge">Wave 2</span>统一执行内核汇合层（1 基座 × 5 策略引擎）</div>
+        <span class="mode-pill mode-serial">⚠️ 串行汇合门禁 #7</span>
+      </div>
+      <div class="nodes-grid cols-1">
+        <button class="node-card node-serial" data-id="7">
+          <div class="node-top"><span class="issue-id">#7</span><span class="tag">AI Kernel + MCP + SSE</span></div>
+          <div class="node-name">ToolRegistry/MCP Bridge + SceneManifest + 5 大 Strategy Engines + IntentRouter + ai-service(8082)</div>
+          <div class="node-meta">FastToolRoute · GroundedAgentLoop · GuardedHitlTx · AsyncEventPipeline · MultiAgentOrchestrator（同步触发 maintain-verification-skill）</div>
+          <div class="node-deps">前置: #4,#5,#6 → 解锁 Wave 3 全 5 路并行 + #13 + #15</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span class="flow-line"></span><span>↓ 声明式 SceneManifest 全面并发开工</span><span class="flow-line"></span></div>
+
+    <!-- Wave 3 -->
+    <div class="wave-row">
+      <div class="wave-header">
+        <div class="wave-title"><span class="wave-badge">Wave 3</span>C 端全量与异步事件 AI 场景</div>
+        <span class="mode-pill mode-parallel">⚡ 5 路全并行（独立 scenes/ 目录）</span>
+      </div>
+      <div class="nodes-grid cols-5">
+        <button class="node-card node-parallel" data-id="8">
+          <div class="node-top"><span class="issue-id">#8</span><span class="tag">Fast</span></div>
+          <div class="node-name">S1 1km找店 + S4 签到</div>
+          <div class="node-meta">GEO 1跳 / Bitmap</div>
+          <div class="node-deps">前置: #7</div>
+        </button>
+        <button class="node-card node-parallel" data-id="9">
+          <div class="node-top"><span class="issue-id">#9</span><span class="tag">HITL</span></div>
+          <div class="node-name">S3 秒杀 + S9 排障</div>
+          <div class="node-meta">锁券/不确定态/限流</div>
+          <div class="node-deps">前置: #7</div>
+        </button>
+        <button class="node-card node-parallel" data-id="10">
+          <div class="node-top"><span class="issue-id">#10</span><span class="tag">Loop</span></div>
+          <div class="node-name">S2 多约束组局排雷</div>
+          <div class="node-meta">Mem0 + 哈希 + Gap</div>
+          <div class="node-deps">前置: #7</div>
+        </button>
+        <button class="node-card node-parallel" data-id="11">
+          <div class="node-top"><span class="issue-id">#11</span><span class="tag">Social</span></div>
+          <div class="node-name">S5 Feed + S6 探店</div>
+          <div class="node-meta">ZSet简报/核销发帖</div>
+          <div class="node-deps">前置: #7</div>
+        </button>
+        <button class="node-card node-parallel" data-id="12">
+          <div class="node-top"><span class="issue-id">#12</span><span class="tag">Async</span></div>
+          <div class="node-name">S7 MQ风控+Wiki</div>
+          <div class="node-meta">水军审计/哈希刷新</div>
+          <div class="node-deps">前置: #7</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span class="flow-line"></span><span>↓ 解锁 B 端 Multi-Agent 与全栈前端</span><span class="flow-line"></span></div>
+
+    <!-- Wave 4 -->
+    <div class="wave-row">
+      <div class="wave-header">
+        <div class="wave-title"><span class="wave-badge">Wave 4</span>B 端多 Agent 运营与全栈 Web / X-Ray</div>
+        <span class="mode-pill mode-parallel">⚡ 3 路并行（场景与页面路由隔离）</span>
+      </div>
+      <div class="nodes-grid cols-3">
+        <button class="node-card node-parallel" data-id="13">
+          <div class="node-top"><span class="issue-id">#13</span><span class="tag">Multi-Agent</span></div>
+          <div class="node-name">S8 商家 4-Agent 秒杀策划</div>
+          <div class="node-meta">差评归因/竞品/资损红线/HITL上架</div>
+          <div class="node-deps">前置: #7,#12 → 解锁: #15,#16</div>
+        </button>
+        <button class="node-card node-parallel" data-id="14">
+          <div class="node-top"><span class="issue-id">#14</span><span class="tag">Web C端</span></div>
+          <div class="node-name">C 端 &amp; Mobile 本地生活端</div>
+          <div class="node-meta">卡片流 / AI抽屉 / 证据角标 / 锁券卡</div>
+          <div class="node-deps">前置: #8–#11 → 汇合: #18</div>
+        </button>
+        <button class="node-card node-parallel" data-id="15">
+          <div class="node-top"><span class="issue-id">#15</span><span class="tag">Web B端/S10</span></div>
+          <div class="node-name">商家审批台 &amp; X-Ray 透视台</div>
+          <div class="node-meta">4-Agent轨迹 / Token / 高峰降级开关</div>
+          <div class="node-deps">前置: #7,#13 → 解锁: #17,#18</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span class="flow-line"></span><span>↓ 评测压测并行 → pstack 外环终局收口</span><span class="flow-line"></span></div>
+
+    <!-- Wave 5 -->
+    <div class="wave-row">
+      <div class="wave-header">
+        <div class="wave-title"><span class="wave-badge">Wave 5</span>Eval 门禁、压测降级与 pstack 外环自进化</div>
+        <span class="mode-pill mode-mix">⚡ #16 ∥ #17 → 🟣 终局收口 #18</span>
+      </div>
+      <div class="nodes-grid cols-3">
+        <button class="node-card node-parallel" data-id="16">
+          <div class="node-top"><span class="issue-id">#16</span><span class="tag">Eval 门禁</span></div>
+          <div class="node-name">35+ Golden Cases 回归</div>
+          <div class="node-meta">确定性断言 + LLM-as-a-Judge 双模</div>
+          <div class="node-deps">前置: #8–#13 → 汇合: #18</div>
+        </button>
+        <button class="node-card node-parallel" data-id="17">
+          <div class="node-top"><span class="issue-id">#17</span><span class="tag">压测/降级</span></div>
+          <div class="node-name">秒杀高并发 + 动态降级实测</div>
+          <div class="node-meta">0超卖 / 降级回退 / benchmark核验</div>
+          <div class="node-deps">前置: #9,#15 → 汇合: #18</div>
+        </button>
+        <button class="node-card node-verify" data-id="18">
+          <div class="node-top"><span class="issue-id">#18</span><span class="tag">pstack 外环</span></div>
+          <div class="node-name">maintain-verification + CI</div>
+          <div class="node-meta">全10场景并发源码审计+实机巡检</div>
+          <div class="node-deps">前置: #14–#17 → v1.0 交付</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="inspector" id="inspector">
+    <div class="inspector-detail" id="inspectorDetail">
+      <span><strong>总计 18 个 Issue</strong> · 最长串行深度 6 层 · Wave 3 最高 <strong>5 路并发</strong> · 双环 pstack 验证护航</span>
+    </div>
+    <button class="reset-btn" id="resetBtn" style="display:none;">清除高亮</button>
+  </div>
+</div>
+
+<script>
+const deps = {
+  1: [], 2: [1], 3: [2],
+  4: [2], 5: [1], 6: [1],
+  7: [4, 5, 6, 3],
+  8: [7], 9: [7], 10: [7], 11: [7], 12: [7],
+  13: [7, 12], 14: [8, 9, 10, 11], 15: [7, 13],
+  16: [8, 9, 10, 11, 12, 13], 17: [9, 15], 18: [14, 15, 16, 17]
+};
+const reverseDeps = {};
+Object.keys(deps).forEach(k => reverseDeps[k] = []);
+Object.entries(deps).forEach(([id, arr]) => arr.forEach(p => reverseDeps[p].push(Number(id))));
+
+function collect(start, graph) {
+  const seen = new Set();
+  const stack = [...(graph[start] || [])];
+  while (stack.length) {
+    const cur = stack.pop();
+    if (!seen.has(cur)) {
+      seen.add(cur);
+      (graph[cur] || []).forEach(n => stack.push(n));
+    }
+  }
+  return seen;
+}
+
+const cards = Array.from(document.querySelectorAll('.node-card'));
+const detail = document.getElementById('inspectorDetail');
+const resetBtn = document.getElementById('resetBtn');
+const defaultHtml = detail.innerHTML;
+let selected = null;
+
+function clearHighlight() {
+  selected = null;
+  cards.forEach(c => c.classList.remove('dimmed', 'is-selected', 'is-upstream', 'is-downstream'));
+  detail.innerHTML = defaultHtml;
+  resetBtn.style.display = 'none';
+}
+
+cards.forEach(card => {
+  card.addEventListener('click', () => {
+    const id = Number(card.dataset.id);
+    if (selected === id) { clearHighlight(); return; }
+    selected = id;
+    const up = collect(id, deps);
+    const down = collect(id, reverseDeps);
+    cards.forEach(c => {
+      const cid = Number(c.dataset.id);
+      c.classList.remove('dimmed', 'is-selected', 'is-upstream', 'is-downstream');
+      if (cid === id) c.classList.add('is-selected');
+      else if (up.has(cid)) c.classList.add('is-upstream');
+      else if (down.has(cid)) c.classList.add('is-downstream');
+      else c.classList.add('dimmed');
+    });
+    const upList = [...up].sort((a,b)=>a-b).map(x=>'#'+x).join(', ') || '无';
+    const downList = [...down].sort((a,b)=>a-b).map(x=>'#'+x).join(', ') || '无（终局节点）';
+    detail.innerHTML = `<strong>已选 #${id}</strong> <span class="pill-up">上游阻塞: ${upList}</span> <span class="pill-down">下游解锁: ${downList}</span>`;
+    resetBtn.style.display = 'inline-block';
+  });
+});
+resetBtn.addEventListener('click', clearHighlight);
+</script>
+</body>
+</html>

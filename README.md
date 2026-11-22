@@ -7,6 +7,8 @@
 ## 核心入口文档
 
 - **开发总控、DAG 并行图、18 个 Issue 总表与开发历程**：[DEVELOP.md](DEVELOP.md)
+- **交互式 DAG 依赖编排图（浏览器直开可点选高亮上下游）**：[docs/issue-dag.html](docs/issue-dag.html)
+- **Goal 模式一条龙 / 分波接力 / 许愿池提示词包**：[docs/GOAL_PROMPTS.md](docs/GOAL_PROMPTS.md)
 - **完整工业级架构设计与 Java 审计**：[docs/ARCHITECTURE_AND_PLAN.md](docs/ARCHITECTURE_AND_PLAN.md)
 - **AI 协作宪章（所有 Coding Agent 必读）**：[AGENTS.md](AGENTS.md) ｜ [CLAUDE.md](CLAUDE.md)
 - **上游 Java 原项目说明**：[apps/dianping-java/UPSTREAM_README.md](apps/dianping-java/UPSTREAM_README.md)
