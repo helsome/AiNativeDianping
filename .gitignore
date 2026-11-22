@@ -1,0 +1,34 @@
+# OS / Editor
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Env / Secrets
+.env
+.env.*
+!.env.example
+
+# Node / TypeScript / Next.js
+node_modules/
+dist/
+build/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Java / Maven
+apps/dianping-java/target/
+*.class
+*.jar
+*.war
+*.log
+
+# Local Runtime Data
+data/
+.sqlite/
+*.db
+*.db-shm
+*.db-wal
