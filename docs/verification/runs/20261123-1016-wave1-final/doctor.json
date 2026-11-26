@@ -1,0 +1,174 @@
+{
+  "checkedAt": "2026-11-23T10:16:47Z",
+  "dockerContext": "colima-ainative-dianping",
+  "composeProject": "ai-native-dianping-verify",
+  "services": [
+    {
+      "service": "dianping-java",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8081,
+          "PublishedPort": 8081,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "mysql",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3306,
+          "PublishedPort": 3306,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 33060,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 5432,
+          "PublishedPort": 5432,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "rabbitmq",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "",
+          "TargetPort": 4369,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 5671,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 5672,
+          "PublishedPort": 5672,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 15671,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 15672,
+          "PublishedPort": 15672,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 15691,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 15692,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 25672,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 6379,
+          "PublishedPort": 6379,
+          "Protocol": "tcp"
+        }
+      ]
+    }
+  ],
+  "publishedPorts": [
+    {
+      "url": "127.0.0.1",
+      "port": 8081
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 3306
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 5432
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 5672
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 15672
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 6379
+    }
+  ],
+  "java": {
+    "httpStatus": 200,
+    "image": "sha256:a35a4c177b7128b40bf77f2064a6f501fe528a0e7b19ffe5db9a718e55ea33b2"
+  },
+  "mysql": {
+    "version": "8.4.13",
+    "counts": {
+      "blogs": 7,
+      "shops": 20,
+      "users": 1008,
+      "seckillVouchers": 3
+    }
+  },
+  "postgres": {
+    "version": "16.16",
+    "publicTables": 7
+  },
+  "redis": {
+    "version": "7.4.12",
+    "geoType1Members": 10,
+    "seckill202Stock": 5
+  },
+  "rabbitmq": {
+    "version": "3.13.7"
+  },
+  "auth": {
+    "devCodeReturnEnabled": true
+  }
+}

@@ -1,0 +1,9 @@
+cleaned_at_utc=2026-11-25T08:23:31Z
+docker_context=colima-ainative-dianping
+compose_project=ai-native-dianping-verify
+remaining_project_containers=0
+remaining_project_volumes=0
+remaining_project_networks=0
+evidence_directory=/Users/helson/AiNativeDianping/docs/verification/runs/20261125-080629-final-release
+evidence_files_after_cleanup=68
+evidence_complete=true

@@ -1,0 +1,13 @@
+kind	id	identifier_or_name	value
+user	2001	demo.publisher@dianping.local	运河探店主理人
+user	2002	13800138000	周末觅食搭子
+user	2003	demo.merchant@dianping.local	大关商圈店长
+shop	101	运河里杭帮菜	type_id=1
+shop	102	拱宸桥造型研究所	type_id=3
+shop	103	运河力量训练馆	type_id=4
+shop	104	大关松弛足道	type_id=5
+shop	105	小河公园亲子工坊	type_id=7
+shop	106	桥西精酿客厅	type_id=8
+seckill	202	active	stock_after_order=4; begin=2026-11-22T05:52:58Z; end=2026-12-23T05:52:58Z
+seckill	203	future	stock=3; begin=2026-11-24T05:52:58Z; end=2026-11-25T05:52:58Z
+seckill	204	expired	stock=2; begin=2026-11-21T05:52:58Z; end=2026-11-22T05:52:58Z

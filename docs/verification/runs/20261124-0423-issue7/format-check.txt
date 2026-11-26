@@ -1,0 +1,3 @@
+$ prettier --check "{apps/ai-service,apps/web,packages}/**/*.{ts,tsx,json}" "infra/**/*.{json,yaml,yml}" "*.{json,yaml,yml}"
+Checking formatting...
+All matched files use Prettier code style!

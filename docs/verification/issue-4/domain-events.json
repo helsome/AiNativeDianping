@@ -1,0 +1,43 @@
+[
+  {
+    "eventId": "9c9a45fd-a16d-4c4b-a09a-4a2c8444e6b3",
+    "eventType": "blog.created",
+    "aggregateType": "blog",
+    "aggregateId": "104",
+    "requestId": "de2d5b19-4d23-43f1-b089-31b4f3cfff9d",
+    "payload": {"blogId": "104", "userId": "2001", "shopId": "101"}
+  },
+  {
+    "eventId": "3f8432ab-7a27-4951-9e0a-532e7cf361ee",
+    "eventType": "order.created",
+    "aggregateType": "voucher_order",
+    "aggregateId": "663288829066608641",
+    "requestId": "f1d22955-b50f-4743-b54d-e0dfd34ea9c3",
+    "payload": {"orderId": "663288829066608641", "voucherId": "202", "userId": "2002"}
+  },
+  {
+    "eventId": "690c5a30-17e0-4416-9fb6-836497e9b1ee",
+    "eventType": "order.created",
+    "aggregateType": "voucher_order",
+    "aggregateId": "663289138304253954",
+    "requestId": "5aff1619-3713-4e3c-ba0e-77e4e0cd4ff2",
+    "payload": {"orderId": "663289138304253954", "voucherId": "202", "userId": "2003"}
+  },
+  {
+    "eventId": "e277413d-3641-40b6-87b6-d4699bad4bbf",
+    "eventType": "shop.updated",
+    "aggregateType": "shop",
+    "aggregateId": "101",
+    "requestId": "81b12035-73f9-4fa3-9344-bac4c87621dd",
+    "payload": {"shopId": "101"}
+  },
+  {
+    "eventId": "f2cb9750-b9cd-42c9-8c19-bf1f2fa85784",
+    "eventType": "shop.updated",
+    "aggregateType": "shop",
+    "aggregateId": "101",
+    "requestId": "6cd11617-5aaf-4dc0-968c-2d690ff42c34",
+    "payload": {"shopId": "101"},
+    "proof": "same eventId observed after RabbitMQ outage and scheduled outbox replay"
+  }
+]

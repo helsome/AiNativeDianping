@@ -1,0 +1,45 @@
+Issue #2 final static and build checks
+verified_at_utc=2026-11-23T06:29:00Z
+
+1. Full Maven test suite, first isolated-container attempt
+   command: docker run ... maven:3.8-eclipse-temurin-8 mvn -B test
+   exit: 1
+   diagnosis: the disposable test container was not attached to the Compose network, so the Spring context used its default localhost:6379 and Redisson could not connect. This was a harness/network invocation error, not a product assertion failure.
+   root error: org.redisson.client.RedisConnectionException: Unable to connect to Redis server: localhost/127.0.0.1:6379
+
+2. Full Maven test suite, corrected Compose-network attempt
+   command: docker run --network ai-native-dianping_default -e REDIS_HOST=redis -e JAVA_DB_URL=jdbc:mysql://mysql:3306/hmdp... -e RABBITMQ_HOST=rabbitmq ... maven:3.8-eclipse-temurin-8 mvn -B test
+   exit: 0
+   result: Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+   result: BUILD SUCCESS
+   per class:
+     HmDianPingApplicationTests: 3 passed
+     StartupWarmupRunnerTest: 1 passed
+     UserControllerTest: 1 passed
+     UserServiceImplTest: 3 passed
+     BlogServiceImplTest: 1 passed
+     ShopServiceImplTest: 2 passed
+
+3. Final Java image build
+   command: docker compose build dianping-java
+   exit: 0
+   image: sha256:00217a734acf45526c110e1d934ce9f5f9d8e2a377d3872d3d1264dc401508fc
+   result: Successfully built and tagged ai-native-dianping-dianping-java:latest
+
+4. Docker Compose validation
+   command: docker compose config --quiet
+   exit: 0
+
+5. Workspace formatting
+   command: pnpm format:check
+   exit: 0
+   result: All matched files use Prettier code style!
+
+6. Git whitespace validation
+   command: git diff --check
+   exit: 0
+
+7. Independent pstack review
+   result: no blocking code defect found
+   evidence gaps identified by review were addressed with static-checks.txt, exit-codes.json, restart stock preservation proof, and cleanup proof.
+   out-of-scope durability notes (publisher confirm/outbox, database uniqueness, DLQ) remain for later Issues and were not silently folded into this serial bug-fix gate.

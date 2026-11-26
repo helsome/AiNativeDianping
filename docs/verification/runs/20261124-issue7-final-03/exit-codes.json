@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "launch": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:40:32Z"
+    },
+    "doctor": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:43:03Z"
+    },
+    "driveJavaBaseline": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:40:42Z"
+    },
+    "driveAiKernel": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:42:16Z"
+    },
+    "aiCorePostgresIntegration": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:43:03Z"
+    },
+    "aiServicePostgresIntegration": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:43:03Z"
+    },
+    "evidenceSecretsScan": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:43:24Z"
+    },
+    "cleanup": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T04:43:36Z"
+    }
+  }
+}

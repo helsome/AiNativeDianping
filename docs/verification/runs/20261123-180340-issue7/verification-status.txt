@@ -1,0 +1,13 @@
+status=failed
+issue=7
+reason=AI driver failed before crash probe because delayed Java baseline domain events increased the global DLQ depth.
+observed_ai_deliveries=2
+observed_ai_acknowledgements=2
+observed_ai_redeliveries=0
+observed_dlq_messages=4
+observed_dlq_event_types=blog.created,order.created
+crash_probe_reached=false
+cleanup_resources_removed=true
+cleanup_reported_incomplete_evidence=true
+acceptance=false
+Generated evidence and failure exit codes are preserved. This run is not Issue #7 acceptance evidence.

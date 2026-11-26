@@ -1,0 +1,14 @@
+Issue #1 final PostgreSQL Ledger constraint verification
+Timestamp (UTC): 2026-11-23T04:39:22Z
+Method: real duplicate INSERT statements against a fresh-volume database; expected unique_violation exceptions were caught by PostgreSQL and the whole transaction was rolled back.
+
+run_event_sequence_unique=enforced
+run_event_id_unique=enforced
+proposal_idempotency_unique=enforced
+usage_turn_unique=enforced
+event_dedup_unique=enforced
+memory_active_content_unique=enforced
+memory_discarded_duplicate=allowed
+transaction=rolled_back
+verification_rows_after_rollback=0
+exit=0

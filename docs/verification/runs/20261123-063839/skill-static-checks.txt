@@ -1,0 +1,15 @@
+verify-dianping v1 static checks
+checked_at_utc=2026-11-23T06:40:00Z
+bash_syntax=ok
+frontmatter=ok
+feature_map_required_headings=ok
+shared_harness_inode=138108010
+shared_harness_paths=.agents/skills/verify-dianping/SKILL.md,.claude/skills/verify-dianping/SKILL.md,.cursor/skills/verify-dianping/SKILL.md
+git_diff_check=ok
+secret_redaction=ok
+shellcheck=unavailable
+post_cleanup_json=ok
+post_cleanup_evidence_complete=true
+post_cleanup_project_containers=0
+post_cleanup_project_volumes=0
+phase_exit_codes=launch:0,doctor:0,driveJavaBaseline:0,cleanup:0

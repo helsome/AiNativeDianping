@@ -1,0 +1,10 @@
+cleaned_at_utc=2026-11-23T10:15:21Z
+docker_context=colima-ainative-dianping
+compose_project=ai-native-dianping-verify
+remaining_project_containers=0
+remaining_project_volumes=0
+remaining_project_networks=0
+evidence_directory=/Users/helson/AiNativeDianping/docs/verification/runs/20261123-1010-wave1-final
+evidence_files_after_cleanup=2
+evidence_complete=false
+missing_evidence=launch.txt doctor.json http-transcripts.json db-side-effects.txt redis-side-effects.txt rabbitmq-side-effects.json java-observed-logs.txt drive-summary.txt

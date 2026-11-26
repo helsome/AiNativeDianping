@@ -1,0 +1,4 @@
+status=superseded-incomplete
+issue=7
+acceptance=false
+The historical ai-drive-summary.txt status=passed belongs to an earlier driver. It does not prove the current production fixes, true crash/redelivery/reclaim path, authenticated MCP read/write-block checks, or successful cleanup. Its image is not bound to the current logical source SHA-256. Keep the original generated files for historical debugging only; do not use this directory to mark Issue #7 complete.

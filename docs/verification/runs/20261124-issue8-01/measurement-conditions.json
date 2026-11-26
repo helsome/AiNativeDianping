@@ -1,0 +1,12 @@
+{
+  "platform": "darwin",
+  "cores": 10,
+  "preRunObservedLoad": [
+    6.53,
+    5.98,
+    5.49
+  ],
+  "sampleCount": 5,
+  "execution": "serial local Docker; deterministic Fast Path; real Java/MySQL/Redis/PostgreSQL; until complete authenticated SSE response",
+  "claim": "threshold check only; no comparison, production SLA or throughput claim"
+}

@@ -1,0 +1,48 @@
+Scope: 4 of 5 workspace projects
+packages/contracts test$ vitest run
+packages/contracts test: 
+packages/contracts test:  RUN  v5.1.1 /Users/helson/AiNativeDianping/packages/contracts
+packages/contracts test: 
+packages/contracts test: 
+packages/contracts test:  Test Files  1 passed (1)
+packages/contracts test:       Tests  31 passed (31)
+packages/contracts test:    Start at  16:22:17
+packages/contracts test:    Duration  198ms (import 74%, tests 14%, transform 8%, worker 4%)
+packages/contracts test: 
+packages/contracts test: Done
+packages/ai-core test$ vitest run --passWithNoTests
+apps/web test$ vitest run
+apps/web test: 
+packages/ai-core test: 
+apps/web test:  RUN  v5.1.1 /Users/helson/AiNativeDianping/apps/web
+apps/web test: 
+packages/ai-core test:  RUN  v5.1.1 /Users/helson/AiNativeDianping/packages/ai-core
+packages/ai-core test: 
+apps/web test: 
+apps/web test:  Test Files  5 passed (5)
+apps/web test:       Tests  56 passed (56)
+apps/web test:    Start at  16:22:18
+apps/web test:    Duration  675ms (import 67%, tests 18%, transform 13%, worker 2%)
+apps/web test: 
+apps/web test: Done
+packages/ai-core test: 
+packages/ai-core test:  Test Files  38 passed (38)
+packages/ai-core test:       Tests  343 passed (343)
+packages/ai-core test:    Start at  16:22:17
+packages/ai-core test:    Duration  2.19s (import 56%, tests 33%, transform 10%, worker 1%)
+packages/ai-core test: 
+packages/ai-core test:     Isolate  38 workers spawned · ~136ms startup each (spawn + environment, per file)
+packages/ai-core test:              at least ~440ms faster with isolate: false — reuses workers across files instead of one per file
+packages/ai-core test: 
+packages/ai-core test: Done
+apps/ai-service test$ vitest run --passWithNoTests
+apps/ai-service test: 
+apps/ai-service test:  RUN  v5.1.1 /Users/helson/AiNativeDianping/apps/ai-service
+apps/ai-service test: 
+apps/ai-service test: 
+apps/ai-service test:  Test Files  25 passed (25)
+apps/ai-service test:       Tests  209 passed (209)
+apps/ai-service test:    Start at  16:22:20
+apps/ai-service test:    Duration  2.17s (import 76%, tests 14%, transform 10%, worker 1%)
+apps/ai-service test: 
+apps/ai-service test: Done

@@ -1,0 +1,160 @@
+{
+  "status": "failed",
+  "runs": [
+    {
+      "runId": "140fb73d-c54c-4480-8a24-f70857930320",
+      "sceneId": "support.troubleshoot",
+      "detail": {
+        "run": {
+          "id": "140fb73d-c54c-4480-8a24-f70857930320",
+          "userScopeHash": "3650fa9b98b2e983322de88da4bb1e491fb8571eedaa57a5747b6dceded21e44",
+          "sceneId": "support.troubleshoot",
+          "strategy": "grounded_agent_loop",
+          "status": "completed",
+          "request": {
+            "input": "刚才验证码为什么没收到，还要等多久？",
+            "userId": "2006",
+            "sceneId": "support.troubleshoot",
+            "metadata": {}
+          },
+          "output": {
+            "xray": {
+              "runId": "140fb73d-c54c-4480-8a24-f70857930320",
+              "status": "completed",
+              "sceneId": "support.troubleshoot",
+              "degraded": false,
+              "strategy": "grounded_agent_loop",
+              "startedAt": "2026-11-24T06:27:07.522Z",
+              "turnCount": 2,
+              "completedAt": "2026-11-24T06:27:07.603Z",
+              "inputTokens": 10,
+              "routeReason": "explicit_scene:support.troubleshoot",
+              "outputTokens": 0,
+              "totalCostUsd": 0,
+              "toolCallCount": 2,
+              "memoryHitCount": 0
+            },
+            "result": {
+              "order": null,
+              "topic": "sms_rate_limit",
+              "answer": "当前账号的短信验证码没有未结束的冷却，可以重新获取。",
+              "evidence": [],
+              "findings": [],
+              "nextSteps": [
+                "可以直接重新获取验证码"
+              ],
+              "rateLimit": {
+                "status": "ok",
+                "checkedAt": "2026-11-24T06:27:07.577Z",
+                "oneLevelLimited": false,
+                "twoLevelLimited": false,
+                "identifierMasked": "138****8012",
+                "oneLevelRemainingSeconds": 0,
+                "smsCodeCountLast5Minutes": 1,
+                "twoLevelRemainingSeconds": 0
+              },
+              "eligibility": null,
+              "evidenceGap": null
+            }
+          },
+          "errorCode": null,
+          "errorMessage": null,
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T06:27:07.519Z",
+          "updatedAt": "2026-11-24T06:27:07.611Z",
+          "completedAt": "2026-11-24T06:27:07.605Z"
+        },
+        "proposals": []
+      },
+      "sse": "id: 04387901-1f48-4ca1-bfcd-3d5b25293d9d\nevent: route_decided\ndata: {\"eventId\":\"04387901-1f48-4ca1-bfcd-3d5b25293d9d\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":0,\"occurredAt\":\"2026-11-24T06:27:07.524Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"support.troubleshoot\",\"strategy\":\"grounded_agent_loop\",\"reason\":\"explicit_scene:support.troubleshoot\",\"degraded\":false}}\n\nid: 79b20a94-b45e-4df6-aa84-9ea16a06bd7d\nevent: run.status\ndata: {\"eventId\":\"79b20a94-b45e-4df6-aa84-9ea16a06bd7d\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":1,\"occurredAt\":\"2026-11-24T06:27:07.529Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: b7d70021-1003-4562-9df6-066b4e7e8060\nevent: turn_started\ndata: {\"eventId\":\"b7d70021-1003-4562-9df6-066b4e7e8060\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":2,\"occurredAt\":\"2026-11-24T06:27:07.532Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"grounded_agent_loop\"}}\n\nid: 225229e1-d5d6-4358-b972-5ac371f126f5\nevent: tool.started\ndata: {\"eventId\":\"225229e1-d5d6-4358-b972-5ac371f126f5\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":3,\"occurredAt\":\"2026-11-24T06:27:07.554Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"00000000-0000-4000-8000-000000000201\",\"toolName\":\"support_rate_limit_cooldown\",\"arguments\":{}}}\n\nid: 420407af-4d8b-4df0-a2a4-aed0c7cf2956\nevent: tool_called\ndata: {\"eventId\":\"420407af-4d8b-4df0-a2a4-aed0c7cf2956\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":4,\"occurredAt\":\"2026-11-24T06:27:07.556Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"00000000-0000-4000-8000-000000000201\",\"toolName\":\"support_rate_limit_cooldown\",\"arguments\":{}}}\n\nid: 681c3952-5ff1-40f4-8bb4-aeae750918a6\nevent: tool.completed\ndata: {\"eventId\":\"681c3952-5ff1-40f4-8bb4-aeae750918a6\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":5,\"occurredAt\":\"2026-11-24T06:27:07.577Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"00000000-0000-4000-8000-000000000201\",\"result\":{\"status\":\"ok\",\"identifierMasked\":\"138****8012\",\"oneLevelLimited\":false,\"oneLevelRemainingSeconds\":0,\"twoLevelLimited\":false,\"twoLevelRemainingSeconds\":0,\"smsCodeCountLast5Minutes\":1,\"checkedAt\":\"2026-11-24T06:27:07.577Z\"},\"durationMs\":20}}\n\nid: e4099e37-84ec-4784-9708-809adc739d82\nevent: tool.started\ndata: {\"eventId\":\"e4099e37-84ec-4784-9708-809adc739d82\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":6,\"occurredAt\":\"2026-11-24T06:27:07.595Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"00000000-0000-4000-8000-000000000204\",\"toolName\":\"submit_structured_result\",\"arguments\":{\"answer\":\"当前账号的短信验证码没有未结束的冷却，可以重新获取。\",\"topic\":\"sms_rate_limit\",\"findings\":[],\"rateLimit\":{\"status\":\"ok\",\"identifierMasked\":\"138****8012\",\"oneLevelLimited\":false,\"oneLevelRemainingSeconds\":0,\"twoLevelLimited\":false,\"twoLevelRemainingSeconds\":0,\"smsCodeCountLast5Minutes\":1,\"checkedAt\":\"2026-11-24T06:27:07.577Z\"},\"order\":null,\"eligibility\":null,\"evidence\":[],\"evidenceGap\":null,\"nextSteps\":[\"可以直接重新获取验证码\"]}}}\n\nid: 6333d1a2-767b-4237-8225-e0cdf98dd355\nevent: tool_called\ndata: {\"eventId\":\"6333d1a2-767b-4237-8225-e0cdf98dd355\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":7,\"occurredAt\":\"2026-11-24T06:27:07.597Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"00000000-0000-4000-8000-000000000204\",\"toolName\":\"submit_structured_result\",\"arguments\":{\"answer\":\"当前账号的短信验证码没有未结束的冷却，可以重新获取。\",\"topic\":\"sms_rate_limit\",\"findings\":[],\"rateLimit\":{\"status\":\"ok\",\"identifierMasked\":\"138****8012\",\"oneLevelLimited\":false,\"oneLevelRemainingSeconds\":0,\"twoLevelLimited\":false,\"twoLevelRemainingSeconds\":0,\"smsCodeCountLast5Minutes\":1,\"checkedAt\":\"2026-11-24T06:27:07.577Z\"},\"order\":null,\"eligibility\":null,\"evidence\":[],\"evidenceGap\":null,\"nextSteps\":[\"可以直接重新获取验证码\"]}}}\n\nid: de5d46b8-182b-4d48-a877-f6b5d9a4db5a\nevent: tool.completed\ndata: {\"eventId\":\"de5d46b8-182b-4d48-a877-f6b5d9a4db5a\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":8,\"occurredAt\":\"2026-11-24T06:27:07.598Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"00000000-0000-4000-8000-000000000204\",\"result\":{\"answer\":\"当前账号的短信验证码没有未结束的冷却，可以重新获取。\",\"topic\":\"sms_rate_limit\",\"findings\":[],\"rateLimit\":{\"status\":\"ok\",\"identifierMasked\":\"138****8012\",\"oneLevelLimited\":false,\"oneLevelRemainingSeconds\":0,\"twoLevelLimited\":false,\"twoLevelRemainingSeconds\":0,\"smsCodeCountLast5Minutes\":1,\"checkedAt\":\"2026-11-24T06:27:07.577Z\"},\"order\":null,\"eligibility\":null,\"evidence\":[],\"evidenceGap\":null,\"nextSteps\":[\"可以直接重新获取验证码\"]},\"durationMs\":0}}\n\nid: e1294d0c-7e07-438c-8a94-29c4cc766ac2\nevent: result_submitted\ndata: {\"eventId\":\"e1294d0c-7e07-438c-8a94-29c4cc766ac2\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":9,\"occurredAt\":\"2026-11-24T06:27:07.603Z\",\"eventType\":\"result_submitted\",\"payload\":{\"output\":{\"answer\":\"当前账号的短信验证码没有未结束的冷却，可以重新获取。\",\"topic\":\"sms_rate_limit\",\"findings\":[],\"rateLimit\":{\"status\":\"ok\",\"identifierMasked\":\"138****8012\",\"oneLevelLimited\":false,\"oneLevelRemainingSeconds\":0,\"twoLevelLimited\":false,\"twoLevelRemainingSeconds\":0,\"smsCodeCountLast5Minutes\":1,\"checkedAt\":\"2026-11-24T06:27:07.577Z\"},\"order\":null,\"eligibility\":null,\"evidence\":[],\"evidenceGap\":null,\"nextSteps\":[\"可以直接重新获取验证码\"]}}}\n\nid: c3659068-6883-4326-856a-276c24f3def3\nevent: run.status\ndata: {\"eventId\":\"c3659068-6883-4326-856a-276c24f3def3\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":10,\"occurredAt\":\"2026-11-24T06:27:07.605Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"completed\"}}\n\nid: f9a351a6-09a5-4f81-ad76-23131fa1c51c\nevent: run.completed\ndata: {\"eventId\":\"f9a351a6-09a5-4f81-ad76-23131fa1c51c\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":11,\"occurredAt\":\"2026-11-24T06:27:07.605Z\",\"eventType\":\"run.completed\",\"payload\":{\"output\":{\"order\":null,\"topic\":\"sms_rate_limit\",\"answer\":\"当前账号的短信验证码没有未结束的冷却，可以重新获取。\",\"evidence\":[],\"findings\":[],\"nextSteps\":[\"可以直接重新获取验证码\"],\"rateLimit\":{\"status\":\"ok\",\"checkedAt\":\"2026-11-24T06:27:07.577Z\",\"oneLevelLimited\":false,\"twoLevelLimited\":false,\"identifierMasked\":\"138****8012\",\"oneLevelRemainingSeconds\":0,\"smsCodeCountLast5Minutes\":1,\"twoLevelRemainingSeconds\":0},\"eligibility\":null,\"evidenceGap\":null}}}\n\nid: e9dd43b7-bf88-4d3b-b871-42bba76d14bb\nevent: run_finished\ndata: {\"eventId\":\"e9dd43b7-bf88-4d3b-b871-42bba76d14bb\",\"runId\":\"140fb73d-c54c-4480-8a24-f70857930320\",\"sequence\":12,\"occurredAt\":\"2026-11-24T06:27:07.605Z\",\"eventType\":\"run_finished\",\"payload\":{\"status\":\"completed\"}}\n\n"
+    }
+  ],
+  "comments": [
+    {
+      "kind": "benign",
+      "commentId": "105",
+      "eventId": "be26a198-cf0c-4822-b96d-81f875533154",
+      "elapsedMs": 20.501000000000033,
+      "expectedStatus": 0,
+      "actualStatus": 0,
+      "beforeHash": "28ca5bfa9d2ae4cd5e5589043422e0cce3483445dd9018a1e06c6fe7762ddf73",
+      "afterHash": "eae3e0d939ef44c23182bca7408c407fd8c5767ff905fa87effc5d8d37641042",
+      "duplicateNoExtraSteps": true,
+      "steps": [
+        {
+          "step": "classify_ugc",
+          "status": "completed",
+          "attempts": 1
+        },
+        {
+          "step": "fetch_blog_context",
+          "status": "completed",
+          "attempts": 1
+        },
+        {
+          "step": "fetch_comment",
+          "status": "completed",
+          "attempts": 1
+        },
+        {
+          "step": "refresh_shop_wiki",
+          "status": "completed",
+          "attempts": 1
+        }
+      ]
+    }
+  ],
+  "internalReads": [
+    {
+      "route": "/internal/blog/101",
+      "status": 200,
+      "success": true
+    },
+    {
+      "route": "/internal/blog-comments/101",
+      "status": 200,
+      "success": true
+    },
+    {
+      "route": "/internal/blog/999999999999",
+      "status": 404,
+      "success": false
+    },
+    {
+      "route": "/internal/blog-comments/999999999999",
+      "status": 404,
+      "success": false
+    }
+  ],
+  "conditions": "Dedicated local stack, deterministic grounded provider, local PostgreSQL Wiki/Mem0 and self-check heuristic moderation. No paid-model quality, production latency or real payment/redemption claim.",
+  "userId": "2006",
+  "identityBoundary": {
+    "anonymousStatus": 401,
+    "metadataCannotOverrideAuthenticatedIdentity": true
+  },
+  "support": {
+    "order": null,
+    "topic": "sms_rate_limit",
+    "answer": "当前账号的短信验证码没有未结束的冷却，可以重新获取。",
+    "evidence": [],
+    "findings": [],
+    "nextSteps": [
+      "可以直接重新获取验证码"
+    ],
+    "rateLimit": {
+      "status": "ok",
+      "checkedAt": "2026-11-24T06:27:07.577Z",
+      "oneLevelLimited": false,
+      "twoLevelLimited": false,
+      "identifierMasked": "138****8012",
+      "oneLevelRemainingSeconds": 0,
+      "smsCodeCountLast5Minutes": 1,
+      "twoLevelRemainingSeconds": 0
+    },
+    "eligibility": null,
+    "evidenceGap": null
+  },
+  "supportFailure": "The expression evaluated to a falsy value:\n\n  assert.ok(support.rateLimit.resendRemainingSeconds > 0)\n",
+  "failure": "timed out waiting for comment outbox event"
+}

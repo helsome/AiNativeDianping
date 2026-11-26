@@ -1,0 +1,10 @@
+acceptance=false
+status=failed
+java_baseline=passed
+ai_kernel=failed_at_unmatched_event_queue_counter_assertion
+crash_recovery=not_reached
+observed_after_failure=main_queue_empty;ack=2;deliver=7;redeliver=0;dlq_messages=5
+next_action=wait_for_management_statistics_quiescence_between_phases_and_capture_phase_snapshots;rerun_on_fresh_volumes
+java_full_suite=165_tests;3_manual_application_example_errors_due_to_missing_local_mysql
+java_unit_suite=passed_excluding_HmDianPingApplicationTests
+Original failures and all generated evidence are retained.

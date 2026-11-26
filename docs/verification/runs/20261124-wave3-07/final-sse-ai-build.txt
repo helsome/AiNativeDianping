@@ -1,0 +1,52 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  2.202MB
+Step 1/15 : FROM node:24-alpine
+ ---> 116b800c3754
+Step 2/15 : RUN npm install --global pnpm@12.3.4
+ ---> Using cache
+ ---> 9fed97d9eaa4
+Step 3/15 : WORKDIR /workspace
+ ---> Using cache
+ ---> 8af61b6d928e
+Step 4/15 : COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+ ---> Using cache
+ ---> bbbfe25afeb8
+Step 5/15 : COPY apps/ai-service/package.json apps/ai-service/package.json
+ ---> Using cache
+ ---> 615f839f3a3f
+Step 6/15 : COPY packages/ai-core/package.json packages/ai-core/package.json
+ ---> Using cache
+ ---> 06e2517ae1df
+Step 7/15 : COPY packages/contracts/package.json packages/contracts/package.json
+ ---> Using cache
+ ---> 35dcf6c7f4de
+Step 8/15 : RUN pnpm install --frozen-lockfile
+ ---> Using cache
+ ---> 041d7bbd5625
+Step 9/15 : COPY apps/ai-service apps/ai-service
+ ---> 24a4adc8687f
+Step 10/15 : COPY packages/ai-core packages/ai-core
+ ---> ba65f6ab426e
+Step 11/15 : COPY packages/contracts packages/contracts
+ ---> 73a9aee8dfad
+Step 12/15 : ENV NODE_ENV=production
+ ---> Running in 227539b0d370
+ ---> Removed intermediate container 227539b0d370
+ ---> 65e54893de8a
+Step 13/15 : EXPOSE 8082
+ ---> Running in 610d740ab4b8
+ ---> Removed intermediate container 610d740ab4b8
+ ---> 7128347540f4
+Step 14/15 : CMD ["pnpm", "--filter", "@dianping/ai-service", "exec", "tsx", "src/server.ts"]
+ ---> Running in 4db0ed9d0128
+ ---> Removed intermediate container 4db0ed9d0128
+ ---> 214b40f17a50
+Step 15/15 : LABEL dev.dianping.source-sha256=afd44e5841a2b51ddd95bfb3f79cf41832bedd1fb88e219365b46d73e10b19c6
+ ---> Running in 1425246054c6
+ ---> Removed intermediate container 1425246054c6
+ ---> 94c8a23c1f4a
+Successfully built 94c8a23c1f4a
+Successfully tagged ai-native-dianping-verify-ai-service:latest

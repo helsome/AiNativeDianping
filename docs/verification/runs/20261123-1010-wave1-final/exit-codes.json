@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "launch": {
+      "exitCode": 1,
+      "finishedAt": "2026-11-23T10:14:46Z"
+    },
+    "cleanup": {
+      "exitCode": 1,
+      "finishedAt": "2026-11-23T10:15:21Z"
+    }
+  }
+}

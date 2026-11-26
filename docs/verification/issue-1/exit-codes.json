@@ -1,0 +1,115 @@
+{
+  "issue": 1,
+  "completedAtUtc": "2026-11-23T04:41:30Z",
+  "implementationManifest": "docs/verification/issue-1/implementation-sha256.txt",
+  "commands": [
+    {
+      "name": "initial-registry-transfer",
+      "exitCode": 1,
+      "expected": false,
+      "note": "Docker Hub returned EOF before any container was created; bounded sequential retry followed"
+    },
+    {
+      "name": "sequential-image-pulls-with-bounded-retries",
+      "exitCode": 0
+    },
+    {
+      "name": "contract-regression-tests-before-fix",
+      "exitCode": 1,
+      "expected": true,
+      "testsFailed": 3,
+      "note": "TDD red phase for voucher projection and identity consistency"
+    },
+    {
+      "name": "contract-regression-tests-after-fix",
+      "exitCode": 0,
+      "testsPassed": 13
+    },
+    {
+      "name": "remove-labeled-dedicated-verification-volumes",
+      "exitCode": 0,
+      "volumesRemoved": 4
+    },
+    {
+      "name": "final-clean-volume-compose-up-wait",
+      "exitCode": 0
+    },
+    {
+      "name": "final-compose-ps-health-and-loopback-bindings",
+      "exitCode": 0
+    },
+    {
+      "name": "final-mysql-schema-and-seed-check",
+      "exitCode": 0
+    },
+    {
+      "name": "final-postgres-schema-event-id-and-index-check",
+      "exitCode": 0
+    },
+    {
+      "name": "final-postgres-live-constraint-checks",
+      "exitCode": 0
+    },
+    {
+      "name": "final-postgres-rollback-residue-check",
+      "exitCode": 0
+    },
+    {
+      "name": "final-redis-ping",
+      "exitCode": 0
+    },
+    {
+      "name": "final-rabbitmq-node-management-and-listener-check",
+      "exitCode": 0
+    },
+    {
+      "name": "final-loopback-port-reachability",
+      "exitCode": 0
+    },
+    {
+      "name": "implementation-manifest-verification",
+      "exitCode": 0,
+      "filesVerified": 33
+    },
+    {
+      "name": "pnpm-frozen-offline-install",
+      "exitCode": 0
+    },
+    {
+      "name": "pnpm-recursive-typecheck",
+      "exitCode": 0
+    },
+    {
+      "name": "pnpm-recursive-test",
+      "exitCode": 0,
+      "contractTestsPassed": 13
+    },
+    {
+      "name": "prettier-check",
+      "exitCode": 0
+    },
+    {
+      "name": "compose-config-check",
+      "exitCode": 0
+    },
+    {
+      "name": "git-diff-check",
+      "exitCode": 0
+    },
+    {
+      "name": "final-compose-down",
+      "exitCode": 0
+    },
+    {
+      "name": "post-cleanup-container-check",
+      "exitCode": 0,
+      "containersRemaining": 0
+    },
+    {
+      "name": "post-cleanup-evidence-survival-check",
+      "exitCode": 0,
+      "proofFilesPresent": 9
+    }
+  ],
+  "result": "pass"
+}

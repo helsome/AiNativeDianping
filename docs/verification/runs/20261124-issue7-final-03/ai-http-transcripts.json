@@ -1,0 +1,227 @@
+{
+  "capturedAt": "2026-11-24T04:42:16Z",
+  "redaction": "verification code, user token, HMAC signature, and admin token intentionally omitted",
+  "auth": {
+    "identifier": "demo.merchant@dianping.local",
+    "codeReturned": true,
+    "tokenReturned": true,
+    "me": {
+      "success": true,
+      "data": {
+        "id": "2003",
+        "nickName": "大关商圈店长",
+        "icon": "/imgs/blogs/blog1.jpg"
+      }
+    }
+  },
+  "health": {
+    "status": "ok",
+    "service": "@dianping/ai-service",
+    "version": "0.0.0",
+    "mode": "deterministic",
+    "startedAt": "2026-11-24T04:40:25.947Z",
+    "scenes": 2,
+    "degradation": {
+      "qps": 0,
+      "degraded": false,
+      "drillActive": false,
+      "fallbackStrategy": "fast_tool_route"
+    },
+    "configuration": {
+      "mode": "self-check",
+      "provider": {
+        "status": "enabled",
+        "kind": "deterministic",
+        "model": "deterministic-local"
+      },
+      "budget": {
+        "status": "enabled",
+        "backend": "postgres",
+        "perUserUsd": 0,
+        "globalUsd": 0
+      },
+      "usageSink": {
+        "status": "enabled",
+        "backend": "postgres"
+      },
+      "memory": {
+        "status": "enabled",
+        "backend": "local"
+      },
+      "knowledge": {
+        "status": "enabled",
+        "backend": "local"
+      },
+      "observability": {
+        "status": "disabled",
+        "reason": "explicit"
+      }
+    },
+    "dependencies": {
+      "postgres": {
+        "status": "up",
+        "latencyMs": 1
+      },
+      "redis": {
+        "status": "up",
+        "latencyMs": 1
+      },
+      "rabbitmq": {
+        "status": "up",
+        "latencyMs": 2
+      },
+      "javaBridge": {
+        "status": "up",
+        "latencyMs": 3
+      }
+    }
+  },
+  "scenes": {
+    "scenes": [
+      {
+        "sceneId": "kernel.self_check",
+        "title": "Kernel Self Check",
+        "domain": "support",
+        "strategy": "fast_tool_route",
+        "modelTier": "deterministic",
+        "allowedTools": [
+          "shop_detail"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "reversible_write",
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 1,
+          "maxTokens": 512,
+          "timeoutMs": 5000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "kernel self check",
+            "内核自检"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 100
+        },
+        "hasFastPath": true,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      }
+    ]
+  },
+  "run": {
+    "run": {
+      "id": "dca44a4e-7b4a-492b-adb0-26694f1628e3",
+      "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+      "sceneId": "kernel.self_check",
+      "strategy": "fast_tool_route",
+      "status": "completed",
+      "request": {
+        "input": "101",
+        "userId": "2003",
+        "sceneId": "kernel.self_check"
+      },
+      "output": {
+        "xray": {
+          "runId": "dca44a4e-7b4a-492b-adb0-26694f1628e3",
+          "status": "completed",
+          "sceneId": "kernel.self_check",
+          "degraded": false,
+          "strategy": "fast_tool_route",
+          "startedAt": "2026-11-24T04:40:42.819Z",
+          "turnCount": 0,
+          "completedAt": "2026-11-24T04:40:42.835Z",
+          "inputTokens": 0,
+          "routeReason": "explicit_scene:kernel.self_check",
+          "outputTokens": 0,
+          "totalCostUsd": 0,
+          "toolCallCount": 1,
+          "memoryHitCount": 0
+        },
+        "result": {
+          "result": {
+            "data": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "id": "101",
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "score": 48,
+              "images": "/imgs/shop/101.jpg",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "openHours": "10:30-21:30",
+              "createTime": "2026-11-24T04:40:13",
+              "updateTime": "2026-11-24T04:40:13"
+            },
+            "success": true
+          },
+          "summary": "Java Bridge and the fast execution kernel are available.",
+          "toolName": "shop_detail"
+        }
+      },
+      "errorCode": null,
+      "errorMessage": null,
+      "executionOwner": null,
+      "executionFence": 1,
+      "createdAt": "2026-11-24T04:40:42.815Z",
+      "updatedAt": "2026-11-24T04:40:42.841Z",
+      "completedAt": "2026-11-24T04:40:42.837Z"
+    },
+    "proposals": []
+  },
+  "xray": {
+    "runId": "dca44a4e-7b4a-492b-adb0-26694f1628e3",
+    "sceneId": "kernel.self_check",
+    "strategy": "fast_tool_route",
+    "status": "completed",
+    "routeReason": "explicit_scene:kernel.self_check",
+    "turnCount": 0,
+    "toolCallCount": 1,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalCostUsd": 0,
+    "degraded": false,
+    "memoryHitCount": 0,
+    "startedAt": "2026-11-24T04:40:42.819Z",
+    "completedAt": "2026-11-24T04:40:42.837Z"
+  },
+  "replay": {
+    "cursor": "d8c4e720-d658-4246-afcb-3f6236f6dd54",
+    "eventCountAfterCursor": 10
+  },
+  "degradation": {
+    "start": {
+      "qps": 0,
+      "degraded": true,
+      "reason": "manual_drill",
+      "drillActive": true,
+      "fallbackStrategy": "fast_tool_route"
+    },
+    "stop": {
+      "qps": 0,
+      "degraded": false,
+      "drillActive": false,
+      "fallbackStrategy": "fast_tool_route"
+    }
+  }
+}

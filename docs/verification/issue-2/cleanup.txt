@@ -1,0 +1,11 @@
+Issue #2 cleanup proof
+cleaned_at_utc=2026-11-23T06:30:00Z
+docker_context=colima-ainative-dianping
+compose_project=ai-native-dianping
+command=docker compose --env-file .env.example -f infra/docker-compose.yml down
+exit=0
+remaining_project_containers=0
+preserved_volumes=ai-native-dianping_mysql-data,ai-native-dianping_postgres-data,ai-native-dianping_rabbitmq-data,ai-native-dianping_redis-data
+evidence_files_present_at_cleanup=9
+implementation_manifest=ok
+note=Only containers and the network belonging to the ai-native-dianping Compose project were removed. Named volumes and docs/verification evidence were preserved.

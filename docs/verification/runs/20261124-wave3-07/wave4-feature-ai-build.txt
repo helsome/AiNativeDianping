@@ -1,0 +1,31 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Cannot connect to the Docker daemon at unix:///Users/helson/.colima/ainative-dianping/docker.sock. Is the docker daemon running?
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: write EPIPE
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:1258:11)
+    at Socket._write (node:net:1270:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at appendFile (file:///Users/helson/AiNativeDianping/.agents/skills/verify-dianping/scripts/materialize-ai-context.mjs:102:18)
+    at file:///Users/helson/AiNativeDianping/.agents/skills/verify-dianping/scripts/materialize-ai-context.mjs:53:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+Emitted 'error' event on Socket instance at:
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'write'
+}
+
+Node.js v24.20.0
+verify-dianping: ai-service image build failed

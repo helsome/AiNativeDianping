@@ -1,0 +1,65 @@
+{
+  "issue": 1,
+  "timestampUtc": "2026-11-23T04:39:22Z",
+  "baseGitHead": "01258d876f3964b0c3b964692f52ab766b0c1e2c",
+  "worktreeState": "uncommitted",
+  "implementationManifest": "docs/verification/issue-1/implementation-sha256.txt",
+  "implementationManifestVerified": true,
+  "dockerContext": "colima-ainative-dianping",
+  "composeProject": "ai-native-dianping",
+  "coldStart": {
+    "fromEmptyProjectVolumes": true,
+    "exitCode": 0,
+    "waitTimeoutSeconds": 600
+  },
+  "services": [
+    {
+      "service": "mysql",
+      "image": "mysql:8.4",
+      "imageId": "sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902",
+      "state": "running",
+      "health": "healthy",
+      "publishedPorts": ["127.0.0.1:3306"]
+    },
+    {
+      "service": "redis",
+      "image": "redis:7.4-alpine",
+      "imageId": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "state": "running",
+      "health": "healthy",
+      "publishedPorts": ["127.0.0.1:6379"]
+    },
+    {
+      "service": "rabbitmq",
+      "image": "rabbitmq:3.13-management",
+      "imageId": "sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69",
+      "state": "running",
+      "health": "healthy",
+      "publishedPorts": ["127.0.0.1:5672", "127.0.0.1:15672"]
+    },
+    {
+      "service": "postgres",
+      "image": "postgres:16-alpine",
+      "imageId": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+      "state": "running",
+      "health": "healthy",
+      "publishedPorts": ["127.0.0.1:5432"]
+    }
+  ],
+  "checks": {
+    "workspaceTypecheck": "pass",
+    "contractTestsPassed": 13,
+    "mysqlBusinessTableCount": 11,
+    "postgresLedgerTableCount": 7,
+    "postgresRunEventId": "uuid NOT NULL UNIQUE",
+    "redisPing": "PONG",
+    "rabbitmqPing": "succeeded",
+    "rabbitmqVersion": "3.13.7",
+    "rabbitmqAmqpListenerPort": 5672,
+    "rabbitmqManagementListenerPort": 15672,
+    "hostPortsReachable": [3306, 6379, 5672, 15672, 5432],
+    "ledgerConstraintChecks": 6,
+    "verificationRowsAfterRollback": 0
+  },
+  "result": "pass"
+}

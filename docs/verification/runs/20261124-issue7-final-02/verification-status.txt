@@ -1,0 +1,9 @@
+acceptance=false
+status=failed
+java_baseline=passed
+unmatched_event=passed;deliver_delta=1;ack_delta=0;redeliver_delta=0;matching_dlq_messages=1
+crash_recovery=incomplete
+failure=production_stale_claim_probe_invocation_used_CJS_eval_and_failed_ERR_PACKAGE_PATH_NOT_EXPORTED
+harness_fix=explicit_node_ESM_eval_with_tsx_loader
+esm_invocation_probe=passed_against_nonexistent_event;event_claim_lost
+This invocation probe is not the required replacement-processing fencing proof. Full acceptance requires a fresh end-to-end rerun. Original evidence is retained.

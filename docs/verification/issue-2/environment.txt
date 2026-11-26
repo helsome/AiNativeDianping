@@ -1,0 +1,11 @@
+verified_at_utc=2026-11-23T06:12:00Z
+host=Darwin 25.6.0 arm64
+docker_context=colima-ainative-dianping
+docker_client=29.8.0
+docker_server=29.5.2
+docker_server_os=linux
+docker_server_arch=arm64
+docker_compose=5.5.1
+java_image=sha256:00217a734acf45526c110e1d934ce9f5f9d8e2a377d3872d3d1264dc401508fc
+host_default_context=colima
+note=Every verification command selected colima-ainative-dianping explicitly; Docker Desktop resources were not modified.

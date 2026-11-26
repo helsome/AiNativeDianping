@@ -1,0 +1,19 @@
+acceptance=true
+status=passed_local_uncommitted
+issue=7
+related_bug=19
+source=launch.txt AI source SHA-256 and exact image ID
+launch=0
+doctor=0
+driveJavaBaseline=0
+driveAiKernel=0
+ai_core_postgres_integration=56_passed
+ai_service_postgres_integration=1_passed
+unit_evidence=../20261124-0429-issue7/ai-core-unit-tests.txt (257 passed); ai-service-unit-tests.txt (62 passed); java-unit-tests.txt (162 passed)
+java_full_suite_limit=../20261124-0429-issue7/java-maven-tests.txt retains 3 errors in legacy HmDianPingApplicationTests; not claimed as passed
+crash=exact_container_SIGKILL;original_message_redelivery;natural_lease_expiry;replacement_processing_claim;production_stale_succeed_rejected_event_claim_lost;one_durable_effect
+mcp=anonymous_401;authenticated_catalog_and_read;direct_write_HITL_blocked;unchanged_stock_and_orders
+secrets_scan=passed_26_files_no_findings
+cleanup=0;remaining_containers=0;remaining_volumes=0;remaining_networks=0;evidence_complete=true
+outer_loop=all_5_maps_source_and_live_covered;local_doc_and_harness_corrections_reverified;shipping_not_authorized
+GitHub issues remain Open. No commit, push, PR, or merge was performed.

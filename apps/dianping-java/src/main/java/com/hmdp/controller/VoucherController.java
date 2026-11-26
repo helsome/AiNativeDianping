@@ -4,6 +4,7 @@ package com.hmdp.controller;
 import com.hmdp.dto.Result;
 import com.hmdp.entity.Voucher;
 import com.hmdp.service.IVoucherService;
+import com.hmdp.service.SeckillPrecheckService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -23,6 +24,17 @@ public class VoucherController {
     @Resource
     private IVoucherService voucherService;
 
+    @Resource
+    private SeckillPrecheckService seckillPrecheckService;
+
+    /**
+     * 秒杀资格只读预检：库存、时间窗、是否已购买与令牌桶余量。
+     */
+    @GetMapping("/seckill/precheck/{id}")
+    public Result precheckSeckill(@PathVariable("id") Long voucherId) {
+        return seckillPrecheckService.precheck(voucherId);
+    }
+
     /**
      * 新增普通券
      * @param voucher 优惠券信息
@@ -30,8 +42,17 @@ public class VoucherController {
      */
     @PostMapping
     public Result addVoucher(@RequestBody Voucher voucher) {
-        voucherService.save(voucher);
-        return Result.ok(voucher.getId());
+        return voucherService.addVoucher(voucher);
+    }
+
+    /**
+     * 修改优惠券
+     * @param voucher 优惠券信息
+     * @return 无
+     */
+    @PutMapping
+    public Result updateVoucher(@RequestBody Voucher voucher) {
+        return voucherService.updateVoucher(voucher);
     }
 
     /**
@@ -41,8 +62,7 @@ public class VoucherController {
      */
     @PostMapping("seckill")
     public Result addSeckillVoucher(@RequestBody Voucher voucher) {
-        voucherService.addSeckillVoucher(voucher);
-        return Result.ok(voucher.getId());
+        return voucherService.addSeckillVoucher(voucher);
     }
 
     /**

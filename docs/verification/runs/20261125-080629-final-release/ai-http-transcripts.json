@@ -1,0 +1,654 @@
+{
+  "capturedAt": "2026-11-25T08:10:13Z",
+  "redaction": "verification code, user token, HMAC signature, and admin token intentionally omitted",
+  "auth": {
+    "identifier": "demo.merchant@dianping.local",
+    "codeReturned": true,
+    "tokenReturned": true,
+    "me": {
+      "success": true,
+      "data": {
+        "id": "2003",
+        "nickName": "大关商圈店长",
+        "icon": "/imgs/blogs/blog1.jpg"
+      }
+    }
+  },
+  "health": {
+    "status": "ok",
+    "service": "@dianping/ai-service",
+    "version": "0.0.0",
+    "mode": "deterministic",
+    "startedAt": "2026-11-25T08:08:16.611Z",
+    "scenes": 11,
+    "degradation": {
+      "qps": 0,
+      "degraded": false,
+      "drillActive": false,
+      "fallbackStrategy": "fast_tool_route"
+    },
+    "configuration": {
+      "mode": "self-check",
+      "provider": {
+        "status": "enabled",
+        "kind": "deterministic",
+        "model": "deterministic-local"
+      },
+      "budget": {
+        "status": "enabled",
+        "backend": "postgres",
+        "perUserUsd": 0,
+        "globalUsd": 0
+      },
+      "usageSink": {
+        "status": "enabled",
+        "backend": "postgres"
+      },
+      "memory": {
+        "status": "enabled",
+        "backend": "local"
+      },
+      "knowledge": {
+        "status": "enabled",
+        "backend": "local"
+      },
+      "observability": {
+        "status": "disabled",
+        "reason": "explicit"
+      }
+    },
+    "dependencies": {
+      "postgres": {
+        "status": "up",
+        "latencyMs": 1
+      },
+      "redis": {
+        "status": "up",
+        "latencyMs": 1
+      },
+      "rabbitmq": {
+        "status": "up",
+        "latencyMs": 2
+      },
+      "javaBridge": {
+        "status": "up",
+        "latencyMs": 5
+      }
+    }
+  },
+  "scenes": {
+    "scenes": [
+      {
+        "sceneId": "kernel.self_check",
+        "title": "Kernel Self Check",
+        "domain": "support",
+        "strategy": "fast_tool_route",
+        "modelTier": "deterministic",
+        "allowedTools": [
+          "shop_detail"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "reversible_write",
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 1,
+          "maxTokens": 512,
+          "timeoutMs": 5000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "kernel self check",
+            "内核自检"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 100
+        },
+        "hasFastPath": true,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "lbs.quick_find",
+        "title": "极速 LBS 精准找店",
+        "domain": "lbs",
+        "strategy": "fast_tool_route",
+        "modelTier": "fast",
+        "allowedTools": [
+          "lbs_quick_find_search"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 1,
+          "maxTokens": 1024,
+          "timeoutMs": 8000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "找附近",
+            "附近",
+            "1公里",
+            "1km",
+            "评分最高",
+            "火锅",
+            "咖啡",
+            "咖啡馆",
+            "人均",
+            "销量前",
+            "找店"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 90
+        },
+        "hasFastPath": true,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "growth.daily_checkin",
+        "title": "AI 签到管家与连签权益洞察",
+        "domain": "growth",
+        "strategy": "fast_tool_route",
+        "modelTier": "fast",
+        "allowedTools": [
+          "growth_daily_checkin"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 1,
+          "maxTokens": 1024,
+          "timeoutMs": 20000
+        },
+        "memory": {
+          "recallTopK": 3,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "签到",
+            "签个到",
+            "连签",
+            "打卡",
+            "签到管家"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 90
+        },
+        "hasFastPath": true,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "social.feed_digest",
+        "title": "关注 Feed 智能简报与同好发现",
+        "domain": "social",
+        "strategy": "fast_tool_route",
+        "modelTier": "fast",
+        "allowedTools": [
+          "social_feed_digest"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 1,
+          "maxTokens": 1024,
+          "timeoutMs": 15000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "关注动态",
+            "关注博主",
+            "关注的人",
+            "关注列表",
+            "共同关注",
+            "同好",
+            "动态简报",
+            "博主更新",
+            "Feed 简报",
+            "feed 简报"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 85
+        },
+        "hasFastPath": true,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "ugc.review_copilot",
+        "title": "真实核销绑定探店创作副驾驶",
+        "domain": "ugc",
+        "strategy": "guarded_hitl_tx",
+        "modelTier": "balanced",
+        "allowedTools": [
+          "ugc_review_context",
+          "ugc_publish_blog"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "reversible_write",
+            "financial_write"
+          ],
+          "maxTurns": 2,
+          "maxToolCalls": 3,
+          "maxTokens": 2048,
+          "timeoutMs": 30000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "java_cache_direct"
+        },
+        "routing": {
+          "keywords": [
+            "探店笔记",
+            "探店草稿",
+            "探店副驾驶",
+            "发探店",
+            "写篇探店",
+            "核销",
+            "真实到店"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 80
+        },
+        "hasFastPath": false,
+        "hasHitl": true,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "dining.smart_plan",
+        "title": "多约束组局排雷与最优算券规划",
+        "domain": "dining",
+        "strategy": "grounded_agent_loop",
+        "modelTier": "balanced",
+        "allowedTools": [
+          "dining_smart_plan_constraints",
+          "dining_smart_plan_search",
+          "dining_smart_plan_voucher_quotes",
+          "dining_smart_plan_evidence",
+          "dining_smart_plan_compose",
+          "dining_smart_plan_stage_memory"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 12,
+          "maxToolCalls": 16,
+          "maxTokens": 8192,
+          "timeoutMs": 60000
+        },
+        "memory": {
+          "recallTopK": 8,
+          "writeMode": "inline_interval",
+          "lockTags": [
+            "allergy",
+            "dietary_taboo"
+          ],
+          "decayDays": 90
+        },
+        "knowledge": {
+          "enabled": true,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": true,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "组局",
+            "排雷",
+            "聚餐",
+            "多人",
+            "忌口",
+            "过敏",
+            "海鲜过敏",
+            "算券",
+            "券后",
+            "人均",
+            "停车",
+            "好停车",
+            "请客",
+            "朋友聚餐",
+            "最优",
+            "划算",
+            "网红店"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 80
+        },
+        "hasFastPath": false,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "seckill.guarded_buy",
+        "title": "高并发秒杀助手（预检 + 确认抢购 + 对账）",
+        "domain": "seckill",
+        "strategy": "guarded_hitl_tx",
+        "modelTier": "fast",
+        "allowedTools": [
+          "seckill_guarded_precheck",
+          "seckill_guarded_buy",
+          "seckill_guarded_reconcile"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 2,
+          "maxToolCalls": 4,
+          "maxTokens": 2048,
+          "timeoutMs": 30000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "java_cache_direct"
+        },
+        "routing": {
+          "keywords": [
+            "秒杀",
+            "抢券",
+            "帮我抢",
+            "锁券",
+            "抢一张",
+            "秒杀券"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 95
+        },
+        "hasFastPath": false,
+        "hasHitl": true,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "merchant.ops_workbench",
+        "title": "商家经营诊断与秒杀策划审批",
+        "domain": "merchant_ops",
+        "strategy": "multi_agent_orchestrator",
+        "modelTier": "deterministic",
+        "allowedTools": [
+          "merchant_review_evidence",
+          "merchant_competitor_evidence",
+          "merchant_campaign_draft",
+          "merchant_campaign_risk",
+          "merchant_campaign_publish"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 32,
+          "maxToolCalls": 64,
+          "maxTokens": 24000,
+          "timeoutMs": 240000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "java_cache_direct"
+        },
+        "routing": {
+          "keywords": [
+            "商家",
+            "经营诊断",
+            "竞品",
+            "秒杀策划",
+            "上架"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 100
+        },
+        "hasFastPath": false,
+        "hasHitl": true,
+        "hasAsync": false,
+        "hasMultiAgent": true
+      },
+      {
+        "sceneId": "support.troubleshoot",
+        "title": "下单/核销/验证码限流智能排障",
+        "domain": "support",
+        "strategy": "grounded_agent_loop",
+        "modelTier": "balanced",
+        "allowedTools": [
+          "support_order_diagnosis",
+          "support_rate_limit_cooldown",
+          "support_voucher_rule_search"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "financial_write"
+          ],
+          "maxTurns": 6,
+          "maxToolCalls": 8,
+          "maxTokens": 8192,
+          "timeoutMs": 30000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": true,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "java_cache_direct"
+        },
+        "routing": {
+          "keywords": [
+            "为什么抢不到",
+            "抢不到",
+            "为什么收不到验证码",
+            "收不到验证码",
+            "验证码限流",
+            "限流",
+            "冷却",
+            "订单状态",
+            "能不能用",
+            "排障"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 85
+        },
+        "hasFastPath": false,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      }
+    ]
+  },
+  "run": {
+    "run": {
+      "id": "b3970238-da93-4954-8df5-0580f3cc4c54",
+      "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+      "sceneId": "kernel.self_check",
+      "strategy": "fast_tool_route",
+      "status": "completed",
+      "request": {
+        "input": "101",
+        "userId": "2003",
+        "sceneId": "kernel.self_check"
+      },
+      "output": {
+        "xray": {
+          "runId": "b3970238-da93-4954-8df5-0580f3cc4c54",
+          "status": "completed",
+          "sceneId": "kernel.self_check",
+          "degraded": false,
+          "strategy": "fast_tool_route",
+          "startedAt": "2026-11-25T08:08:32.462Z",
+          "turnCount": 0,
+          "completedAt": "2026-11-25T08:08:32.484Z",
+          "inputTokens": 0,
+          "routeReason": "explicit_scene:kernel.self_check",
+          "outputTokens": 0,
+          "totalCostUsd": 0,
+          "toolCallCount": 1,
+          "memoryHitCount": 0
+        },
+        "result": {
+          "result": {
+            "data": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "id": "101",
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "score": 48,
+              "images": "/imgs/shop/101.jpg",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "openHours": "10:30-21:30",
+              "createTime": "2026-11-25T08:08:03",
+              "updateTime": "2026-11-25T08:08:03"
+            },
+            "success": true
+          },
+          "summary": "Java Bridge and the fast execution kernel are available.",
+          "toolName": "shop_detail"
+        }
+      },
+      "errorCode": null,
+      "errorMessage": null,
+      "executionOwner": null,
+      "executionFence": 1,
+      "createdAt": "2026-11-25T08:08:32.459Z",
+      "updatedAt": "2026-11-25T08:08:32.489Z",
+      "completedAt": "2026-11-25T08:08:32.485Z"
+    },
+    "proposals": []
+  },
+  "xray": {
+    "runId": "b3970238-da93-4954-8df5-0580f3cc4c54",
+    "sceneId": "kernel.self_check",
+    "strategy": "fast_tool_route",
+    "status": "completed",
+    "routeReason": "explicit_scene:kernel.self_check",
+    "turnCount": 0,
+    "toolCallCount": 1,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalCostUsd": 0,
+    "degraded": false,
+    "memoryHitCount": 0,
+    "startedAt": "2026-11-25T08:08:32.462Z",
+    "completedAt": "2026-11-25T08:08:32.485Z"
+  },
+  "replay": {
+    "cursor": "f5b38602-15a1-47fa-bcd9-cd41dcb2f9d3",
+    "eventCountAfterCursor": 10
+  },
+  "degradation": {
+    "start": {
+      "qps": 0,
+      "degraded": true,
+      "reason": "manual_drill",
+      "drillActive": true,
+      "fallbackStrategy": "fast_tool_route"
+    },
+    "stop": {
+      "qps": 0,
+      "degraded": false,
+      "drillActive": false,
+      "fallbackStrategy": "fast_tool_route"
+    }
+  }
+}

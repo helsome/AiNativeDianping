@@ -1,0 +1,12 @@
+Issue #5 AI Core governance verification
+checked_at_utc=2026-11-23T10:22:30Z
+postgres_version=16.16
+command=AI_LEDGER_DATABASE_URL=<redacted> pnpm --filter @dianping/ai-core test
+test_files=18 passed
+tests=169 passed
+skipped=0
+typecheck=passed
+format_check=passed
+workspace_diff_check=passed
+ledger_tables=ai_runs,ai_run_events,ai_action_proposals,ai_usage_ledger,ai_event_dedup,ai_memory_staging,ai_eval_runs
+verified_behaviors=durable run state machine, stable event replay, proposal leases and fencing, budget reservation/commit/release, budget overrun debt, settlement uncertainty, usage flush, Langfuse failure isolation, PII redaction

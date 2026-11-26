@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-11-24T09:26:04.934Z",
+  "workspaceTestsPassed": 624,
+  "javaTestsPassed": 173,
+  "goldenCasesPassed": 49,
+  "benchmark": "functional_passed_performance_inconclusive",
+  "browser": "passed",
+  "expectedBrowserStreamCancellations": 14,
+  "remoteCi": "not_run_uncommitted_worktree",
+  "teardown": "verify separately in cleanup.txt after final doctor"
+}

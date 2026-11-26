@@ -1,0 +1,240 @@
+name: ${COMPOSE_PROJECT_NAME:-ai-native-dianping}
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hmdp}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-hmdp-dev-root}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --sql-mode=ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../apps/dianping-java/src/main/resources/db/hmdp.sql:/docker-entrypoint-initdb.d/10-hmdp.sql:ro
+      - ./mysql/init/20-wave0-seed.sql:/docker-entrypoint-initdb.d/20-wave0-seed.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-dianping}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-dianping-dev}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_AMQP_PORT:-5672}:5672"
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dianping_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-dianping_ai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dianping-ai-dev}
+      TZ: UTC
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -h 127.0.0.1',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  dianping-java:
+    build:
+      context: ../apps/dianping-java
+    restart: unless-stopped
+    environment:
+      JAVA_SERVICE_PORT: 8081
+      JAVA_DB_URL: ${JAVA_DB_URL:-jdbc:mysql://mysql:3306/hmdp?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+      JAVA_DB_USERNAME: ${JAVA_DB_USERNAME:-root}
+      JAVA_DB_PASSWORD: ${JAVA_DB_PASSWORD:-hmdp-dev-root}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT_INTERNAL: ${REDIS_PORT_INTERNAL:-6379}
+      REDIS_DATABASE: ${REDIS_DATABASE:-6}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT_INTERNAL: ${RABBITMQ_PORT_INTERNAL:-5672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-dianping}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-dianping-dev}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}
+      HMDP_DEV_RETURN_CODE: ${HMDP_DEV_RETURN_CODE:-false}
+      HMDP_INTERNAL_SECRET: ${HMDP_INTERNAL_SECRET:-}
+      HMDP_INTERNAL_SIGNATURE_WINDOW_MS: ${HMDP_INTERNAL_SIGNATURE_WINDOW_MS:-300000}
+      HMDP_MAIL_USER: ${HMDP_MAIL_USER:-}
+      HMDP_MAIL_PASS: ${HMDP_MAIL_PASS:-}
+      HMDP_MAIL_HOST: ${HMDP_MAIL_HOST:-smtp.qq.com}
+      HMDP_MAIL_PORT: ${HMDP_MAIL_PORT:-587}
+      TZ: UTC
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${JAVA_SERVICE_PORT:-8081}:8081"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl --fail --silent http://127.0.0.1:8081/shop-type/list >/dev/null",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  ai-service:
+    build:
+      context: ..
+      dockerfile: apps/ai-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      AI_SERVICE_PORT: 8082
+      AI_SERVICE_VERSION: ${AI_SERVICE_VERSION:-0.0.0}
+      AI_SERVICE_MODE: ${AI_SERVICE_MODE:-self-check}
+      AI_MODEL_PROVIDER: ${AI_MODEL_PROVIDER:-deterministic}
+      AI_DEFAULT_MODEL: ${AI_DEFAULT_MODEL:-deterministic-local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_DEFAULT_MAX_TURNS: ${AI_DEFAULT_MAX_TURNS:-8}
+      AI_PEAK_QPS: ${AI_PEAK_QPS:-100}
+      AI_MERCHANT_GRANTS: ${AI_MERCHANT_GRANTS:-}
+      AI_BUDGET_PER_USER_USD: ${AI_BUDGET_PER_USER_USD:-0}
+      AI_BUDGET_GLOBAL_USD: ${AI_BUDGET_GLOBAL_USD:-0}
+      AI_BUDGET_RESERVATION_TTL_MS: ${AI_BUDGET_RESERVATION_TTL_MS:-900000}
+      MEM0_MODE: ${MEM0_MODE:-local}
+      MEM0_BASE_URL: ${MEM0_BASE_URL:-}
+      MEM0_API_KEY: ${MEM0_API_KEY:-}
+      WEKNORA_MODE: ${WEKNORA_MODE:-local}
+      WEKNORA_BASE_URL: ${WEKNORA_BASE_URL:-}
+      WEKNORA_API_KEY: ${WEKNORA_API_KEY:-}
+      LANGFUSE_MODE: ${LANGFUSE_MODE:-disabled}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      AI_LEDGER_DATABASE_URL: ${AI_LEDGER_DATABASE_URL:-postgresql://dianping_ai:dianping-ai-dev@postgres:5432/dianping_ai}
+      JAVA_SERVICE_BASE_URL: ${JAVA_SERVICE_BASE_URL:-http://dianping-java:8081}
+      INTERNAL_SERVICE_HMAC_SECRET: ${INTERNAL_SERVICE_HMAC_SECRET:-}
+      AI_ADMIN_TOKEN: ${AI_ADMIN_TOKEN:-}
+      AI_EVENT_LEASE_MS: ${AI_EVENT_LEASE_MS:-30000}
+      AI_EVENT_MAX_ATTEMPTS: ${AI_EVENT_MAX_ATTEMPTS:-3}
+      AI_EVENT_PREFETCH: ${AI_EVENT_PREFETCH:-8}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT_INTERNAL: ${REDIS_PORT_INTERNAL:-6379}
+      REDIS_DATABASE: ${REDIS_DATABASE:-6}
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://dianping:dianping-dev@rabbitmq:5672/%2F}
+      RABBITMQ_MANAGEMENT_URL: ${RABBITMQ_MANAGEMENT_URL:-http://rabbitmq:15672}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-dianping}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-dianping-dev}
+      TZ: UTC
+    depends_on:
+      dianping-java:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${AI_SERVICE_PORT:-8082}:8082"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8082/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    profiles: [web]
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      WEB_JAVA_SERVICE_URL: http://dianping-java:8081
+      WEB_AI_SERVICE_URL: http://ai-service:8082
+      AI_ADMIN_TOKEN: ${AI_ADMIN_TOKEN:-}
+      WEB_OPS_USER_IDS: ${WEB_OPS_USER_IDS:-}
+    depends_on:
+      ai-service:
+        condition: service_healthy
+    ports:
+      - "${HOST_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  mysql-data:
+  redis-data:
+  rabbitmq-data:
+  postgres-data:

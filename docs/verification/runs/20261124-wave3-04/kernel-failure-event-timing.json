@@ -1,0 +1,6 @@
+[{"scene_id":"kernel.self_check","status":"completed","created_at":"2026-11-24T06:43:46.397381+00:00","updated_at":"2026-11-24T06:43:46.431785+00:00","event_type":null}, 
+ {"scene_id":"kernel.event_self_check","status":"completed","created_at":"2026-11-24T06:43:57.159122+00:00","updated_at":"2026-11-24T06:43:57.187831+00:00","event_type":"kernel.self_check"}, 
+ {"scene_id":"kernel.event_self_check","status":"completed","created_at":"2026-11-24T06:44:01.053536+00:00","updated_at":"2026-11-24T06:44:01.065152+00:00","event_type":"kernel.self_check"}, 
+ {"scene_id":"ugc.async_governance","status":"completed","created_at":"2026-11-24T06:44:01.264657+00:00","updated_at":"2026-11-24T06:44:01.324472+00:00","event_type":"blog.created"}, 
+ {"scene_id":"ugc.async_governance","status":"completed","created_at":"2026-11-24T06:44:01.271416+00:00","updated_at":"2026-11-24T06:44:01.336952+00:00","event_type":"blog.created"}, 
+ {"scene_id":"ugc.async_governance","status":"completed","created_at":"2026-11-24T06:44:01.281274+00:00","updated_at":"2026-11-24T06:44:01.336367+00:00","event_type":"blog.created"}]

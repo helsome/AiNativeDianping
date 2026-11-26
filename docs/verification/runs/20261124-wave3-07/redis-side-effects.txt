@@ -1,0 +1,13 @@
+geo_type1_members=10
+geo_first_page_count=10
+geo_exhausted_page_count=0
+empty_cache_exists=1
+empty_cache_length=0
+empty_cache_ttl_seconds=120
+seckill_stock_before=5
+seckill_stock_after=4
+seckill_user_2002_marker=1
+seckill_idempotency_order=663614907278688257
+seckill_outbox_message_exists=0
+seckill_outbox_pending_score=absent
+logout_token_exists=0

@@ -3,6 +3,7 @@ package com.hmdp.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.RandomUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hmdp.dto.LoginFormDTO;
 import com.hmdp.dto.Result;
@@ -17,6 +18,7 @@ import com.hmdp.utils.UserHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.BitFieldSubCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -45,9 +47,16 @@ import static com.hmdp.utils.RedisConstants.*;
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IUserService {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
+
+    @Value("${hmdp.dev-return-code:false}")
+    private boolean devReturnCode;
+
     //发短信
     @Override
     public Result sendCode(String phone, HttpSession session) throws MessagingException {
+        if (!isValidLoginIdentifier(phone)) {
+            return Result.fail("手机号或邮箱格式不正确");
+        }
         // 1. 判断是否在一级限制条件内
         Boolean oneLevelLimit = stringRedisTemplate.opsForSet().isMember(ONE_LEVERLIMIT_KEY + phone, "1");
         if (oneLevelLimit != null && oneLevelLimit) {
@@ -91,35 +100,28 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
          //将生成的验证码保持到redis
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_KEY+phone,code,LOGIN_CODE_TTL, TimeUnit.MINUTES);
 
-        log.info("发送登录验证码：{}", code);
-         //发送验证码
-        MailUtils.sendtoMail(phone, code);
+        log.info("发送登录验证码：identifier={}, code={}", phone, code);
+        if (!RegexUtils.isEmailInvalid(phone)) {
+            MailUtils.sendtoMail(phone, code);
+        }
 
         // 更新发送时间和次数
         stringRedisTemplate.opsForZSet().add(SENDCODE_SENDTIME_KEY + phone, System.currentTimeMillis() + "", System.currentTimeMillis());
 
-        return Result.ok();
-}
+        return devReturnCode ? Result.ok(code) : Result.ok();
+    }
 
     //登录注册
     @Override
     public Result login(LoginFormDTO loginForm, HttpSession session) {
         String phone = loginForm.getPhone();
         String code = loginForm.getCode();
-        //检验手机号是否正确，不同的请求就应该再次去进行确认
-        if(RegexUtils.isEmailInvalid(phone))
-        {
-            //如果无效，则直接返回
-            return Result.fail("邮箱格式不正确！！");
+        if (!isValidLoginIdentifier(phone)) {
+            return Result.fail("手机号或邮箱格式不正确");
         }
         //从redis中读取验证码，并进行校验
         String Cachecode = stringRedisTemplate.opsForValue().get(LOGIN_CODE_KEY+phone);
-        //1. 校验邮箱
-        if (RegexUtils.isEmailInvalid(phone)) {
-            return Result.fail("邮箱格式不正确！！");
-        }
-        //2. 不符合格式则报错
-        if (Cachecode==null || !code.equals(Cachecode))
+        if (Cachecode == null || code == null || !code.equals(Cachecode))
         {
             return Result.fail("无效的验证码");
         }
@@ -141,7 +143,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         HashMap<String, String > userMap = new HashMap<>();
         userMap.put("id", String.valueOf(userDTO.getId()));
         userMap.put("nickName", userDTO.getNickName());
-        userMap.put("icon", userDTO.getIcon());
+        userMap.put("icon", StrUtil.nullToEmpty(userDTO.getIcon()));
 
 
         //7.3 存储
@@ -166,6 +168,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         //保存用户 insert into tb_user(phone,nick_name) values(?,?)
         save(user);
         return user;
+    }
+
+    static boolean isValidLoginIdentifier(String identifier) {
+        return !RegexUtils.isPhoneInvalid(identifier) || !RegexUtils.isEmailInvalid(identifier);
+    }
+
+    @Override
+    public Result logout(String token) {
+        if (StrUtil.isBlank(token)) {
+            return Result.fail("登录凭证不能为空");
+        }
+        stringRedisTemplate.delete(LOGIN_USER_KEY + token);
+        UserHolder.removeUser();
+        return Result.ok();
     }
 
     @Override
@@ -206,6 +222,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         //6. 循环遍历
         int count = 0;
         Long num = result.get(0);
+        if (num == null || num == 0) {
+            return Result.ok(0);
+        }
         while (true) {
             if ((num & 1) == 0) {
                 break;

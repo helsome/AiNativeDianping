@@ -1,0 +1,37 @@
+{
+  "timestamp": "2026-11-23T06:10:54Z",
+  "dockerContext": "colima-ainative-dianping",
+  "services": [
+    {
+      "service": "dianping-java",
+      "state": "running",
+      "health": "healthy",
+      "ports": "127.0.0.1:8081->8081/tcp"
+    },
+    {
+      "service": "mysql",
+      "state": "running",
+      "health": "healthy",
+      "ports": "127.0.0.1:3306->3306/tcp, 33060/tcp"
+    },
+    {
+      "service": "rabbitmq",
+      "state": "running",
+      "health": "healthy",
+      "ports": "127.0.0.1:5672->5672/tcp, 127.0.0.1:15672->15672/tcp"
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy",
+      "ports": "127.0.0.1:6379->6379/tcp"
+    }
+  ],
+  "http": {"shopTypeListStatus": 200},
+  "mysql": {
+    "ping": "mysqld is alive",
+    "counts": {"blogs": 8, "shops": 20, "users": 1008, "seckillVouchers": 3}
+  },
+  "redis": {"ping": "PONG", "geoType1Members": 10},
+  "rabbitmq": {"ping": "ok"}
+}

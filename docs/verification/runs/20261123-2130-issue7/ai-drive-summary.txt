@@ -1,0 +1,11 @@
+status=passed
+run_id=a39943c6-4b85-4dfc-9a43-b852a570d7b5
+scene_id=kernel.self_check
+strategy=fast_tool_route
+mcp_tool_count=17
+postgres_event_count=7
+replay_event_count=5
+rabbit_event_dedup_status=processed
+rabbit_event_ack_count=6
+rabbit_event_ack_delta=2
+degradation_drill_stopped=true

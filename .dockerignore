@@ -1,0 +1,14 @@
+.git
+.claude
+.cursor
+.agents
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/target
+docs/verification
+.env
+.env.*
+!.env.example

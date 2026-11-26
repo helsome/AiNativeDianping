@@ -1,0 +1,8 @@
+Executed 2026-11-24, dedicated Docker context colima-ainative-dianping, project ai-native-dianping-verify, PostgreSQL service only.
+Command: AI_LEDGER_DATABASE_URL=<local dedicated PostgreSQL> pnpm --filter @dianping/ai-core exec vitest run test/knowledge/postgres-wiki-version-store.integration.test.ts
+Exit code: 0
+Test Files  1 passed (1)
+Tests       8 passed (8)
+Start at    13:35:26
+Duration    560ms
+This is real PostgreSQL evidence for the Wiki version store, not complete Issue #12 acceptance. Application, broker and end-to-end governance verification remain pending.

@@ -1,0 +1,9 @@
+status=scene_journeys_passed_pending_wiki_concurrency_followup
+acceptance=false
+passed=Java baseline; kernel with real SIGKILL/redelivery/fencing; fast scenes; transaction/social; grounded/governance; real response-drop purchase uncertainty and read-only reconciliation; duplicate approval rejected.
+transport_fixture_retry=Initial bind-mounted proxy saw TSD placeholder bytes and failed before making a purchase. Preserved bridge-fault-proxy-initial-failure.txt and exit-codes-before-proxy-retry.json. Proxy launched from logical source bytes then completed the actual uncertainty journey.
+credential_scan=credential-scan.json reports passed, values omitted.
+cleanup=cleanup.txt recorded evidence_complete=true and zero dedicated containers/volumes/networks at 2026-11-24T07:04:21Z, with cleanup exit 0.
+post_cleanup_observation=A later redundant credential scan could not read an already removed AI container; the following doctor ran after cleanup and overwrote its phase with exit 1 at 07:05:33Z. This failure is preserved; no services were expected to exist then. The current exit-codes.json therefore must not be described as uniformly zero.
+remaining=Fix and verify Wiki invalidation/CAS and overlapping voucher freshness concurrency. A fresh full run is required against the resulting source-matched image with doctor before cleanup.
+git=uncommitted; no commit/push/PR; GitHub issues remain open.

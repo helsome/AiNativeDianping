@@ -1,0 +1,17 @@
+launched_at_utc=2026-11-24T09:07:24Z
+docker_context=colima-ainative-dianping
+compose_project=ai-native-dianping-verify
+used_verified_ai_image=true
+ai_source_sha256=77c5b227cd8bdcd6053c5106e9403d4cac5b2ae254da371b06c0fb633b27f718
+ai_image=sha256:17c3df47fa21318cbfad26f64ca730c8bb0c3e2754d8660561b1ada35841c431
+services=mysql,redis,rabbitmq,postgres,dianping-java,ai-service
+seed_users=3
+wave0_shops=6
+postgres_tables=17
+geo_type1_members=10
+seckill_202_stock=5
+ai_service_status=ok
+ai_kernel_self_check_scenes=1
+ai_public_broker_scene_count=0
+ai_event_queue_consumers=1
+ai_event_dlq_durable=true

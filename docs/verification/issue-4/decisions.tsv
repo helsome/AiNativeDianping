@@ -1,0 +1,10 @@
+decision	rationale	verification
+Keep Java user identity from Authorization only	Internal HMAC authenticates the calling service, not an end user	Order/blog paths derive user from the authenticated session
+Keep HMAC canonical payload as METHOD+PATH+timestamp+requestId	Cross-language contract was already fixed; body integrity relies on TLS/private transport	Signed PUT /shop returned 200 and exact requestId replay returned 401
+Reserve replay key for the signature's full remaining validity	A future-skewed timestamp can remain valid for nearly two windows	Fixed-clock unit test verifies extended TTL; live replay rejected
+Use MySQL as authoritative order recovery	Redis idempotency result or purchase marker may be lost	Deleting seckill:idem result still returned persisted order 663289138304253954
+Require broker publisher confirm before clearing outbox	convertAndSend returning does not prove broker acceptance	Confirmed publisher tests plus RabbitMQ outage/recovery fault injection
+Persist domain events inside the business transaction	API success must not silently lose a post-commit event	Pending event f2cb9750-b9cd-42c9-8c19-bf1f2fa85784 survived broker outage and replayed after recovery
+Represent public Java Long IDs as decimal strings	Prevent TypeScript/JSON precision loss	ShopType, order responses, MySQL evidence and RabbitMQ envelopes all use strings
+Preserve Lua plus asynchronous RabbitMQ seckill architecture	Issue #4 adds thin contracts without replacing concurrency semantics	Baseline and idempotency journey both completed through seckillQueue
+Bound startup schema migration	Rolling instances must not wait forever or trust a wrong same-named index	MySQL advisory lock, 10-second lock_wait_timeout, exact unique-index shape and cold-start proof

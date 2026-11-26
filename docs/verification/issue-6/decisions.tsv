@@ -1,0 +1,9 @@
+decision	rationale	verification
+Hash user scope before Mem0 transport	Raw Java user IDs must not cross the memory boundary	Outbound payload uses sha256(dp-user:v1:<id>)
+Treat confirmed memory as authoritative immutable	Implicit extraction must not overwrite a user-confirmed fact	Confirm-then-stage preserves old fact; stage-then-confirm preserves merged fields
+Use PostgreSQL row locks and a partial unique active-fact index	Concurrent first-stage candidates need one durable winner	Promise.all conflict test and ai_memory_staging_active_content_idx pass
+Fence remote operations by claim token and generation	Expired workers must not complete a newer owner's work	Same-kind reclaim and cross-kind mutex integration tests pass
+Describe Mem0 delivery as at-least-once	HTTP success can be lost after remote commit	Stable operation_id and idempotency-key are reused on retries
+Require WeKnora server-proven CAS	Client retries cannot emulate server atomicity	Remote response must echo revision, hash and full precondition
+Hash every evidence-bearing wiki field	Version identity must change when dimensions or capturedAt changes	Canonical document/hash tests pass
+Return Evidence Gap for no match	Zero-relevance results must not be presented as grounded	Local fallback returns unavailable/no_matching_evidence

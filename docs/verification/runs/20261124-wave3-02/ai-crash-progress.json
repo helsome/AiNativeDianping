@@ -1,0 +1,38 @@
+{
+  "beforeCrash": {
+    "ledger": {
+      "status": "processing",
+      "attemptCount": 0,
+      "leaseExpiresAt": "2026-11-24T06:19:35.985875+00:00",
+      "effectRows": 1
+    },
+    "runs": [
+      {
+        "runId": "81421fa4-394f-4405-9d19-9919324d4134",
+        "status": "running",
+        "outcome": null,
+        "errorCode": null
+      }
+    ],
+    "queue": {
+      "name": "dianping.ai.events",
+      "messages": 1,
+      "messagesReady": 0,
+      "messagesUnacknowledged": 1,
+      "consumers": 1,
+      "stats": {
+        "publish": 7,
+        "deliver": 8,
+        "ack": 5,
+        "redeliver": 0
+      }
+    },
+    "backend": [
+      {
+        "pid": 388,
+        "backendStart": "2026-11-24T06:19:05.981429+00:00",
+        "queryStart": "2026-11-24T06:19:05.988214+00:00"
+      }
+    ]
+  }
+}

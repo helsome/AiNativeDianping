@@ -1,0 +1,8 @@
+status=failed_preserved
+acceptance=false
+failed_phase=driveAiKernel
+failure=The duplicate-delivery assertion saw queue-wide acknowledgements from three delayed Java blog.created outbox deliveries in addition to the two kernel deliveries. PostgreSQL records one processed and one duplicate kernel outcome, then three completed UGC events during the same measurement window.
+evidence=kernel-failure-event-timing.json; exit-codes.json; ai-sse-transcript.txt; cleanup.txt
+correction=Wait for the Java domain outbox to empty as well as stable Rabbit queue counters before beginning measurement; preserve duplicate-delivery snapshots before assertions. Exact ACK and redelivery assertions remain unchanged.
+next=Run a fresh full verification pass with the corrected observation boundary.
+git=uncommitted; no commit/push/PR.

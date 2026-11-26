@@ -1,0 +1,24 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  688.1kB
+Step 1/6 : FROM maven:3.8-eclipse-temurin-8 AS build
+ ---> daa5d635ffde
+Step 2/6 : WORKDIR /workspace
+ ---> Using cache
+ ---> 5868ff1e0d60
+Step 3/6 : COPY pom.xml ./
+ ---> Using cache
+ ---> cd61f8ae667e
+Step 4/6 : RUN mvn -B dependency:go-offline -DskipTests
+ ---> Using cache
+ ---> e41422753efa
+Step 5/6 : COPY src ./src
+ ---> Using cache
+ ---> 30274fd2e42b
+Step 6/6 : RUN mvn -B package -DskipTests
+ ---> Using cache
+ ---> a7b89daa72c9
+Successfully built a7b89daa72c9
+Successfully tagged ai-native-dianping-verify-java-tests:latest

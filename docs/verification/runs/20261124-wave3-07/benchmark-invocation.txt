@@ -1,0 +1,13 @@
+$ node scripts/load-test/seckill-degrade.mjs /Users/helson/AiNativeDianping/docs/verification/runs/20261124-wave3-07
+benchmark pair 1/5 side A
+benchmark pair 1/5 side B
+benchmark pair 2/5 side A
+benchmark pair 2/5 side B
+benchmark pair 3/5 side A
+benchmark pair 3/5 side B
+benchmark pair 4/5 side A
+benchmark pair 4/5 side B
+benchmark pair 5/5 side A
+benchmark pair 5/5 side B
+{"status":"failed","phase":"final_assertions","report":"docs/verification/benchmarks/seckill-degrade-report.md","raw":"docs/verification/benchmarks/2026-11-24T08-50-10-420Z-16c2eb22/raw.json","failure":{"phase":"final_assertions","message":"automatic_peak_fallback_not_proven"}}
+[ELIFECYCLE] Command failed with exit code 1.

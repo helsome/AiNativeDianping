@@ -1,0 +1,9 @@
+
+ RUN  v5.1.1 /Users/helson/AiNativeDianping/apps/ai-service
+
+
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  13:15:55
+   Duration  1.77s (import 74%, transform 23%, tests 2%, worker 1%)
+

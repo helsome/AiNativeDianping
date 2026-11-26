@@ -11,6 +11,7 @@ import com.hmdp.dto.UserDTO;
 import com.hmdp.entity.Blog;
 import com.hmdp.entity.Follow;
 import com.hmdp.entity.User;
+import com.hmdp.event.DomainEventPublisher;
 import com.hmdp.mapper.BlogMapper;
 import com.hmdp.service.IBlogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -53,6 +55,9 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
 
     @Autowired
     private IFollowService followService;
+
+    @Resource
+    private DomainEventPublisher domainEventPublisher;
 
     @Override
     public Result queryById(Integer id) {
@@ -155,6 +160,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
     }
 
     @Override
+    @Transactional
     public Result saveBlog(Blog blog) {
         // 获取登录用户
         UserDTO user = UserHolder.getUser();
@@ -176,7 +182,8 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         }
 
         // 返回id
-        return Result.ok(blog.getId());
+        domainEventPublisher.blogCreated(blog);
+        return Result.ok(String.valueOf(blog.getId()));
     }
 
     @Override
@@ -208,8 +215,11 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
                 os = 1;
             }
         }
+        if (ids.isEmpty()) {
+            return Result.ok(Collections.emptyList());
+        }
         //解决SQL的in不能排序问题，手动指定排序为传入的ids
-        String idsStr = StrUtil.join(",");
+        String idsStr = joinIds(ids);
 
         //5. 根据id查询blog
         List<Blog> blogs = query().in("id", ids).last("ORDER BY FIELD(id," + idsStr + ")").list();
@@ -223,8 +233,12 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         //6. 封装结果并返回
         ScrollResult scrollResult = new ScrollResult();
         scrollResult.setList(blogs);
-        scrollResult.setOffset(os);
+        scrollResult.setOffset(minTime == max.longValue() ? offset + os : os);
         scrollResult.setMinTime(minTime);
         return Result.ok(scrollResult);
+    }
+
+    static String joinIds(List<Long> ids) {
+        return StrUtil.join(",", ids);
     }
 }

@@ -1,0 +1,13 @@
+{
+  "finalStatus": "passed",
+  "checks": {
+    "deterministicAiCoreTests": 0,
+    "realPostgresAiCoreTests": 0,
+    "aiCoreTypecheck": 0,
+    "workspaceTypecheck": 0,
+    "workspaceFormatCheck": 0,
+    "gitDiffCheck": 0,
+    "postgres16Doctor": 0
+  },
+  "tests": {"deterministicPassed": 136, "postgresBackedTotalPassed": 169, "skippedInFinalPostgresRun": 0}
+}

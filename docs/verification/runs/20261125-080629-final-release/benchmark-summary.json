@@ -1,0 +1,200 @@
+{
+  "status": "functional_passed_performance_inconclusive",
+  "raw": "docs/verification/benchmarks/2026-11-25T08-18-59-719Z-d65e6897/raw.json",
+  "transactionRounds": [
+    {
+      "round": 1,
+      "conservation": {
+        "orders": 28,
+        "orderIds": [
+          "663999976866578452",
+          "663999972571611152",
+          "663999972571611147",
+          "663999972571611151",
+          "663999976866578453",
+          "663999972571611149",
+          "663999972571611143",
+          "663999972571611154",
+          "663999972571611150",
+          "663999976866578451",
+          "663999972571611153",
+          "663999976866578454",
+          "663999972571611144",
+          "663999976866578459",
+          "663999976866578455",
+          "663999972571611146",
+          "663999972571611148",
+          "663999972571611145",
+          "663999976866578458",
+          "663999981161545762",
+          "663999981161545759",
+          "663999981161545760",
+          "663999976866578457",
+          "663999981161545757",
+          "663999981161545758",
+          "663999981161545756",
+          "663999981161545761",
+          "663999976866578456"
+        ],
+        "mysqlStock": 22,
+        "distinctUsers": 28,
+        "pendingDomain": 0,
+        "redisStock": 22,
+        "redisBuyers": 28,
+        "pendingOutbox": 0
+      }
+    },
+    {
+      "round": 2,
+      "conservation": {
+        "orders": 21,
+        "orderIds": [
+          "663999994046447663",
+          "663999994046447662",
+          "663999994046447654",
+          "663999994046447651",
+          "663999994046447659",
+          "663999994046447658",
+          "663999998341414967",
+          "663999994046447655",
+          "663999994046447652",
+          "663999994046447664",
+          "663999994046447657",
+          "663999998341414962",
+          "663999994046447653",
+          "663999998341414963",
+          "663999998341414966",
+          "663999994046447665",
+          "663999994046447661",
+          "663999994046447656",
+          "663999994046447660",
+          "663999998341414964",
+          "663999998341414965"
+        ],
+        "mysqlStock": 29,
+        "distinctUsers": 21,
+        "pendingDomain": 0,
+        "redisStock": 29,
+        "redisBuyers": 21,
+        "pendingOutbox": 0
+      }
+    },
+    {
+      "round": 3,
+      "conservation": {
+        "orders": 21,
+        "orderIds": [
+          "664000015521284169",
+          "664000011226316868",
+          "664000011226316864",
+          "664000011226316859",
+          "664000011226316865",
+          "664000011226316869",
+          "664000011226316862",
+          "664000015521284171",
+          "664000011226316861",
+          "664000011226316856",
+          "664000011226316863",
+          "664000011226316857",
+          "664000011226316860",
+          "664000011226316866",
+          "664000011226316858",
+          "664000015521284168",
+          "664000015521284172",
+          "664000011226316867",
+          "664000015521284170",
+          "664000011226316870",
+          "664000011226316871"
+        ],
+        "mysqlStock": 29,
+        "distinctUsers": 21,
+        "pendingDomain": 0,
+        "redisStock": 29,
+        "redisBuyers": 21,
+        "pendingOutbox": 0
+      }
+    }
+  ],
+  "windows": [
+    {
+      "pair": 1,
+      "side": "A",
+      "requests": 5,
+      "completed": 5,
+      "automaticFallbackCompleted": 0,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 1,
+      "side": "B",
+      "requests": 108,
+      "completed": 108,
+      "automaticFallbackCompleted": 9,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 2,
+      "side": "A",
+      "requests": 5,
+      "completed": 5,
+      "automaticFallbackCompleted": 0,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 2,
+      "side": "B",
+      "requests": 108,
+      "completed": 108,
+      "automaticFallbackCompleted": 9,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 3,
+      "side": "A",
+      "requests": 5,
+      "completed": 5,
+      "automaticFallbackCompleted": 0,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 3,
+      "side": "B",
+      "requests": 108,
+      "completed": 108,
+      "automaticFallbackCompleted": 9,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 4,
+      "side": "A",
+      "requests": 5,
+      "completed": 5,
+      "automaticFallbackCompleted": 0,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 4,
+      "side": "B",
+      "requests": 108,
+      "completed": 108,
+      "automaticFallbackCompleted": 9,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 5,
+      "side": "A",
+      "requests": 5,
+      "completed": 5,
+      "automaticFallbackCompleted": 0,
+      "unexpectedErrors": 0
+    },
+    {
+      "pair": 5,
+      "side": "B",
+      "requests": 108,
+      "completed": 108,
+      "automaticFallbackCompleted": 9,
+      "unexpectedErrors": 0
+    }
+  ]
+}

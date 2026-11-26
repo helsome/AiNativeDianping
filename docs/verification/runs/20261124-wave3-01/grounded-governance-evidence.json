@@ -1,0 +1,63 @@
+{
+  "status": "failed",
+  "runs": [
+    {
+      "runId": "5229a08d-65ec-4608-a221-8c5cc214084d",
+      "sceneId": "support.troubleshoot",
+      "detail": {
+        "run": {
+          "id": "5229a08d-65ec-4608-a221-8c5cc214084d",
+          "userScopeHash": "3650fa9b98b2e983322de88da4bb1e491fb8571eedaa57a5747b6dceded21e44",
+          "sceneId": "support.troubleshoot",
+          "strategy": "grounded_agent_loop",
+          "status": "failed",
+          "request": {
+            "input": "刚才验证码为什么没收到，还要等多久？",
+            "userId": "2006",
+            "sceneId": "support.troubleshoot",
+            "metadata": {}
+          },
+          "output": {
+            "xray": {
+              "runId": "5229a08d-65ec-4608-a221-8c5cc214084d",
+              "status": "failed",
+              "sceneId": "support.troubleshoot",
+              "degraded": false,
+              "strategy": "grounded_agent_loop",
+              "startedAt": "2026-11-24T06:09:34.578Z",
+              "turnCount": 0,
+              "completedAt": "2026-11-24T06:09:34.588Z",
+              "inputTokens": 0,
+              "routeReason": "explicit_scene:support.troubleshoot",
+              "outputTokens": 0,
+              "totalCostUsd": 0,
+              "toolCallCount": 0
+            },
+            "error": {
+              "code": "budget_exceeded",
+              "message": "user budget exceeded for 2006: spent 0 + requested 0.003 > limit 0"
+            }
+          },
+          "errorCode": "budget_exceeded",
+          "errorMessage": "user budget exceeded for 2006: spent 0 + requested 0.003 > limit 0",
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T06:09:34.576Z",
+          "updatedAt": "2026-11-24T06:09:34.590Z",
+          "completedAt": "2026-11-24T06:09:34.588Z"
+        },
+        "proposals": []
+      },
+      "sse": "id: 3be3e0ab-8cf9-4c3b-9f8c-090e198f1bde\nevent: route_decided\ndata: {\"eventId\":\"3be3e0ab-8cf9-4c3b-9f8c-090e198f1bde\",\"runId\":\"5229a08d-65ec-4608-a221-8c5cc214084d\",\"sequence\":0,\"occurredAt\":\"2026-11-24T06:09:34.579Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"support.troubleshoot\",\"strategy\":\"grounded_agent_loop\",\"reason\":\"explicit_scene:support.troubleshoot\",\"degraded\":false}}\n\nid: df1ebb15-dce5-4072-84a2-a11407377e2e\nevent: run.status\ndata: {\"eventId\":\"df1ebb15-dce5-4072-84a2-a11407377e2e\",\"runId\":\"5229a08d-65ec-4608-a221-8c5cc214084d\",\"sequence\":1,\"occurredAt\":\"2026-11-24T06:09:34.580Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: 05446dd4-97a6-45e8-9ecd-725423708d30\nevent: turn_started\ndata: {\"eventId\":\"05446dd4-97a6-45e8-9ecd-725423708d30\",\"runId\":\"5229a08d-65ec-4608-a221-8c5cc214084d\",\"sequence\":2,\"occurredAt\":\"2026-11-24T06:09:34.582Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"grounded_agent_loop\"}}\n\nid: 8d27569e-e678-4da7-b848-94f67a4b7242\nevent: run.status\ndata: {\"eventId\":\"8d27569e-e678-4da7-b848-94f67a4b7242\",\"runId\":\"5229a08d-65ec-4608-a221-8c5cc214084d\",\"sequence\":3,\"occurredAt\":\"2026-11-24T06:09:34.588Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"failed\"}}\n\nid: 77654880-e9ad-4445-bc13-d271faafb62e\nevent: run.failed\ndata: {\"eventId\":\"77654880-e9ad-4445-bc13-d271faafb62e\",\"runId\":\"5229a08d-65ec-4608-a221-8c5cc214084d\",\"sequence\":4,\"occurredAt\":\"2026-11-24T06:09:34.588Z\",\"eventType\":\"run.failed\",\"payload\":{\"code\":\"budget_exceeded\",\"message\":\"user budget exceeded for 2006: spent 0 + requested 0.003 > limit 0\",\"retryable\":false}}\n\nid: 3b4f88ff-6ee1-4c44-8130-09a599a968a3\nevent: run_finished\ndata: {\"eventId\":\"3b4f88ff-6ee1-4c44-8130-09a599a968a3\",\"runId\":\"5229a08d-65ec-4608-a221-8c5cc214084d\",\"sequence\":5,\"occurredAt\":\"2026-11-24T06:09:34.588Z\",\"eventType\":\"run_finished\",\"payload\":{\"status\":\"failed\",\"code\":\"budget_exceeded\",\"message\":\"user budget exceeded for 2006: spent 0 + requested 0.003 > limit 0\"}}\n\n"
+    }
+  ],
+  "comments": [],
+  "internalReads": [],
+  "conditions": "Dedicated local stack, deterministic grounded provider, local PostgreSQL Wiki/Mem0 and self-check heuristic moderation. No paid-model quality, production latency or real payment/redemption claim.",
+  "userId": "2006",
+  "identityBoundary": {
+    "anonymousStatus": 401,
+    "metadataCannotOverrideAuthenticatedIdentity": true
+  },
+  "failure": "scene support.troubleshoot did not complete\n+ actual - expected\n\n+ 'failed'\n- 'completed'\n"
+}

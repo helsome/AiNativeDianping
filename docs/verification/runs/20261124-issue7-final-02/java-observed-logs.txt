@@ -1,0 +1,3 @@
+dianping-java-1  | 2026-11-24 04:36:37.123 INFO  [main] [no-request-id] com.hmdp.config.StartupWarmupRunner - Startup warmup complete: geoShops=20, activeSeckillVouchers=2
+dianping-java-1  | 2026-11-24 04:36:51.494 INFO  [http-nio-8081-exec-9] [2a1f27b0-c2b2-490c-a7fd-3ced5627fbfa] com.hmdp.rebbitmq.MQSender - 发送消息{"id":663571635483181057,"requestId":"2a1f27b0-c2b2-490c-a7fd-3ced5627fbfa","userId":2002,"voucherId":202}
+dianping-java-1  | 2026-11-24 04:36:51.500 INFO  [org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0-1] [no-request-id] com.hmdp.rebbitmq.MQReceiver - 接收到消息: {"id":663571635483181057,"requestId":"2a1f27b0-c2b2-490c-a7fd-3ced5627fbfa","userId":2002,"voucherId":202}

@@ -1,0 +1,12 @@
+status=failed_preserved
+acceptance=false
+failed_phase=driveGroundedGovernance
+failure=Grounded support scene rejected with budget_exceeded: self-check deterministic provider has zero cost, but scene routing retained a positive live-provider estimate against explicitly zero budgets.
+passed_phases=launch,doctor,driveJavaBaseline,driveAiKernel,driveFastScenes,driveTransactionSocial
+purchase_evidence=one owned order, stock 4 -> 3, repeat purchase rejected
+social_evidence=zero preapproval publishing, one immutable approved blog, follower ZSET entry, exclusive feed cursor, foreign redeemed fixture rejected
+fixture_limit=Order 900001 was seeded for ownership/shop binding; no payment or redemption journey claim.
+resources=Dedicated project containers/volumes/networks removed.
+cleanup_audit=Original v2 cleanup passed and is preserved in cleanup-before-wave3-gates.txt. After adding optional Wave3 phase validation, cleanup was re-evaluated and correctly exits 1 for this failed scene proof. Resources remain zero.
+next=Rebuild with self-check scene estimates set to zero; budget enforcement and live-provider estimates remain active. Re-run on fresh dedicated volumes.
+git=uncommitted; no commit/push/PR; issues remain open.

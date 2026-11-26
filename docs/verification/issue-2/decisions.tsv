@@ -1,0 +1,10 @@
+decision	rationale	verification
+Use dedicated Colima profile	Docker Desktop virtual disk was full; user requested a separate Docker environment	All commands explicitly select colima-ainative-dianping
+Bind published ports to loopback	Avoid exposing development databases and services beyond the host	Doctor records 127.0.0.1 bindings for 3306, 6379, 5672, 15672 and 8081
+Seed in a second MySQL init script	Preserve the imported baseline while making Wave-0 fixtures idempotent	Seed rows and UTF-8 Chinese values queried from an empty-volume start
+Use SET NAMES utf8mb4 per init file	Docker entrypoint executes each SQL file in an independent MySQL session	HTTP and UTF-8 mysql client both return the expected Chinese values
+Initialize seckill stock with SETNX	Startup warmup must not overwrite runtime-decremented stock	Redis and MySQL both remain at stock 4 after one successful order
+Return verification codes only behind HMDP_DEV_RETURN_CODE	Enable real local auth journeys without exposing codes by default	.env.example enables it; application default remains false
+Redact codes and bearer tokens	Evidence must prove auth behavior without retaining reusable credentials	user-journeys.json records booleans and outcomes only
+Inject expired voucher Redis keys only for the ended-branch check	Startup correctly removes inactive voucher keys, while Lua still requires explicit ended-window coverage	Real HTTP returned 秒杀已经结束 after controlled key setup
+Keep Issue open until commit or push authorization	Working tree changes are local and uncommitted	DEVELOP.md uses 本地已验收，待提交

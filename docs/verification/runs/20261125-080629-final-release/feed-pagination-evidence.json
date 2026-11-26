@@ -1,0 +1,125 @@
+{
+  "status": "passed",
+  "publicPath": true,
+  "publisherId": "2001",
+  "followerId": "2002",
+  "published": [
+    "115",
+    "116",
+    "109",
+    "113",
+    "117",
+    "108",
+    "110",
+    "112",
+    "119",
+    "114",
+    "118",
+    "111"
+  ],
+  "mysqlCount": 12,
+  "redisScores": [
+    1795594281875,
+    1795594281876,
+    1795594281873,
+    1795594281873,
+    1795594281876,
+    1795594281870,
+    1795594281872,
+    1795594281873,
+    1795594281907,
+    1795594281875,
+    1795594281902,
+    1795594281876
+  ],
+  "maxEqualTimestampGroup": 3,
+  "pages": [
+    {
+      "request": {
+        "lastId": 9007199254740991,
+        "offset": 0
+      },
+      "ids": [
+        "119",
+        "118"
+      ],
+      "next": {
+        "minTime": 1795594281902,
+        "offset": 1
+      }
+    },
+    {
+      "request": {
+        "lastId": 1795594281902,
+        "offset": 1
+      },
+      "ids": [
+        "117",
+        "116"
+      ],
+      "next": {
+        "minTime": 1795594281876,
+        "offset": 2
+      }
+    },
+    {
+      "request": {
+        "lastId": 1795594281876,
+        "offset": 2
+      },
+      "ids": [
+        "111",
+        "115"
+      ],
+      "next": {
+        "minTime": 1795594281875,
+        "offset": 1
+      }
+    },
+    {
+      "request": {
+        "lastId": 1795594281875,
+        "offset": 1
+      },
+      "ids": [
+        "114",
+        "113"
+      ],
+      "next": {
+        "minTime": 1795594281873,
+        "offset": 1
+      }
+    },
+    {
+      "request": {
+        "lastId": 1795594281873,
+        "offset": 1
+      },
+      "ids": [
+        "112",
+        "109"
+      ],
+      "next": {
+        "minTime": 1795594281873,
+        "offset": 3
+      }
+    },
+    {
+      "request": {
+        "lastId": 1795594281873,
+        "offset": 3
+      },
+      "ids": [
+        "110",
+        "108"
+      ],
+      "next": {
+        "minTime": 1795594281870,
+        "offset": 1
+      }
+    }
+  ],
+  "limitations": [
+    "HTTP publication uses actual server timestamps. It does not force a timestamp collision; the deterministic service regression separately proves three consecutive equal-score pages."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "name": "dianping.ai.events",
+    "messages": 0,
+    "messagesReady": 0,
+    "messagesUnacknowledged": 0,
+    "consumers": 1,
+    "stats": {
+      "publish": 4,
+      "deliver": 4,
+      "ack": 3,
+      "redeliver": 0
+    }
+  },
+  "final": {
+    "name": "dianping.ai.events",
+    "messages": 0,
+    "messagesReady": 0,
+    "messagesUnacknowledged": 0,
+    "consumers": 1,
+    "stats": {
+      "publish": 6,
+      "deliver": 6,
+      "ack": 5,
+      "redeliver": 0
+    }
+  },
+  "delta": {
+    "messages": 0,
+    "messagesReady": 0,
+    "messagesUnacknowledged": 0,
+    "publish": 2,
+    "deliver": 2,
+    "ack": 2,
+    "redeliver": 0
+  },
+  "runs": [
+    {
+      "runId": "70ba7a14-6cfe-4816-97da-f8fa32d30d19",
+      "status": "completed",
+      "outcome": "processed",
+      "errorCode": null
+    },
+    {
+      "runId": "56824db7-6d72-4a0b-a803-3e6f1886c268",
+      "status": "completed",
+      "outcome": "duplicate",
+      "errorCode": null
+    }
+  ]
+}

@@ -1,0 +1,1306 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.hmdp:hm-dianping >------------------------
+[INFO] Building hm-dianping 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.1.0:resources (default-resources) @ hm-dianping ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 3 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ hm-dianping ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:3.1.0:testResources (default-testResources) @ hm-dianping ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /workspace/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:testCompile (default-testCompile) @ hm-dianping ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.22.2:test (default-test) @ hm-dianping ---
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.pom (7.0 kB at 4.3 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/2.22.2/surefire-providers-2.22.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/2.22.2/surefire-providers-2.22.2.pom (2.5 kB at 5.2 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.pom (2.2 kB at 5.4 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.pom (2.4 kB at 5.4 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.pom (2.0 kB at 4.9 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.0.0/apiguardian-api-1.0.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.jar (66 kB at 102 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.1.1/opentest4j-1.1.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.0.0/apiguardian-api-1.0.0.jar (2.2 kB at 2.4 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.1.1/opentest4j-1.1.1.jar (7.1 kB at 14 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.jar (95 kB at 66 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.jar (78 kB at 41 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.jar (135 kB at 61 kB/s)
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.hmdp.internal.InternalMutationAuthInterceptorTest
+04:30:14.210 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 1 mappings in <unknown>
+04:30:14.328 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+04:30:14.340 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
+04:30:14.350 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+04:30:14.350 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+04:30:14.351 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+04:30:14.351 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+04:30:14.351 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@7c891ba7
+04:30:14.351 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@6240651f
+04:30:14.351 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+04:30:14.351 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 1 ms
+04:30:14.362 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/shop;v=1", parameters={}
+04:30:14.363 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to com.hmdp.internal.InternalMutationAuthInterceptorTest$MutationProbe#mutate()
+04:30:14.364 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 401 UNAUTHORIZED
+04:30:14.365 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/voucher;v=1", parameters={}
+04:30:14.365 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to com.hmdp.internal.InternalMutationAuthInterceptorTest$MutationProbe#mutate()
+04:30:14.365 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 401 UNAUTHORIZED
+04:30:14.365 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/voucher/seckill;v=1", parameters={}
+04:30:14.365 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to com.hmdp.internal.InternalMutationAuthInterceptorTest$MutationProbe#mutate()
+04:30:14.365 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 401 UNAUTHORIZED
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.497 s - in com.hmdp.internal.InternalMutationAuthInterceptorTest
+[INFO] Running com.hmdp.internal.InternalSignatureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.hmdp.internal.InternalSignatureTest
+[INFO] Running com.hmdp.internal.RequestIdFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.hmdp.internal.RequestIdFilterTest
+[INFO] Running com.hmdp.internal.InternalServiceAuthInterceptorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.hmdp.internal.InternalServiceAuthInterceptorTest
+[INFO] Running com.hmdp.internal.InternalRequestAuthenticatorTest
+04:30:14.410 [main] ERROR com.hmdp.internal.InternalRequestAuthenticator - Internal replay store is unavailable; failing closed
+org.springframework.data.redis.RedisConnectionFailureException: redis down
+	at com.hmdp.internal.InternalRequestAuthenticator.reserveReplayWindow(InternalRequestAuthenticator.java:168)
+	at com.hmdp.internal.InternalRequestAuthenticator.authenticate(InternalRequestAuthenticator.java:149)
+	at com.hmdp.internal.InternalRequestAuthenticatorTest.failsClosedWhenTheReplayStoreIsUnavailable(InternalRequestAuthenticatorTest.java:138)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.hmdp.internal.InternalRequestAuthenticatorTest
+[INFO] Running com.hmdp.service.impl.UserServiceImplTest
+04:30:14.423 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+04:30:14.426 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.UserServiceImpl@6d303498] or target class [class com.hmdp.service.impl.UserServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1806121021]
+04:30:14.427 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.UserServiceImpl@34b27915] or target class [class com.hmdp.service.impl.UserServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 703440120]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s - in com.hmdp.service.impl.UserServiceImplTest
+[INFO] Running com.hmdp.service.impl.VoucherOrderServiceImplTest
+04:30:14.471 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@28da7d11] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 2008619427]
+04:30:14.471 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@28da7d11] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1445225850]
+04:30:14.471 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@28da7d11] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 912790599]
+04:30:14.471 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@28da7d11] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1294058862]
+04:30:14.471 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@28da7d11] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1919592808]
+04:30:14.471 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@28da7d11] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 118492650]
+04:30:14.510 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@44b29496] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 424106351]
+04:30:14.510 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@44b29496] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 50826412]
+04:30:14.510 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@44b29496] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 258860422]
+04:30:14.510 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@44b29496] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1596708569]
+04:30:14.510 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@44b29496] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 2089054322]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@44b29496] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1138356642]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@23f86d8a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 577038898]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@23f86d8a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 2101086700]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@23f86d8a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 1910813448]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@23f86d8a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 294651011]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@23f86d8a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 346049017]
+04:30:14.511 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@23f86d8a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 156127720]
+04:30:14.512 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@5de6cf3a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1287875609]
+04:30:14.512 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@5de6cf3a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1513757689]
+04:30:14.512 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@5de6cf3a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 553701447]
+04:30:14.512 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@5de6cf3a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1257526338]
+04:30:14.512 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@5de6cf3a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 494951073]
+04:30:14.513 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@5de6cf3a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 393183035]
+04:30:14.513 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@30ca0779] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1483998054]
+04:30:14.514 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@30ca0779] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1203638171]
+04:30:14.514 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@30ca0779] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 734275312]
+04:30:14.514 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@30ca0779] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1272257854]
+04:30:14.514 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@30ca0779] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 859985937]
+04:30:14.514 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@30ca0779] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 79121205]
+04:30:14.515 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6d11ceef] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1286771084]
+04:30:14.515 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6d11ceef] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1927452108]
+04:30:14.515 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6d11ceef] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 203785427]
+04:30:14.515 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6d11ceef] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1872774414]
+04:30:14.515 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6d11ceef] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 927369095]
+04:30:14.515 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6d11ceef] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1374431318]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1136612247]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1465800495]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 1476484694]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1295803795]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1948689480]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1365533388]
+04:30:14.553 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyWaitMillis' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@42aae04d] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [500]
+04:30:14.579 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 771459166]
+04:30:14.579 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1824423245]
+04:30:14.579 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 507383828]
+04:30:14.579 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 913955118]
+04:30:14.579 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1202790087]
+04:30:14.579 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1492801385]
+04:30:14.580 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyWaitMillis' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3456558] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [0]
+04:30:14.580 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@36aa52d2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1323457920]
+04:30:14.580 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@36aa52d2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 23737789]
+04:30:14.580 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@36aa52d2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 195132390]
+04:30:14.580 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@36aa52d2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1870234754]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@36aa52d2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 858507952]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@36aa52d2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1664927413]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6342ff7f] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1077688833]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6342ff7f] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 766445308]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6342ff7f] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 673412242]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6342ff7f] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1559154670]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6342ff7f] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 2107841088]
+04:30:14.581 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@6342ff7f] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 686717934]
+04:30:14.582 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@f1f7db2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1147334625]
+04:30:14.582 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@f1f7db2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 2084457242]
+04:30:14.582 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@f1f7db2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 47925969]
+04:30:14.582 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@f1f7db2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1985828309]
+04:30:14.582 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@f1f7db2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 622043416]
+04:30:14.582 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@f1f7db2] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 737892411]
+04:30:14.585 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@73ae0257] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1874919946]
+04:30:14.585 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@73ae0257] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 1466066315]
+04:30:14.585 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@73ae0257] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 640275932]
+04:30:14.585 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@73ae0257] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 630642676]
+04:30:14.585 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@73ae0257] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1117802526]
+04:30:14.585 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@73ae0257] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 111819772]
+04:30:14.586 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3d1f558a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1790831630]
+04:30:14.586 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3d1f558a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 687141632]
+04:30:14.586 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3d1f558a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 727469847]
+04:30:14.586 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3d1f558a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1823014131]
+04:30:14.586 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3d1f558a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1777381620]
+04:30:14.586 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@3d1f558a] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1720922681]
+04:30:14.591 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1d61a348] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 2024084964]
+04:30:14.591 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1d61a348] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 220369374]
+04:30:14.591 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1d61a348] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 1372124716]
+04:30:14.591 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1d61a348] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1101231294]
+04:30:14.591 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1d61a348] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 301552475]
+04:30:14.591 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1d61a348] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 147623131]
+04:30:14.592 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1e236278] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1157624710]
+04:30:14.592 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1e236278] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 533140425]
+04:30:14.592 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1e236278] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 1929506494]
+04:30:14.592 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1e236278] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1991537156]
+04:30:14.592 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1e236278] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1298975895]
+04:30:14.592 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@1e236278] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 1779615656]
+04:30:14.593 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'redisIdWorker' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@436bd4df] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for RedisIdWorker, hashCode: 1749590097]
+04:30:14.593 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillOrderOutbox' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@436bd4df] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillOrderOutbox, hashCode: 345703799]
+04:30:14.593 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'rateLimiter' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@436bd4df] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillRateLimiter, hashCode: 1463877470]
+04:30:14.593 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'idempotencyService' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@436bd4df] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for SeckillIdempotencyService, hashCode: 1250956357]
+04:30:14.593 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@436bd4df] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1744273262]
+04:30:14.593 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherOrderServiceImpl@436bd4df] or target class [class com.hmdp.service.impl.VoucherOrderServiceImpl] to value [Mock for VoucherOrderMapper, hashCode: 722173530]
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s - in com.hmdp.service.impl.VoucherOrderServiceImplTest
+[INFO] Running com.hmdp.service.impl.ShopServiceImplTest
+04:30:14.601 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.ShopServiceImpl@19e0dffe] or target class [class com.hmdp.service.impl.ShopServiceImpl] to value [Mock for ShopMapper, hashCode: 1565397985]
+04:30:14.601 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.ShopServiceImpl@19e0dffe] or target class [class com.hmdp.service.impl.ShopServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1041219253]
+04:30:14.601 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.ShopServiceImpl@19e0dffe] or target class [class com.hmdp.service.impl.ShopServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 964094970]
+04:30:14.620 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.ShopServiceImpl$MockitoMock$1388039310@60e06f7d] or target class [class com.hmdp.service.impl.ShopServiceImpl$MockitoMock$1388039310] to value [Mock for StringRedisTemplate, hashCode: 107632469]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s - in com.hmdp.service.impl.ShopServiceImplTest
+[INFO] Running com.hmdp.service.impl.VoucherServiceImplTest
+04:30:14.634 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a7d9b41] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 633226335]
+04:30:14.634 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a7d9b41] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1562057770]
+04:30:14.634 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a7d9b41] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1670849676]
+04:30:14.634 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a7d9b41] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 636886060]
+04:30:14.638 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a02e34b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1588330347]
+04:30:14.638 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a02e34b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1526730726]
+04:30:14.638 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a02e34b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1196550329]
+04:30:14.638 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@2a02e34b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [com.hmdp.event.DomainEventPublisher@7af443a3]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@62b57479] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 698562080]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@62b57479] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 245386411]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@62b57479] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 323981046]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@62b57479] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1519396442]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@6a32191e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1727776231]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@6a32191e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 162320368]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@6a32191e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1381341801]
+04:30:14.648 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@6a32191e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 676692948]
+04:30:14.649 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@1039bfc4] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 2139431292]
+04:30:14.649 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@1039bfc4] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 33389111]
+04:30:14.649 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@1039bfc4] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 95552255]
+04:30:14.649 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@1039bfc4] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1487424018]
+04:30:14.650 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@72543547] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1032382137]
+04:30:14.650 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@72543547] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 582979874]
+04:30:14.650 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@72543547] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 545392109]
+04:30:14.650 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@72543547] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1940906679]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@671d03bb] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1806434229]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@671d03bb] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 561227586]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@671d03bb] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1886186662]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@671d03bb] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 2137205195]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@4b8137c5] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 2012528704]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@4b8137c5] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1617566660]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@4b8137c5] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 111238003]
+04:30:14.651 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@4b8137c5] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1155300221]
+04:30:14.652 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@15fb4566] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 637524006]
+04:30:14.652 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@15fb4566] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 696870185]
+04:30:14.652 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@15fb4566] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 237630710]
+04:30:14.652 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@15fb4566] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1102463008]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@78910096] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 970900790]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@78910096] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1243227501]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@78910096] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1287215032]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@78910096] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1021082377]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@7364eed1] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1749978269]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@7364eed1] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1858863803]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@7364eed1] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 831993944]
+04:30:14.653 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@7364eed1] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1699826397]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@79e7188e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1999639763]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@79e7188e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 2146285461]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@79e7188e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 277155095]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@79e7188e] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1374115041]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@34451ed8] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 202395890]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@34451ed8] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1740328397]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@34451ed8] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1938634748]
+04:30:14.654 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@34451ed8] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1872905355]
+04:30:14.655 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@3b009e7b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 40936992]
+04:30:14.655 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@3b009e7b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1106510750]
+04:30:14.655 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@3b009e7b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1609565447]
+04:30:14.655 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@3b009e7b] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1614588868]
+04:30:14.656 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@5c134052] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 1776180205]
+04:30:14.656 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@5c134052] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 1963943166]
+04:30:14.656 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@5c134052] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 160867654]
+04:30:14.656 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@5c134052] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1338074614]
+04:30:14.657 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@667dcaad] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for VoucherMapper, hashCode: 584580417]
+04:30:14.657 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@667dcaad] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for ISeckillVoucherService, hashCode: 745835029]
+04:30:14.657 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@667dcaad] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 436028378]
+04:30:14.657 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.VoucherServiceImpl@667dcaad] or target class [class com.hmdp.service.impl.VoucherServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 291359466]
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s - in com.hmdp.service.impl.VoucherServiceImplTest
+[INFO] Running com.hmdp.service.impl.BlogServiceImplTest
+04:30:14.711 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogServiceImpl@7a64cb0c] or target class [class com.hmdp.service.impl.BlogServiceImpl] to value [Mock for IBlogService, hashCode: 2019482012]
+04:30:14.712 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'followService' of type [null] on target object [com.hmdp.service.impl.BlogServiceImpl@7a64cb0c] or target class [class com.hmdp.service.impl.BlogServiceImpl] to value [Mock for IFollowService, hashCode: 1816978819]
+04:30:14.712 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.service.impl.BlogServiceImpl@7a64cb0c] or target class [class com.hmdp.service.impl.BlogServiceImpl] to value [Mock for StringRedisTemplate, hashCode: 1968922416]
+04:30:14.712 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogServiceImpl@7a64cb0c] or target class [class com.hmdp.service.impl.BlogServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 700171836]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s - in com.hmdp.service.impl.BlogServiceImplTest
+[INFO] Running com.hmdp.service.impl.BlogCommentsServiceImplTest
+04:30:14.718 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@56cfe6be] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogCommentsMapper, hashCode: 2131595007]
+04:30:14.718 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@56cfe6be] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for IBlogService, hashCode: 345679794]
+04:30:14.718 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@56cfe6be] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogMapper, hashCode: 63583816]
+04:30:14.718 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@56cfe6be] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 714721945]
+04:30:14.719 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4e958f08] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogCommentsMapper, hashCode: 1908455234]
+04:30:14.719 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4e958f08] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for IBlogService, hashCode: 1002146838]
+04:30:14.719 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4e958f08] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogMapper, hashCode: 1944186064]
+04:30:14.719 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4e958f08] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 300859499]
+04:30:14.721 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@62ea8931] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogCommentsMapper, hashCode: 1207664329]
+04:30:14.721 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@62ea8931] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for IBlogService, hashCode: 797724590]
+04:30:14.721 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@62ea8931] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogMapper, hashCode: 1191430552]
+04:30:14.721 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@62ea8931] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1897292616]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@6d874695] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogCommentsMapper, hashCode: 549160372]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@6d874695] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for IBlogService, hashCode: 2041435954]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@6d874695] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogMapper, hashCode: 1004791660]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@6d874695] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1812442475]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@76e4212] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogCommentsMapper, hashCode: 588389652]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@76e4212] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for IBlogService, hashCode: 1924108520]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@76e4212] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogMapper, hashCode: 178371348]
+04:30:14.722 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@76e4212] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 2141849216]
+04:30:14.723 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'baseMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4c635edc] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogCommentsMapper, hashCode: 1111867240]
+04:30:14.723 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4c635edc] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for IBlogService, hashCode: 1169933615]
+04:30:14.723 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogMapper' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4c635edc] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for BlogMapper, hashCode: 1787450654]
+04:30:14.723 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.service.impl.BlogCommentsServiceImpl@4c635edc] or target class [class com.hmdp.service.impl.BlogCommentsServiceImpl] to value [Mock for DomainEventPublisher, hashCode: 1019831085]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s - in com.hmdp.service.impl.BlogCommentsServiceImplTest
+[INFO] Running com.hmdp.service.ShopSearchServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s - in com.hmdp.service.ShopSearchServiceTest
+[INFO] Running com.hmdp.service.RateLimitStatusServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s - in com.hmdp.service.RateLimitStatusServiceTest
+[INFO] Running com.hmdp.service.SeckillIdempotencyServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s - in com.hmdp.service.SeckillIdempotencyServiceTest
+[INFO] Running com.hmdp.service.SeckillOrderOutboxTest
+04:30:14.800 [main] WARN com.hmdp.service.SeckillOrderOutbox - Seckill message send failed for order 999; retained in outbox for retry
+java.lang.IllegalStateException: rabbit down
+	at com.hmdp.service.SeckillOrderOutbox.send(SeckillOrderOutbox.java:72)
+	at com.hmdp.service.SeckillOrderOutboxTest.sendFailureRetainsTheRecordThenReplaySendsAndClearsIt(SeckillOrderOutboxTest.java:68)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.802 [main] ERROR com.hmdp.service.SeckillOrderOutbox - Failed to persist seckill outbox record for order 999
+org.springframework.data.redis.RedisConnectionFailureException: redis down
+	at com.hmdp.service.SeckillOrderOutbox.persist(SeckillOrderOutbox.java:98)
+	at com.hmdp.service.SeckillOrderOutbox.send(SeckillOrderOutbox.java:64)
+	at com.hmdp.service.SeckillOrderOutboxTest.lambda$persistAndSendFailureSurfacesAnExplicitUncertainState$0(SeckillOrderOutboxTest.java:138)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:55)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:37)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:2952)
+	at com.hmdp.service.SeckillOrderOutboxTest.persistAndSendFailureSurfacesAnExplicitUncertainState(SeckillOrderOutboxTest.java:136)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.805 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'replayBatchSize' of type [null] on target object [com.hmdp.service.SeckillOrderOutbox@18715bb] or target class [class com.hmdp.service.SeckillOrderOutbox] to value [5]
+04:30:14.805 [main] INFO com.hmdp.service.SeckillOrderOutbox - Replayed 1 seckill outbox message(s)
+04:30:14.806 [main] ERROR com.hmdp.service.SeckillOrderOutbox - Failed to persist seckill outbox record for order 999
+org.springframework.data.redis.RedisConnectionFailureException: redis down
+	at com.hmdp.service.SeckillOrderOutbox.persist(SeckillOrderOutbox.java:100)
+	at com.hmdp.service.SeckillOrderOutbox.send(SeckillOrderOutbox.java:64)
+	at com.hmdp.service.SeckillOrderOutboxTest.lambda$aFailedPendingIndexCompensatesAndSurfacesUncertaintyWhenTheSendAlsoFails$1(SeckillOrderOutboxTest.java:153)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:55)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:37)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:2952)
+	at com.hmdp.service.SeckillOrderOutboxTest.aFailedPendingIndexCompensatesAndSurfacesUncertaintyWhenTheSendAlsoFails(SeckillOrderOutboxTest.java:152)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.807 [main] ERROR com.hmdp.service.SeckillOrderOutbox - Failed to persist seckill outbox record for order 999
+org.springframework.data.redis.RedisConnectionFailureException: redis down
+	at com.hmdp.service.SeckillOrderOutbox.persist(SeckillOrderOutbox.java:98)
+	at com.hmdp.service.SeckillOrderOutbox.send(SeckillOrderOutbox.java:64)
+	at com.hmdp.service.SeckillOrderOutboxTest.persistFailureStillAttemptsTheSendAndReportsUntracked(SeckillOrderOutboxTest.java:122)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s - in com.hmdp.service.SeckillOrderOutboxTest
+[INFO] Running com.hmdp.service.SeckillPrecheckServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in com.hmdp.service.SeckillPrecheckServiceTest
+[INFO] Running com.hmdp.event.DomainEventOutboxServiceTest
+04:30:14.820 [main] ERROR com.hmdp.event.DomainEventOutboxService - Domain event outbox publish failed for e1
+java.lang.IllegalStateException: row unreadable
+	at com.hmdp.event.DomainEventOutboxService.publish(DomainEventOutboxService.java:79)
+	at com.hmdp.event.DomainEventOutboxService.publishPending(DomainEventOutboxService.java:123)
+	at com.hmdp.event.DomainEventOutboxServiceTest.oneBrokenRowDoesNotStopLaterRowsInTheBatch(DomainEventOutboxServiceTest.java:175)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.821 [main] ERROR com.hmdp.event.DomainEventOutboxService - Failed to publish domain event 45e7e865-ec3b-4801-bbf6-8f2c795d6043 (blog.created); retained for retry
+org.springframework.amqp.AmqpException: rabbit down
+	at com.hmdp.event.DomainEventOutboxService.send(DomainEventOutboxService.java:148)
+	at com.hmdp.event.DomainEventOutboxService.publish(DomainEventOutboxService.java:84)
+	at com.hmdp.event.DomainEventOutboxServiceTest.retryReusesTheSameEventIdAndPayload(DomainEventOutboxServiceTest.java:117)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.823 [main] ERROR com.hmdp.event.DomainEventOutboxService - Failed to publish domain event 45e7e865-ec3b-4801-bbf6-8f2c795d6043 (blog.created); retained for retry
+org.springframework.amqp.AmqpException: rabbit down
+	at com.hmdp.event.DomainEventOutboxService.send(DomainEventOutboxService.java:148)
+	at com.hmdp.event.DomainEventOutboxService.publish(DomainEventOutboxService.java:84)
+	at com.hmdp.event.DomainEventOutboxServiceTest.publishKeepsTheRowForRetryWhenTheSendFails(DomainEventOutboxServiceTest.java:88)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.824 [main] ERROR com.hmdp.event.DomainEventOutboxService - Failed to clear domain event 45e7e865-ec3b-4801-bbf6-8f2c795d6043 after publishing; retry may duplicate
+java.lang.IllegalStateException: db down
+	at com.hmdp.event.DomainEventOutboxService.publish(DomainEventOutboxService.java:98)
+	at com.hmdp.event.DomainEventOutboxServiceTest.clearFailureStillReportsTheSendAsSuccessful(DomainEventOutboxServiceTest.java:162)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s - in com.hmdp.event.DomainEventOutboxServiceTest
+[INFO] Running com.hmdp.event.DomainEventPublisherTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s - in com.hmdp.event.DomainEventPublisherTest
+[INFO] Running com.hmdp.dto.JavaLongSerializationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.02 s - in com.hmdp.dto.JavaLongSerializationTest
+[INFO] Running com.hmdp.config.VoucherOrderSchemaMigratorTest
+04:30:14.890 [main] ERROR com.hmdp.config.VoucherOrderSchemaMigrator - Failed to release MySQL advisory lock hmdp:migrate:voucher-order:v1
+java.sql.SQLException: release failed
+	at com.hmdp.config.VoucherOrderSchemaMigrator.migrateWithLock(VoucherOrderSchemaMigrator.java:128)
+	at com.hmdp.config.VoucherOrderSchemaMigratorTest.lambda$doesNotMaskAMigrationFailureWhenReleasingTheLockFails$6(VoucherOrderSchemaMigratorTest.java:203)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:55)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:37)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:2952)
+	at com.hmdp.config.VoucherOrderSchemaMigratorTest.doesNotMaskAMigrationFailureWhenReleasingTheLockFails(VoucherOrderSchemaMigratorTest.java:201)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.896 [main] INFO com.hmdp.config.VoucherOrderSchemaMigrator - Unique index uk_voucher_order_user_voucher was added concurrently
+04:30:14.897 [main] ERROR com.hmdp.config.VoucherOrderSchemaMigrator - Failed to restore lock_wait_timeout to 300
+java.sql.SQLException: restore failed
+	at com.hmdp.config.VoucherOrderSchemaMigrator.migrateWithLock(VoucherOrderSchemaMigrator.java:121)
+	at com.hmdp.config.VoucherOrderSchemaMigratorTest.lambda$restoresTheWaitTimeoutAndReleasesEvenWhenRestoreFails$5(VoucherOrderSchemaMigratorTest.java:185)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:50)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:37)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3005)
+	at com.hmdp.config.VoucherOrderSchemaMigratorTest.restoresTheWaitTimeoutAndReleasesEvenWhenRestoreFails(VoucherOrderSchemaMigratorTest.java:184)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.898 [main] INFO com.hmdp.config.VoucherOrderSchemaMigrator - Added unique index uk_voucher_order_user_voucher on tb_voucher_order(user_id, voucher_id)
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s - in com.hmdp.config.VoucherOrderSchemaMigratorTest
+[INFO] Running com.hmdp.config.MvcConfigTest
+04:30:14.902 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.config.MvcConfig@2976ca51] or target class [class com.hmdp.config.MvcConfig] to value [Mock for StringRedisTemplate, hashCode: 1795758738]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'internalServiceAuthInterceptor' of type [null] on target object [com.hmdp.config.MvcConfig@2976ca51] or target class [class com.hmdp.config.MvcConfig] to value [Mock for InternalServiceAuthInterceptor, hashCode: 2003425718]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'internalMutationAuthInterceptor' of type [null] on target object [com.hmdp.config.MvcConfig@2976ca51] or target class [class com.hmdp.config.MvcConfig] to value [Mock for InternalMutationAuthInterceptor, hashCode: 2395450]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'registrations' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistry@3c71cf3e] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistry]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@636e4bf8] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@5af38a4a] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@636e4bf8] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@5af38a4a] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.906 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@7e1a9173] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.907 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@5af38a4a] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.907 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@7e1a9173] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.907 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@7e1a9173] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+04:30:14.907 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@7e1a9173] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s - in com.hmdp.config.MvcConfigTest
+[INFO] Running com.hmdp.config.SeckillCacheReconcilerTest
+04:30:14.917 [main] ERROR com.hmdp.config.SeckillCacheReconciler - Failed to reconcile seckill cache for voucher 202; will retry
+org.springframework.data.redis.RedisConnectionFailureException: redis down
+	at com.hmdp.config.SeckillCacheReconciler.deleteKeys(SeckillCacheReconciler.java:99)
+	at com.hmdp.config.SeckillCacheReconciler.reconcileOne(SeckillCacheReconciler.java:79)
+	at com.hmdp.config.SeckillCacheReconciler.reconcile(SeckillCacheReconciler.java:54)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:72)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:59)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3065)
+	at com.hmdp.config.SeckillCacheReconcilerTest.oneVoucherFailureDoesNotStopTheNextVoucher(SeckillCacheReconcilerTest.java:118)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+04:30:14.919 [main] ERROR com.hmdp.config.SeckillCacheReconciler - Failed to reconcile seckill cache for voucher 202; will retry
+org.springframework.data.redis.RedisConnectionFailureException: redis down
+	at com.hmdp.config.SeckillCacheReconciler.deleteKeys(SeckillCacheReconciler.java:99)
+	at com.hmdp.config.SeckillCacheReconciler.reconcileOne(SeckillCacheReconciler.java:79)
+	at com.hmdp.config.SeckillCacheReconciler.reconcile(SeckillCacheReconciler.java:54)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:72)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:59)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3065)
+	at com.hmdp.config.SeckillCacheReconcilerTest.retriesOnTheNextPassAfterAPostCommitRedisFailure(SeckillCacheReconcilerTest.java:98)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:686)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:149)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:140)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:84)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(ExecutableInvoker.java:115)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.lambda$invoke$0(ExecutableInvoker.java:105)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:104)
+	at org.junit.jupiter.engine.execution.ExecutableInvoker.invoke(ExecutableInvoker.java:98)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$6(TestMethodTestDescriptor.java:212)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:208)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:71)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:135)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:38)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$5(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$7(NodeTestTask.java:125)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:135)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:123)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:122)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:80)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:32)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:51)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:220)
+	at org.junit.platform.launcher.core.DefaultLauncher.lambda$execute$6(DefaultLauncher.java:188)
+	at org.junit.platform.launcher.core.DefaultLauncher.withInterceptedStreams(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s - in com.hmdp.config.SeckillCacheReconcilerTest
+[INFO] Running com.hmdp.config.VoucherOrderSchemaSqlTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in com.hmdp.config.VoucherOrderSchemaSqlTest
+[INFO] Running com.hmdp.config.StartupWarmupRunnerTest
+04:30:14.943 [main] INFO com.hmdp.config.StartupWarmupRunner - Startup warmup complete: geoShops=1, activeSeckillVouchers=1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.02 s - in com.hmdp.config.StartupWarmupRunnerTest
+[INFO] Running com.hmdp.controller.VoucherOrderControllerTest
+04:30:14.953 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'voucherOrderService' of type [null] on target object [com.hmdp.controller.VoucherOrderController@103e7c7c] or target class [class com.hmdp.controller.VoucherOrderController] to value [Mock for IVoucherOrderService, hashCode: 1547112627]
+04:30:14.954 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'voucherOrderService' of type [null] on target object [com.hmdp.controller.VoucherOrderController@57839834] or target class [class com.hmdp.controller.VoucherOrderController] to value [Mock for IVoucherOrderService, hashCode: 861255935]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s - in com.hmdp.controller.VoucherOrderControllerTest
+[INFO] Running com.hmdp.controller.UserControllerTest
+04:30:14.960 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'userService' of type [null] on target object [com.hmdp.controller.UserController@7af9595d] or target class [class com.hmdp.controller.UserController] to value [Mock for IUserService, hashCode: 2050277878]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s - in com.hmdp.controller.UserControllerTest
+[INFO] Running com.hmdp.controller.ShopControllerTest
+04:30:14.962 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'shopSearchService' of type [null] on target object [com.hmdp.controller.ShopController@256a5df0] or target class [class com.hmdp.controller.ShopController] to value [Mock for ShopSearchService, hashCode: 409529684]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.hmdp.controller.ShopControllerTest
+[INFO] Running com.hmdp.rebbitmq.ConfirmedRabbitPublisherTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.03 s - in com.hmdp.rebbitmq.ConfirmedRabbitPublisherTest
+[INFO] Running com.hmdp.rebbitmq.MQReceiverTest
+04:30:15.015 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'voucherOrderService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@599310ab] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for IVoucherOrderService, hashCode: 1997323869]
+04:30:15.015 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@599310ab] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for ISeckillVoucherService, hashCode: 257383723]
+04:30:15.015 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@599310ab] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for DomainEventPublisher, hashCode: 1301338399]
+04:30:15.015 [main] INFO com.hmdp.rebbitmq.MQReceiver - 接收到消息: {"id":999,"payType":1,"requestId":"5d0f9b7a-3c1e-4a6b-9f2d-8e7c1a0b3d5f","status":1,"userId":2002,"voucherId":202}
+04:30:15.019 [main] ERROR com.hmdp.rebbitmq.MQReceiver - 库存不足，回滚已预留订单: userId=2002, voucherId=202
+04:30:15.019 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'voucherOrderService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@3a7dcfb7] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for IVoucherOrderService, hashCode: 1354033074]
+04:30:15.020 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@3a7dcfb7] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for ISeckillVoucherService, hashCode: 1342212468]
+04:30:15.020 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@3a7dcfb7] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for DomainEventPublisher, hashCode: 1383367438]
+04:30:15.020 [main] INFO com.hmdp.rebbitmq.MQReceiver - 接收到消息: {"id":999,"payType":1,"requestId":"5d0f9b7a-3c1e-4a6b-9f2d-8e7c1a0b3d5f","status":1,"userId":2002,"voucherId":202}
+04:30:15.020 [main] INFO com.hmdp.rebbitmq.MQReceiver - 重复投递的秒杀消息已忽略: userId=2002, voucherId=202
+04:30:15.020 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'voucherOrderService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@71de1091] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for IVoucherOrderService, hashCode: 633433335]
+04:30:15.020 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@71de1091] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for ISeckillVoucherService, hashCode: 1406920626]
+04:30:15.020 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@71de1091] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for DomainEventPublisher, hashCode: 1376700327]
+04:30:15.020 [main] INFO com.hmdp.rebbitmq.MQReceiver - 接收到消息: {"id":999,"payType":1,"requestId":"5d0f9b7a-3c1e-4a6b-9f2d-8e7c1a0b3d5f","status":1,"userId":2002,"voucherId":202}
+04:30:15.021 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'voucherOrderService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@7d5d77a6] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for IVoucherOrderService, hashCode: 1907878344]
+04:30:15.021 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'seckillVoucherService' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@7d5d77a6] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for ISeckillVoucherService, hashCode: 1428171686]
+04:30:15.021 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'domainEventPublisher' of type [null] on target object [com.hmdp.rebbitmq.MQReceiver@7d5d77a6] or target class [class com.hmdp.rebbitmq.MQReceiver] to value [Mock for DomainEventPublisher, hashCode: 787610762]
+04:30:15.021 [main] INFO com.hmdp.rebbitmq.MQReceiver - 接收到消息: {"id":999,"payType":1,"requestId":"5d0f9b7a-3c1e-4a6b-9f2d-8e7c1a0b3d5f","status":1,"userId":2002,"voucherId":202}
+04:30:15.021 [main] INFO com.hmdp.rebbitmq.MQReceiver - 唯一键拦截重复秒杀订单: userId=2002, voucherId=202
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s - in com.hmdp.rebbitmq.MQReceiverTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 162, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.906 s
+[INFO] Finished at: 2026-11-24T04:30:15Z
+[INFO] ------------------------------------------------------------------------

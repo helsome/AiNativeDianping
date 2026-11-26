@@ -4,8 +4,10 @@ package com.hmdp.controller;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hmdp.dto.Result;
+import com.hmdp.dto.ShopSearchQuery;
 import com.hmdp.entity.Shop;
 import com.hmdp.service.IShopService;
+import com.hmdp.service.ShopSearchService;
 import com.hmdp.utils.SystemConstants;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +27,17 @@ public class ShopController {
 
     @Resource
     public IShopService shopService;
+
+    @Resource
+    private ShopSearchService shopSearchService;
+
+    /**
+     * 组合条件检索商铺，支持类型、商圈、关键字、价格、评分、GEO 半径与多字段排序。
+     */
+    @GetMapping("/search")
+    public Result search(@ModelAttribute ShopSearchQuery query) {
+        return shopSearchService.search(query);
+    }
 
     /**
      * 根据id查询商铺信息
@@ -46,7 +59,7 @@ public class ShopController {
         // 写入数据库
         shopService.save(shop);
         // 返回店铺id
-        return Result.ok(shop.getId());
+        return Result.ok(String.valueOf(shop.getId()));
     }
 
     /**

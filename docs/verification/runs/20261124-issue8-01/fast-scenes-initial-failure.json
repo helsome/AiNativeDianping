@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "runs": [],
+  "latencyClaim": "Five serial authenticated SSE requests with nonempty 1km search results; each under 600ms in the local deterministic stack. Includes HTTP, identity validation and durable run execution; excludes login and later X-Ray reads. No production-load or speedup claim.",
+  "failure": "health.dependencies.every is not a function"
+}

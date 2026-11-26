@@ -1,0 +1,21 @@
+issue=8
+status=passed_local_uncommitted
+acceptance=true
+launch=0
+doctor=0
+driveJavaBaseline=0
+driveAiKernel=0
+driveFastScenes=0
+sceneRegressionTests=29_passed
+evidenceSecretsScan=0
+cleanup=0;containers=0;volumes=0;networks=0;evidence_complete=true
+fast_scene_runs=8
+search_latency_samples=5_nonempty_serial_authenticated_SSE
+search_latency_median_ms=25.925333000000023
+search_latency_max_ms=78.906625
+latency_claim=local_deterministic_threshold_only;no_production_SLA_or_speedup_claim
+search=1km_bounds;descending_score;single_tool;zero_model_tokens;default_notice;named_area_price_and_top3_constraints;truthful_empty_results
+checkin=real_new_user;Bitmap_0_to_1;streak_0_to_1;repeat_stays_1
+initial_driver_failure=health_dependencies_was_an_object_not_array;failed_before_login_or_scene_mutations;retained_fast-scenes-initial-failure.json;doctor_then_rerun_passed
+source_scope=exact_issue8_image_and_source_fingerprint_in_launch.txt;later_Wave3_source_edits_are_not_part_of_this_acceptance
+No commit, push, PR, merge or Issue closure performed.

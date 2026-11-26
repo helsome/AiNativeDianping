@@ -1,0 +1,2 @@
+fault_proxy_ready
+fault=drop_after_upstream_response count=1

@@ -1,28 +1,35 @@
--- 1.参数列表
--- 1.1优惠卷id
+-- ARGV[1]: voucher id
+-- ARGV[2]: user id
+-- ARGV[3]: current epoch time in milliseconds
 local voucherId = ARGV[1]
--- 1.2用户id
 local userId = ARGV[2]
+local currentTime = tonumber(ARGV[3])
 
--- 2.数据key
--- 2.1库存key
 local stockKey = 'seckill:stock:' .. voucherId
--- 2.2订单key
 local orderKey = 'seckill:order:' .. voucherId
+local beginKey = 'seckill:begin:' .. voucherId
+local endKey = 'seckill:end:' .. voucherId
 
--- 3.脚本业务
--- 3.1判断库存是否充足
-if(tonumber(redis.call('get',stockKey)) <= 0)then
-    -- 3.2 库存不足 返回1
+local stock = redis.call('get', stockKey)
+local beginTime = redis.call('get', beginKey)
+local endTime = redis.call('get', endKey)
+
+if (not stock or not beginTime or not endTime or not currentTime) then
+    return 5
+end
+if (currentTime < tonumber(beginTime)) then
+    return 3
+end
+if (currentTime > tonumber(endTime)) then
+    return 4
+end
+if (tonumber(stock) <= 0) then
     return 1
 end
---3.2判断用户是否下单
-if(redis.call('sismember',orderKey,userId) == 1) then
-    -- 3.3存在,说明是重复下单
+if (redis.call('sismember', orderKey, userId) == 1) then
     return 2
 end
--- 3.4扣库存
-redis.call('incrby',stockKey,-1)
--- 3.5下单并保存用户
-redis.call('sadd',orderKey,userId)
+
+redis.call('incrby', stockKey, -1)
+redis.call('sadd', orderKey, userId)
 return 0

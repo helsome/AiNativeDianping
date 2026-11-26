@@ -1,0 +1,25 @@
+Issue #1 verification environment
+
+Host Docker Desktop probe:
+- overlay size: 58.8G
+- used: 58.5G
+- available: 0
+- result: blocked before container creation; no project volume existed
+
+Isolated verification runtime created at user direction:
+- Colima profile: ainative-dianping
+- runtime: Docker
+- architecture: aarch64
+- CPUs: 4
+- memory: 8 GiB
+- container data disk: 80 GiB
+- Docker context: colima-ainative-dianping
+- isolation: no Docker Desktop resources deleted or restarted
+- container data filesystem: 79 GiB total, 75 GiB available before image pulls
+
+Registry and cold-start observations:
+- first isolated pull attempt ended with a Docker Hub layer-transfer EOF before any container was created
+- sequential image pulls with bounded retries completed with exit 0
+- subsequent Compose cold start completed with exit 0 and all four services healthy
+- after final review fixes, the four dedicated project volumes were identified by Compose label and removed
+- the final implementation then cold-started from empty volumes with exit 0; all published ports were loopback-only

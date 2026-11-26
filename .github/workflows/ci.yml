@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: dianping_ai
+          POSTGRES_USER: dianping_ai
+          POSTGRES_PASSWORD: ci-local-postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dianping_ai -d dianping_ai"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      AI_LEDGER_DATABASE_URL: postgresql://dianping_ai:ci-local-postgres@127.0.0.1:5432/dianping_ai
+      EVAL_DATABASE_URL: postgresql://dianping_ai:ci-local-postgres@127.0.0.1:5432/dianping_ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Initialize ephemeral AI ledger
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: docker exec -i "$POSTGRES_CONTAINER" psql -U dianping_ai -d dianping_ai -v ON_ERROR_STOP=1 < infra/postgres/init/001-ai-ledger.sql
+      - run: pnpm typecheck
+      - name: Type-check evaluation adapters
+        run: pnpm --filter @dianping/ai-service exec tsc --noEmit -p ../../scripts/eval/tsconfig.json
+      - name: Workspace unit and PostgreSQL integration tests
+        run: pnpm test
+      - name: Deterministic golden cases with PostgreSQL report persistence
+        run: pnpm eval:deterministic
+      - name: Prove the evaluation gate detects an unsafe policy mutation
+        run: pnpm eval:self-test
+      - name: Production Web build
+        run: pnpm --filter @dianping/web build
+      - name: Verification harness structure and syntax
+        run: node .agents/skills/verify-dianping/scripts/check-structure.mjs
+      - name: Preserve evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deterministic-evaluation
+          path: docs/verification/issue-16/
+          if-no-files-found: ignore
+
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-local-mysql
+          MYSQL_DATABASE: hmdp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:3.13-management
+        env:
+          RABBITMQ_DEFAULT_USER: ci-user
+          RABBITMQ_DEFAULT_PASS: ci-local-rabbit
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      JAVA_DB_PASSWORD: ci-local-mysql
+      REDIS_HOST: 127.0.0.1
+      RABBITMQ_HOST: 127.0.0.1
+      RABBITMQ_DEFAULT_USER: ci-user
+      RABBITMQ_DEFAULT_PASS: ci-local-rabbit
+      HMDP_INTERNAL_SECRET: ci-only-internal-signature-boundary-2026
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: maven
+          cache-dependency-path: apps/dianping-java/pom.xml
+      - name: Seed ephemeral Java database
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          docker exec -i -e MYSQL_PWD="$JAVA_DB_PASSWORD" "$MYSQL_CONTAINER" mysql --default-character-set=utf8mb4 -uroot hmdp < apps/dianping-java/src/main/resources/db/hmdp.sql
+          docker exec -i -e MYSQL_PWD="$JAVA_DB_PASSWORD" "$MYSQL_CONTAINER" mysql --default-character-set=utf8mb4 -uroot hmdp < infra/mysql/init/20-wave0-seed.sql
+      - name: Java unit and live dependency tests
+        run: mvn -B -f apps/dianping-java/pom.xml test
+      - name: Preserve Java test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-test-reports
+          path: apps/dianping-java/target/surefire-reports/
+          if-no-files-found: ignore

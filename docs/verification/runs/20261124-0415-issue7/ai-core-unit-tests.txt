@@ -1,0 +1,13 @@
+$ vitest run --passWithNoTests
+
+ RUN  v5.1.1 /Users/helson/AiNativeDianping/packages/ai-core
+
+
+ Test Files  29 passed | 6 skipped (35)
+      Tests  255 passed | 56 skipped (311)
+   Start at  12:16:57
+   Duration  3.60s (import 83%, transform 11%, tests 4%, worker 2%)
+
+    Isolate  35 workers spawned · ~273ms startup each (spawn + environment, per file)
+             at least ~789ms faster with isolate: false — reuses workers across files instead of one per file
+

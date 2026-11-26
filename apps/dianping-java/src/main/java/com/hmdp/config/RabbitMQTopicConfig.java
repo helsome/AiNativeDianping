@@ -13,6 +13,11 @@ public class RabbitMQTopicConfig {
     public static final String QUEUE = "seckillQueue";
     public static final String EXCHANGE = "seckillExchange";
     public static final String ROUTINGKEY = "seckill.#";
+
+    public static final String DOMAIN_EVENT_EXCHANGE = "dianping.events";
+    public static final String DOMAIN_EVENT_AUDIT_QUEUE = "dianping.events.audit";
+    public static final String DOMAIN_EVENT_ROUTING_KEY = "#";
+
     @Bean
     public Queue queue(){
         return new Queue(QUEUE);
@@ -24,6 +29,23 @@ public class RabbitMQTopicConfig {
     @Bean
     public Binding binding(){
         return BindingBuilder.bind(queue()).to(topicExchange()).with(ROUTINGKEY);
+    }
+
+    @Bean
+    public TopicExchange domainEventExchange() {
+        return new TopicExchange(DOMAIN_EVENT_EXCHANGE, true, false);
+    }
+
+    @Bean
+    public Queue domainEventAuditQueue() {
+        return new Queue(DOMAIN_EVENT_AUDIT_QUEUE, true);
+    }
+
+    @Bean
+    public Binding domainEventAuditBinding() {
+        return BindingBuilder.bind(domainEventAuditQueue())
+                .to(domainEventExchange())
+                .with(DOMAIN_EVENT_ROUTING_KEY);
     }
 //    private static final String QUEUE01="queue_topic01";
 //    private static final String QUEUE02="queue_topic02";

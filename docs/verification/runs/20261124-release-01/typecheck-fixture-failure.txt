@@ -1,0 +1,16 @@
+$ pnpm -r typecheck
+packages/contracts typecheck$ tsc --noEmit
+packages/contracts typecheck: Done
+packages/ai-core typecheck$ tsc --noEmit
+apps/web typecheck$ tsc --noEmit
+apps/web typecheck: src/components/consumer/consumer.test.tsx(244,7): error TS2322: Type '{ code: string; message: string; }' is not assignable to type '{ proposalId: string; runId: string; sceneId: string; toolName: string; arguments: Record<string, unknown>; riskLevel: "financial_write" | "reversible_write"; status: "approved" | ... 6 more ... | "rejected"; ... 5 more ...; failureReason?: string | undefined; } | ... 14 more ... | { ...; }'.
+apps/web typecheck:   Property 'retryable' is missing in type '{ code: string; message: string; }' but required in type '{ code: string; message: string; retryable: boolean; }'.
+apps/web typecheck: Failed
+[ELIFECYCLE] Command failed with exit code 1.
+packages/ai-core typecheck: Failed
+[ELIFECYCLE] Command failed.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /Users/helson/AiNativeDianping/apps/web
+
+[ELIFECYCLE] Command failed with exit code 1.

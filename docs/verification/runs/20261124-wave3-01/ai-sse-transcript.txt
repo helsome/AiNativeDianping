@@ -1,0 +1,44 @@
+id: 8c7ae66b-57f6-45dc-baf3-793e412a5b48
+event: route_decided
+data: {"eventId":"8c7ae66b-57f6-45dc-baf3-793e412a5b48","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":0,"occurredAt":"2026-11-24T06:07:12.667Z","eventType":"route_decided","payload":{"sceneId":"kernel.self_check","strategy":"fast_tool_route","reason":"explicit_scene:kernel.self_check","degraded":false}}
+
+id: 716938d1-b826-403a-8518-840aa2605e20
+event: run.status
+data: {"eventId":"716938d1-b826-403a-8518-840aa2605e20","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":1,"occurredAt":"2026-11-24T06:07:12.668Z","eventType":"run.status","payload":{"status":"running"}}
+
+id: b4b35d72-580d-45b7-8991-62adca28906f
+event: turn_started
+data: {"eventId":"b4b35d72-580d-45b7-8991-62adca28906f","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":2,"occurredAt":"2026-11-24T06:07:12.669Z","eventType":"turn_started","payload":{"turn":1,"strategy":"fast_tool_route"}}
+
+id: dfba4825-6fc4-4643-90d5-939f655b960c
+event: tool.started
+data: {"eventId":"dfba4825-6fc4-4643-90d5-939f655b960c","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":3,"occurredAt":"2026-11-24T06:07:12.671Z","eventType":"tool.started","payload":{"toolCallId":"70cbea49-f47a-4271-a81b-a6aba13cb879","toolName":"shop_detail","arguments":{"shopId":"101"}}}
+
+id: 44de2940-0a32-4439-a9ce-89e2b5914f14
+event: tool_called
+data: {"eventId":"44de2940-0a32-4439-a9ce-89e2b5914f14","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":4,"occurredAt":"2026-11-24T06:07:12.672Z","eventType":"tool_called","payload":{"toolCallId":"70cbea49-f47a-4271-a81b-a6aba13cb879","toolName":"shop_detail","arguments":{"shopId":"101"}}}
+
+id: f58fc91f-21c4-41b1-b7b4-f0182cfaafb6
+event: tool.completed
+data: {"eventId":"f58fc91f-21c4-41b1-b7b4-f0182cfaafb6","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":5,"occurredAt":"2026-11-24T06:07:12.677Z","eventType":"tool.completed","payload":{"toolCallId":"70cbea49-f47a-4271-a81b-a6aba13cb879","result":{"success":true,"data":{"id":"101","name":"运河里杭帮菜","typeId":"1","images":"/imgs/shop/101.jpg","area":"运河上街","address":"台州路18号","x":120.15012,"y":30.3341,"avgPrice":96,"sold":1820,"comments":428,"score":48,"openHours":"10:30-21:30","createTime":"2026-11-24T06:04:53","updateTime":"2026-11-24T06:04:53"}},"durationMs":4}}
+
+id: 7ae9ef94-32d7-43c5-b4f2-eb67abfa61fb
+event: assistant.delta
+data: {"eventId":"7ae9ef94-32d7-43c5-b4f2-eb67abfa61fb","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":6,"occurredAt":"2026-11-24T06:07:12.678Z","eventType":"assistant.delta","payload":{"delta":"Java Bridge and the fast execution kernel are available."}}
+
+id: 11b0b451-9892-4365-9f67-664681bee281
+event: result_submitted
+data: {"eventId":"11b0b451-9892-4365-9f67-664681bee281","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":7,"occurredAt":"2026-11-24T06:07:12.679Z","eventType":"result_submitted","payload":{"output":{"summary":"Java Bridge and the fast execution kernel are available.","toolName":"shop_detail","result":{"success":true,"data":{"id":"101","name":"运河里杭帮菜","typeId":"1","images":"/imgs/shop/101.jpg","area":"运河上街","address":"台州路18号","x":120.15012,"y":30.3341,"avgPrice":96,"sold":1820,"comments":428,"score":48,"openHours":"10:30-21:30","createTime":"2026-11-24T06:04:53","updateTime":"2026-11-24T06:04:53"}}}}}
+
+id: e6783385-35a2-4364-b822-3993b6687af4
+event: run.status
+data: {"eventId":"e6783385-35a2-4364-b822-3993b6687af4","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":8,"occurredAt":"2026-11-24T06:07:12.680Z","eventType":"run.status","payload":{"status":"completed"}}
+
+id: fcb58a2e-cd7e-4b9b-a8c4-d48a6d7f7c94
+event: run.completed
+data: {"eventId":"fcb58a2e-cd7e-4b9b-a8c4-d48a6d7f7c94","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":9,"occurredAt":"2026-11-24T06:07:12.680Z","eventType":"run.completed","payload":{"output":{"result":{"data":{"x":120.15012,"y":30.3341,"id":"101","area":"运河上街","name":"运河里杭帮菜","sold":1820,"score":48,"images":"/imgs/shop/101.jpg","typeId":"1","address":"台州路18号","avgPrice":96,"comments":428,"openHours":"10:30-21:30","createTime":"2026-11-24T06:04:53","updateTime":"2026-11-24T06:04:53"},"success":true},"summary":"Java Bridge and the fast execution kernel are available.","toolName":"shop_detail"}}}
+
+id: 81869a69-8d83-455d-84de-ad2e1a47a27e
+event: run_finished
+data: {"eventId":"81869a69-8d83-455d-84de-ad2e1a47a27e","runId":"ef1a68bf-1be8-48dd-8d97-e515564a0630","sequence":10,"occurredAt":"2026-11-24T06:07:12.680Z","eventType":"run_finished","payload":{"status":"completed"}}
+

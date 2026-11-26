@@ -61,9 +61,8 @@ public class UserController {
      * @return 无
      */
     @PostMapping("/logout")
-    public Result logout(){
-        // TODO 实现登出功能
-        return Result.fail("功能未完成");
+    public Result logout(@RequestHeader(value = "authorization", required = false) String token){
+        return userService.logout(token);
     }
 
     @GetMapping("/me")
@@ -71,6 +70,19 @@ public class UserController {
         //  获取当前登录的用户并返回
         UserDTO user = UserHolder.getUser();
         return Result.ok(user);
+    }
+
+    @GetMapping("/me/login-identifier")
+    public Result myLoginIdentifier() {
+        UserDTO current = UserHolder.getUser();
+        if (current == null) {
+            return Result.fail("未登录");
+        }
+        User user = userService.getById(current.getId());
+        if (user == null || user.getPhone() == null || user.getPhone().trim().isEmpty()) {
+            return Result.fail("登录标识不可用");
+        }
+        return Result.ok(user.getPhone());
     }
 
     @GetMapping("/info/{id}")

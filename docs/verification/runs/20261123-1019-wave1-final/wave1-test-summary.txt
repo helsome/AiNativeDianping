@@ -1,0 +1,12 @@
+java_deterministic=162 passed
+java_spring_context=3 passed
+contracts=30 passed
+ai_core_deterministic=136 passed, 33 PostgreSQL-only skipped
+ai_core_postgres=169 passed, 0 skipped
+workspace_typecheck=passed
+workspace_format_check=passed
+git_diff_check=passed
+postgres_version=16.16
+mysql_version=8.4.13
+redis_version=7.4.12
+rabbitmq_version=3.13.7

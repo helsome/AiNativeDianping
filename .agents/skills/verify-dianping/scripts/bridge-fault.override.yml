@@ -1,0 +1,4 @@
+services:
+  ai-service:
+    environment:
+      JAVA_SERVICE_BASE_URL: http://verification-bridge-proxy:8081

@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "launch": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:10:53Z"
+    },
+    "doctor": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:15:58Z"
+    },
+    "driveJavaBaseline": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:11:38Z"
+    },
+    "driveAiKernel": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:13:23Z"
+    },
+    "driveFastScenes": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:14:03Z"
+    },
+    "sceneRegressionTests": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:16:07Z"
+    },
+    "evidenceSecretsScan": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:16:08Z"
+    },
+    "cleanup": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T05:16:20Z"
+    }
+  }
+}

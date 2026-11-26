@@ -1,0 +1,12 @@
+
+ RUN  v5.1.1 /Users/helson/AiNativeDianping/packages/ai-core
+
+
+ Test Files  6 passed (6)
+      Tests  56 passed (56)
+   Start at  12:42:37
+   Duration  3.77s (import 53%, tests 37%, transform 9%, worker 1%)
+
+    Isolate  6 workers spawned · ~109ms startup each (spawn + environment, per file)
+             at least ~547ms faster with isolate: false — reuses workers across files instead of one per file
+

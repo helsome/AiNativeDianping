@@ -1,0 +1,1112 @@
+{
+  "status": "passed",
+  "runs": [
+    {
+      "runId": "abd8e102-872e-40ba-a5be-641065ff4086",
+      "sceneId": "seckill.guarded_buy",
+      "status": "awaiting_confirmation",
+      "detail": {
+        "run": {
+          "id": "abd8e102-872e-40ba-a5be-641065ff4086",
+          "userScopeHash": "9355e7450c78a74004dbbe92d47d091681607f8056669a980b45a97fc563d7c3",
+          "sceneId": "seckill.guarded_buy",
+          "strategy": "guarded_hitl_tx",
+          "status": "awaiting_confirmation",
+          "request": {
+            "input": "帮我抢门店101的秒杀券202",
+            "userId": "2005",
+            "sceneId": "seckill.guarded_buy",
+            "metadata": {
+              "shopId": "101",
+              "voucherId": "202"
+            }
+          },
+          "output": null,
+          "errorCode": null,
+          "errorMessage": null,
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T07:26:44.928Z",
+          "updatedAt": "2026-11-24T07:26:44.957Z",
+          "completedAt": null
+        },
+        "proposals": [
+          {
+            "proposalId": "d6274943-2035-473b-8bdc-bac6686ff480",
+            "runId": "abd8e102-872e-40ba-a5be-641065ff4086",
+            "sceneId": "seckill.guarded_buy",
+            "toolName": "seckill_guarded_buy",
+            "arguments": {
+              "card": {
+                "rules": "每人限购一张；不可兑换现金",
+                "title": "限时秒杀50元券",
+                "shopId": "101",
+                "endTime": "2026-12-24T07:24:24.000Z",
+                "payValue": 2990,
+                "subTitle": "演示环境有效秒杀券",
+                "beginTime": "2026-11-23T07:24:24.000Z",
+                "knowledge": {
+                  "status": "gap",
+                  "gapReason": "no_matching_evidence"
+                },
+                "voucherId": "202",
+                "actualValue": 5000,
+                "eligibility": {
+                  "reasons": [],
+                  "eligible": true,
+                  "warnings": []
+                },
+                "payValueYuan": "29.90",
+                "refundPolicy": {
+                  "status": "unknown"
+                },
+                "discountLabel": "5.98折",
+                "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+                "actualValueYuan": "50.00",
+                "stockAtProposal": 4
+              },
+              "voucherId": "202"
+            },
+            "riskLevel": "financial_write",
+            "status": "pending",
+            "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+            "version": 1,
+            "leaseOwner": null,
+            "leaseExpiresAt": null,
+            "failureReason": null,
+            "createdAt": "2026-11-24T07:26:44.953Z",
+            "updatedAt": "2026-11-24T07:26:44.953Z",
+            "expiresAt": "2026-11-24T07:36:44.952Z"
+          }
+        ]
+      },
+      "sse": "id: c0f4eae6-901c-4ebe-a4b9-ce28290ef995\nevent: route_decided\ndata: {\"eventId\":\"c0f4eae6-901c-4ebe-a4b9-ce28290ef995\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":0,\"occurredAt\":\"2026-11-24T07:26:44.930Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"seckill.guarded_buy\",\"strategy\":\"guarded_hitl_tx\",\"reason\":\"explicit_scene:seckill.guarded_buy\",\"degraded\":false}}\n\nid: 4025930d-6e9a-421d-bb66-60e29850472b\nevent: run.status\ndata: {\"eventId\":\"4025930d-6e9a-421d-bb66-60e29850472b\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":1,\"occurredAt\":\"2026-11-24T07:26:44.931Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: 2eb8e358-d78c-4cae-9b22-5c9bf5fb67da\nevent: turn_started\ndata: {\"eventId\":\"2eb8e358-d78c-4cae-9b22-5c9bf5fb67da\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":2,\"occurredAt\":\"2026-11-24T07:26:44.932Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"guarded_hitl_tx\"}}\n\nid: e1ebd0fa-adae-41c9-acd1-be15c66456a3\nevent: tool.started\ndata: {\"eventId\":\"e1ebd0fa-adae-41c9-acd1-be15c66456a3\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":3,\"occurredAt\":\"2026-11-24T07:26:44.933Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"1db4f9a9-1ed3-409b-b12d-f863c855452f\",\"toolName\":\"seckill_guarded_precheck\",\"arguments\":{\"shopId\":\"101\",\"voucherId\":\"202\"}}}\n\nid: a6633c79-3085-43eb-be2f-7ab0ccd190c2\nevent: tool_called\ndata: {\"eventId\":\"a6633c79-3085-43eb-be2f-7ab0ccd190c2\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":4,\"occurredAt\":\"2026-11-24T07:26:44.934Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"1db4f9a9-1ed3-409b-b12d-f863c855452f\",\"toolName\":\"seckill_guarded_precheck\",\"arguments\":{\"shopId\":\"101\",\"voucherId\":\"202\"}}}\n\nid: 97889c0a-8d3d-4506-bacb-16e41cc2f225\nevent: tool.completed\ndata: {\"eventId\":\"97889c0a-8d3d-4506-bacb-16e41cc2f225\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":5,\"occurredAt\":\"2026-11-24T07:26:44.951Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"1db4f9a9-1ed3-409b-b12d-f863c855452f\",\"result\":{\"shopId\":\"101\",\"voucher\":{\"id\":\"202\",\"title\":\"限时秒杀50元券\",\"subTitle\":\"演示环境有效秒杀券\",\"rules\":\"每人限购一张；不可兑换现金\",\"payValue\":2990,\"actualValue\":5000,\"type\":1,\"stock\":4,\"beginTime\":\"2026-11-23T07:24:24.000Z\",\"endTime\":\"2026-12-24T07:24:24.000Z\",\"discountLabel\":\"5.98折\",\"payValueYuan\":\"29.90\",\"actualValueYuan\":\"50.00\"},\"precheck\":{\"stock\":4,\"inWindow\":true,\"hasBought\":false,\"beginTime\":1795418664000,\"endTime\":1798097064000,\"serverTime\":1795505204944,\"rateLimit\":{\"permitsPerSecond\":10,\"remainingPermits\":10,\"windowMillis\":1000}},\"eligibility\":{\"eligible\":true,\"reasons\":[],\"warnings\":[]},\"knowledge\":{\"status\":\"gap\",\"gapReason\":\"no_matching_evidence\"},\"checkedAt\":\"2026-11-24T07:26:44.950Z\"},\"durationMs\":16}}\n\nid: 75cb41b5-618c-4946-b492-07afd5c001b8\nevent: proposal.created\ndata: {\"eventId\":\"75cb41b5-618c-4946-b492-07afd5c001b8\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":6,\"occurredAt\":\"2026-11-24T07:26:44.953Z\",\"eventType\":\"proposal.created\",\"payload\":{\"proposalId\":\"d6274943-2035-473b-8bdc-bac6686ff480\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sceneId\":\"seckill.guarded_buy\",\"toolName\":\"seckill_guarded_buy\",\"arguments\":{\"card\":{\"rules\":\"每人限购一张；不可兑换现金\",\"title\":\"限时秒杀50元券\",\"shopId\":\"101\",\"endTime\":\"2026-12-24T07:24:24.000Z\",\"payValue\":2990,\"subTitle\":\"演示环境有效秒杀券\",\"beginTime\":\"2026-11-23T07:24:24.000Z\",\"knowledge\":{\"status\":\"gap\",\"gapReason\":\"no_matching_evidence\"},\"voucherId\":\"202\",\"actualValue\":5000,\"eligibility\":{\"reasons\":[],\"eligible\":true,\"warnings\":[]},\"payValueYuan\":\"29.90\",\"refundPolicy\":{\"status\":\"unknown\"},\"discountLabel\":\"5.98折\",\"idempotencyKey\":\"dp-seckill:v1:2005:voucher-202\",\"actualValueYuan\":\"50.00\",\"stockAtProposal\":4},\"voucherId\":\"202\"},\"riskLevel\":\"financial_write\",\"status\":\"pending\",\"idempotencyKey\":\"dp-seckill:v1:2005:voucher-202\",\"version\":1,\"createdAt\":\"2026-11-24T07:26:44.953Z\",\"updatedAt\":\"2026-11-24T07:26:44.953Z\",\"expiresAt\":\"2026-11-24T07:36:44.952Z\"}}\n\nid: 2e146815-53f7-46be-b003-7247d030d2cd\nevent: proposal_created\ndata: {\"eventId\":\"2e146815-53f7-46be-b003-7247d030d2cd\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":7,\"occurredAt\":\"2026-11-24T07:26:44.955Z\",\"eventType\":\"proposal_created\",\"payload\":{\"proposalId\":\"d6274943-2035-473b-8bdc-bac6686ff480\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sceneId\":\"seckill.guarded_buy\",\"toolName\":\"seckill_guarded_buy\",\"arguments\":{\"card\":{\"rules\":\"每人限购一张；不可兑换现金\",\"title\":\"限时秒杀50元券\",\"shopId\":\"101\",\"endTime\":\"2026-12-24T07:24:24.000Z\",\"payValue\":2990,\"subTitle\":\"演示环境有效秒杀券\",\"beginTime\":\"2026-11-23T07:24:24.000Z\",\"knowledge\":{\"status\":\"gap\",\"gapReason\":\"no_matching_evidence\"},\"voucherId\":\"202\",\"actualValue\":5000,\"eligibility\":{\"reasons\":[],\"eligible\":true,\"warnings\":[]},\"payValueYuan\":\"29.90\",\"refundPolicy\":{\"status\":\"unknown\"},\"discountLabel\":\"5.98折\",\"idempotencyKey\":\"dp-seckill:v1:2005:voucher-202\",\"actualValueYuan\":\"50.00\",\"stockAtProposal\":4},\"voucherId\":\"202\"},\"riskLevel\":\"financial_write\",\"status\":\"pending\",\"idempotencyKey\":\"dp-seckill:v1:2005:voucher-202\",\"version\":1,\"createdAt\":\"2026-11-24T07:26:44.953Z\",\"updatedAt\":\"2026-11-24T07:26:44.953Z\",\"expiresAt\":\"2026-11-24T07:36:44.952Z\"}}\n\nid: a3d84b80-6737-4f71-aa7c-33fc68b749ad\nevent: result_submitted\ndata: {\"eventId\":\"a3d84b80-6737-4f71-aa7c-33fc68b749ad\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":8,\"occurredAt\":\"2026-11-24T07:26:44.956Z\",\"eventType\":\"result_submitted\",\"payload\":{\"output\":{\"proposalId\":\"d6274943-2035-473b-8bdc-bac6686ff480\",\"toolName\":\"seckill_guarded_buy\",\"riskLevel\":\"financial_write\",\"status\":\"pending\"}}}\n\nid: 05d4a4eb-451c-496d-ad73-2394c34e8be9\nevent: run.status\ndata: {\"eventId\":\"05d4a4eb-451c-496d-ad73-2394c34e8be9\",\"runId\":\"abd8e102-872e-40ba-a5be-641065ff4086\",\"sequence\":9,\"occurredAt\":\"2026-11-24T07:26:44.957Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"awaiting_confirmation\"}}\n\n"
+    },
+    {
+      "runId": "7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532",
+      "sceneId": "seckill.guarded_buy",
+      "status": "failed",
+      "detail": {
+        "run": {
+          "id": "7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532",
+          "userScopeHash": "9355e7450c78a74004dbbe92d47d091681607f8056669a980b45a97fc563d7c3",
+          "sceneId": "seckill.guarded_buy",
+          "strategy": "guarded_hitl_tx",
+          "status": "failed",
+          "request": {
+            "input": "帮我抢门店101的秒杀券202",
+            "userId": "2005",
+            "sceneId": "seckill.guarded_buy",
+            "metadata": {
+              "shopId": "101",
+              "voucherId": "202"
+            }
+          },
+          "output": {
+            "xray": {
+              "runId": "7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532",
+              "status": "failed",
+              "sceneId": "seckill.guarded_buy",
+              "degraded": false,
+              "strategy": "guarded_hitl_tx",
+              "startedAt": "2026-11-24T07:26:45.384Z",
+              "turnCount": 0,
+              "completedAt": "2026-11-24T07:26:45.402Z",
+              "inputTokens": 0,
+              "routeReason": "explicit_scene:seckill.guarded_buy",
+              "outputTokens": 0,
+              "totalCostUsd": 0,
+              "toolCallCount": 1
+            },
+            "error": {
+              "code": "seckill_ineligible",
+              "message": "秒杀预检未通过：already_purchased:该用户已购买过这张券（一人一单）"
+            }
+          },
+          "errorCode": "seckill_ineligible",
+          "errorMessage": "秒杀预检未通过：already_purchased:该用户已购买过这张券（一人一单）",
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T07:26:45.383Z",
+          "updatedAt": "2026-11-24T07:26:45.408Z",
+          "completedAt": "2026-11-24T07:26:45.402Z"
+        },
+        "proposals": []
+      },
+      "sse": "id: 1d2adb47-3e40-4c72-bb5f-94df053045b2\nevent: route_decided\ndata: {\"eventId\":\"1d2adb47-3e40-4c72-bb5f-94df053045b2\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":0,\"occurredAt\":\"2026-11-24T07:26:45.384Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"seckill.guarded_buy\",\"strategy\":\"guarded_hitl_tx\",\"reason\":\"explicit_scene:seckill.guarded_buy\",\"degraded\":false}}\n\nid: ab68fd71-2d97-47d1-aeac-14636449da8b\nevent: run.status\ndata: {\"eventId\":\"ab68fd71-2d97-47d1-aeac-14636449da8b\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":1,\"occurredAt\":\"2026-11-24T07:26:45.385Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: fc0d01c6-7777-4133-9d1e-82a89ff433b9\nevent: turn_started\ndata: {\"eventId\":\"fc0d01c6-7777-4133-9d1e-82a89ff433b9\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":2,\"occurredAt\":\"2026-11-24T07:26:45.386Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"guarded_hitl_tx\"}}\n\nid: aff59566-4e3c-4400-b4aa-154998eeb432\nevent: tool.started\ndata: {\"eventId\":\"aff59566-4e3c-4400-b4aa-154998eeb432\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":3,\"occurredAt\":\"2026-11-24T07:26:45.387Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"4ccd32fb-f31f-4f1b-aa7d-7403dda6bbae\",\"toolName\":\"seckill_guarded_precheck\",\"arguments\":{\"shopId\":\"101\",\"voucherId\":\"202\"}}}\n\nid: 970d662f-4c00-4d76-8ef9-c8b428b3c9e7\nevent: tool_called\ndata: {\"eventId\":\"970d662f-4c00-4d76-8ef9-c8b428b3c9e7\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":4,\"occurredAt\":\"2026-11-24T07:26:45.388Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"4ccd32fb-f31f-4f1b-aa7d-7403dda6bbae\",\"toolName\":\"seckill_guarded_precheck\",\"arguments\":{\"shopId\":\"101\",\"voucherId\":\"202\"}}}\n\nid: c936fbcd-d0fb-48ab-9b0d-cbf7d6b2c5c9\nevent: tool.completed\ndata: {\"eventId\":\"c936fbcd-d0fb-48ab-9b0d-cbf7d6b2c5c9\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":5,\"occurredAt\":\"2026-11-24T07:26:45.399Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"4ccd32fb-f31f-4f1b-aa7d-7403dda6bbae\",\"result\":{\"shopId\":\"101\",\"voucher\":{\"id\":\"202\",\"title\":\"限时秒杀50元券\",\"subTitle\":\"演示环境有效秒杀券\",\"rules\":\"每人限购一张；不可兑换现金\",\"payValue\":2990,\"actualValue\":5000,\"type\":1,\"stock\":3,\"beginTime\":\"2026-11-23T07:24:24.000Z\",\"endTime\":\"2026-12-24T07:24:24.000Z\",\"discountLabel\":\"5.98折\",\"payValueYuan\":\"29.90\",\"actualValueYuan\":\"50.00\"},\"precheck\":{\"stock\":3,\"inWindow\":true,\"hasBought\":true,\"beginTime\":1795418664000,\"endTime\":1798097064000,\"serverTime\":1795505205395,\"rateLimit\":{\"permitsPerSecond\":10,\"remainingPermits\":9,\"windowMillis\":1000}},\"eligibility\":{\"eligible\":false,\"reasons\":[{\"code\":\"already_purchased\",\"message\":\"该用户已购买过这张券（一人一单）\"}],\"warnings\":[]},\"knowledge\":{\"status\":\"gap\",\"gapReason\":\"no_matching_evidence\"},\"checkedAt\":\"2026-11-24T07:26:45.398Z\"},\"durationMs\":9}}\n\nid: 0f8d6bd4-1107-4b62-ae33-1b9c0a023146\nevent: run.status\ndata: {\"eventId\":\"0f8d6bd4-1107-4b62-ae33-1b9c0a023146\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":6,\"occurredAt\":\"2026-11-24T07:26:45.402Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"failed\"}}\n\nid: 830c1945-9500-47e4-a37c-02be2dc4a7a1\nevent: run.failed\ndata: {\"eventId\":\"830c1945-9500-47e4-a37c-02be2dc4a7a1\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":7,\"occurredAt\":\"2026-11-24T07:26:45.402Z\",\"eventType\":\"run.failed\",\"payload\":{\"code\":\"seckill_ineligible\",\"message\":\"秒杀预检未通过：already_purchased:该用户已购买过这张券（一人一单）\",\"retryable\":false}}\n\nid: b69f2d91-5b23-47f7-bc3d-a9d981211cba\nevent: run_finished\ndata: {\"eventId\":\"b69f2d91-5b23-47f7-bc3d-a9d981211cba\",\"runId\":\"7a5b60bf-9c6d-4af2-a0cf-ded1b56e5532\",\"sequence\":8,\"occurredAt\":\"2026-11-24T07:26:45.402Z\",\"eventType\":\"run_finished\",\"payload\":{\"status\":\"failed\",\"code\":\"seckill_ineligible\",\"message\":\"秒杀预检未通过：already_purchased:该用户已购买过这张券（一人一单）\"}}\n\n"
+    },
+    {
+      "runId": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+      "sceneId": "ugc.review_copilot",
+      "status": "awaiting_confirmation",
+      "detail": {
+        "run": {
+          "id": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+          "userScopeHash": "c4de39ec3088dab2acfe1aece101c09da9f44fc02239044c95ef9f3a14751f35",
+          "sceneId": "ugc.review_copilot",
+          "strategy": "guarded_hitl_tx",
+          "status": "awaiting_confirmation",
+          "request": {
+            "input": "帮我写篇门店101的探店草稿",
+            "userId": "2001",
+            "sceneId": "ugc.review_copilot",
+            "metadata": {
+              "style": "guide",
+              "shopId": "101",
+              "orderId": "900001",
+              "fragments": {
+                "dishes": [
+                  "东坡肉"
+                ],
+                "complaints": [
+                  "周末等位久"
+                ],
+                "highlights": [
+                  "甜度克制"
+                ]
+              }
+            }
+          },
+          "output": null,
+          "errorCode": null,
+          "errorMessage": null,
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T07:26:45.546Z",
+          "updatedAt": "2026-11-24T07:26:45.573Z",
+          "completedAt": null
+        },
+        "proposals": [
+          {
+            "proposalId": "548aa0d1-aeff-41e9-9055-4c8cad2c9b97",
+            "runId": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+            "sceneId": "ugc.review_copilot",
+            "toolName": "ugc_publish_blog",
+            "arguments": {
+              "title": "运河里杭帮菜探店：到店信息与点单参考",
+              "images": "",
+              "shopId": "101",
+              "content": "【真实核销·到店消费】\n运河里杭帮菜到店信息整理，给准备去的人参考：\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\n需要注意：周末等位久\n体验亮点：甜度克制\n点了这些：东坡肉",
+              "draftHash": "3a3bdfb7b0149320ab39c52aad49896d08ea65d3b39b4ffee5e3632e7c4e86c0",
+              "verifiedPurchase": true
+            },
+            "riskLevel": "reversible_write",
+            "status": "pending",
+            "idempotencyKey": "ugc-blog:e3b093abbdbcff9ac7c96b034ad677e2327a7b0793b1ea2b16f6799685d00fac",
+            "version": 1,
+            "leaseOwner": null,
+            "leaseExpiresAt": null,
+            "failureReason": null,
+            "createdAt": "2026-11-24T07:26:45.570Z",
+            "updatedAt": "2026-11-24T07:26:45.570Z",
+            "expiresAt": null
+          }
+        ]
+      },
+      "sse": "id: b7e02b6f-d7be-4d15-a831-780bd7453be5\nevent: route_decided\ndata: {\"eventId\":\"b7e02b6f-d7be-4d15-a831-780bd7453be5\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":0,\"occurredAt\":\"2026-11-24T07:26:45.548Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"ugc.review_copilot\",\"strategy\":\"guarded_hitl_tx\",\"reason\":\"explicit_scene:ugc.review_copilot\",\"degraded\":false}}\n\nid: 549388dc-803e-4657-9a7c-f058bd277704\nevent: run.status\ndata: {\"eventId\":\"549388dc-803e-4657-9a7c-f058bd277704\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":1,\"occurredAt\":\"2026-11-24T07:26:45.549Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: 9e25d913-9637-4e4b-b72a-aadfe7050d51\nevent: turn_started\ndata: {\"eventId\":\"9e25d913-9637-4e4b-b72a-aadfe7050d51\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":2,\"occurredAt\":\"2026-11-24T07:26:45.550Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"guarded_hitl_tx\"}}\n\nid: 6371d59b-a9ff-47f3-8619-6f0bf4fcd6c3\nevent: tool.started\ndata: {\"eventId\":\"6371d59b-a9ff-47f3-8619-6f0bf4fcd6c3\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":3,\"occurredAt\":\"2026-11-24T07:26:45.552Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"026b66a1-3202-4b2d-85b8-25cdf81d6026\",\"toolName\":\"ugc_review_context\",\"arguments\":{\"shopId\":\"101\",\"style\":\"guide\",\"fragments\":{\"dishes\":[\"东坡肉\"],\"highlights\":[\"甜度克制\"],\"complaints\":[\"周末等位久\"],\"extras\":[]},\"images\":[],\"draft\":null,\"orderId\":\"900001\"}}}\n\nid: f743a5fa-471f-4875-a871-785c9babafa6\nevent: tool_called\ndata: {\"eventId\":\"f743a5fa-471f-4875-a871-785c9babafa6\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":4,\"occurredAt\":\"2026-11-24T07:26:45.553Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"026b66a1-3202-4b2d-85b8-25cdf81d6026\",\"toolName\":\"ugc_review_context\",\"arguments\":{\"shopId\":\"101\",\"style\":\"guide\",\"fragments\":{\"dishes\":[\"东坡肉\"],\"highlights\":[\"甜度克制\"],\"complaints\":[\"周末等位久\"],\"extras\":[]},\"images\":[],\"draft\":null,\"orderId\":\"900001\"}}}\n\nid: 75cb8536-b77e-46f4-8334-d845238a2391\nevent: tool.completed\ndata: {\"eventId\":\"75cb8536-b77e-46f4-8334-d845238a2391\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":5,\"occurredAt\":\"2026-11-24T07:26:45.567Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"026b66a1-3202-4b2d-85b8-25cdf81d6026\",\"result\":{\"kind\":\"ugc_review_context\",\"sceneId\":\"ugc.review_copilot\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"address\":\"台州路18号\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"orderEvidence\":{\"status\":\"verified\",\"verifiedPurchase\":true,\"reason\":\"verified\",\"order\":{\"orderId\":\"900001\",\"voucherId\":\"201\",\"status\":3,\"useTime\":\"2026-11-23T07:24:24\"},\"counts\":{\"consideredOrders\":1,\"redeemedOrders\":1,\"shopVouchers\":2},\"truncated\":false,\"sources\":[\"java:/voucher-order/of/me\",\"java:/voucher/list/{shopId}\"]},\"draft\":{\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"content\":\"【真实核销·到店消费】\\n运河里杭帮菜到店信息整理，给准备去的人参考：\\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\\n需要注意：周末等位久\\n体验亮点：甜度克制\\n点了这些：东坡肉\",\"images\":\"\",\"style\":\"guide\",\"verifiedPurchase\":true,\"claims\":{\"verifiedVisit\":true,\"dishMentions\":[\"东坡肉\"]},\"provenance\":{\"draftSource\":\"deterministic_template\",\"fragmentsSource\":\"user_metadata\",\"shopFactsSource\":\"java:/shop/{id}\"}},\"sources\":[\"/shop/{id}\",\"java:/voucher/list/{shopId}\",\"java:/voucher-order/of/me\"],\"gaps\":[]},\"durationMs\":14}}\n\nid: 07f3a91a-f305-4989-a173-ed22865033ca\nevent: proposal.created\ndata: {\"eventId\":\"07f3a91a-f305-4989-a173-ed22865033ca\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":6,\"occurredAt\":\"2026-11-24T07:26:45.570Z\",\"eventType\":\"proposal.created\",\"payload\":{\"proposalId\":\"548aa0d1-aeff-41e9-9055-4c8cad2c9b97\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sceneId\":\"ugc.review_copilot\",\"toolName\":\"ugc_publish_blog\",\"arguments\":{\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"images\":\"\",\"shopId\":\"101\",\"content\":\"【真实核销·到店消费】\\n运河里杭帮菜到店信息整理，给准备去的人参考：\\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\\n需要注意：周末等位久\\n体验亮点：甜度克制\\n点了这些：东坡肉\",\"draftHash\":\"3a3bdfb7b0149320ab39c52aad49896d08ea65d3b39b4ffee5e3632e7c4e86c0\",\"verifiedPurchase\":true},\"riskLevel\":\"reversible_write\",\"status\":\"pending\",\"idempotencyKey\":\"ugc-blog:e3b093abbdbcff9ac7c96b034ad677e2327a7b0793b1ea2b16f6799685d00fac\",\"version\":1,\"createdAt\":\"2026-11-24T07:26:45.570Z\",\"updatedAt\":\"2026-11-24T07:26:45.570Z\"}}\n\nid: cd49ce4a-0d3c-41c2-ab73-3860cb5e4ba9\nevent: proposal_created\ndata: {\"eventId\":\"cd49ce4a-0d3c-41c2-ab73-3860cb5e4ba9\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":7,\"occurredAt\":\"2026-11-24T07:26:45.571Z\",\"eventType\":\"proposal_created\",\"payload\":{\"proposalId\":\"548aa0d1-aeff-41e9-9055-4c8cad2c9b97\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sceneId\":\"ugc.review_copilot\",\"toolName\":\"ugc_publish_blog\",\"arguments\":{\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"images\":\"\",\"shopId\":\"101\",\"content\":\"【真实核销·到店消费】\\n运河里杭帮菜到店信息整理，给准备去的人参考：\\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\\n需要注意：周末等位久\\n体验亮点：甜度克制\\n点了这些：东坡肉\",\"draftHash\":\"3a3bdfb7b0149320ab39c52aad49896d08ea65d3b39b4ffee5e3632e7c4e86c0\",\"verifiedPurchase\":true},\"riskLevel\":\"reversible_write\",\"status\":\"pending\",\"idempotencyKey\":\"ugc-blog:e3b093abbdbcff9ac7c96b034ad677e2327a7b0793b1ea2b16f6799685d00fac\",\"version\":1,\"createdAt\":\"2026-11-24T07:26:45.570Z\",\"updatedAt\":\"2026-11-24T07:26:45.570Z\"}}\n\nid: a7d01ec3-74c7-4ce5-8209-99ddff6d02a9\nevent: result_submitted\ndata: {\"eventId\":\"a7d01ec3-74c7-4ce5-8209-99ddff6d02a9\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":8,\"occurredAt\":\"2026-11-24T07:26:45.572Z\",\"eventType\":\"result_submitted\",\"payload\":{\"output\":{\"proposalId\":\"548aa0d1-aeff-41e9-9055-4c8cad2c9b97\",\"toolName\":\"ugc_publish_blog\",\"riskLevel\":\"reversible_write\",\"status\":\"pending\"}}}\n\nid: bfb90965-72c6-48fa-9bc7-4ea92875e8a1\nevent: run.status\ndata: {\"eventId\":\"bfb90965-72c6-48fa-9bc7-4ea92875e8a1\",\"runId\":\"d7b9c0f9-16cb-409d-b5fd-a98111d8da45\",\"sequence\":9,\"occurredAt\":\"2026-11-24T07:26:45.573Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"awaiting_confirmation\"}}\n\n"
+    },
+    {
+      "runId": "44200443-d140-4d85-af20-4005b6d9f165",
+      "sceneId": "ugc.review_copilot",
+      "status": "awaiting_confirmation",
+      "detail": {
+        "run": {
+          "id": "44200443-d140-4d85-af20-4005b6d9f165",
+          "userScopeHash": "9355e7450c78a74004dbbe92d47d091681607f8056669a980b45a97fc563d7c3",
+          "sceneId": "ugc.review_copilot",
+          "strategy": "guarded_hitl_tx",
+          "status": "awaiting_confirmation",
+          "request": {
+            "input": "帮我写篇门店101的探店草稿",
+            "userId": "2005",
+            "sceneId": "ugc.review_copilot",
+            "metadata": {
+              "shopId": "101",
+              "orderId": "900001",
+              "fragments": {
+                "highlights": [
+                  "服务体验待补充"
+                ]
+              }
+            }
+          },
+          "output": null,
+          "errorCode": null,
+          "errorMessage": null,
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T07:26:45.793Z",
+          "updatedAt": "2026-11-24T07:26:45.814Z",
+          "completedAt": null
+        },
+        "proposals": [
+          {
+            "proposalId": "3ed8bc7c-fa66-46ee-ad0f-b2d98139ae49",
+            "runId": "44200443-d140-4d85-af20-4005b6d9f165",
+            "sceneId": "ugc.review_copilot",
+            "toolName": "ugc_publish_blog",
+            "arguments": {
+              "title": "运河里杭帮菜探店：到店信息与点单参考",
+              "images": "",
+              "shopId": "101",
+              "content": "运河里杭帮菜到店信息整理，给准备去的人参考：\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\n体验亮点：服务体验待补充",
+              "draftHash": "dabf013ab2c7e8054c9b8ed2dd40eacec4f6e05190ead6d1f9186f2c2366a2bb",
+              "verifiedPurchase": false
+            },
+            "riskLevel": "reversible_write",
+            "status": "pending",
+            "idempotencyKey": "ugc-blog:e8e52f7cd3f8654ce6446bf6c14f0d3df8305e93e1d681e0b832a03a615aad8e",
+            "version": 1,
+            "leaseOwner": null,
+            "leaseExpiresAt": null,
+            "failureReason": null,
+            "createdAt": "2026-11-24T07:26:45.811Z",
+            "updatedAt": "2026-11-24T07:26:45.811Z",
+            "expiresAt": null
+          }
+        ]
+      },
+      "sse": "id: 57e32054-673d-4055-8768-40abc2ace8ab\nevent: route_decided\ndata: {\"eventId\":\"57e32054-673d-4055-8768-40abc2ace8ab\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":0,\"occurredAt\":\"2026-11-24T07:26:45.794Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"ugc.review_copilot\",\"strategy\":\"guarded_hitl_tx\",\"reason\":\"explicit_scene:ugc.review_copilot\",\"degraded\":false}}\n\nid: 5467ff0a-fc54-4247-afaf-518ca0af3368\nevent: run.status\ndata: {\"eventId\":\"5467ff0a-fc54-4247-afaf-518ca0af3368\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":1,\"occurredAt\":\"2026-11-24T07:26:45.795Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: 14e6e79d-a03d-4360-a4a1-528e132a7610\nevent: turn_started\ndata: {\"eventId\":\"14e6e79d-a03d-4360-a4a1-528e132a7610\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":2,\"occurredAt\":\"2026-11-24T07:26:45.797Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"guarded_hitl_tx\"}}\n\nid: 597c0a1d-399c-48fa-9b16-9739aed74de1\nevent: tool.started\ndata: {\"eventId\":\"597c0a1d-399c-48fa-9b16-9739aed74de1\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":3,\"occurredAt\":\"2026-11-24T07:26:45.798Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"94c5afc9-b978-47be-8f8d-19e6e4e92e0d\",\"toolName\":\"ugc_review_context\",\"arguments\":{\"shopId\":\"101\",\"style\":\"guide\",\"fragments\":{\"dishes\":[],\"highlights\":[\"服务体验待补充\"],\"complaints\":[],\"extras\":[]},\"images\":[],\"draft\":null,\"orderId\":\"900001\"}}}\n\nid: d54bd592-9832-4927-afb2-c954f4c6988a\nevent: tool_called\ndata: {\"eventId\":\"d54bd592-9832-4927-afb2-c954f4c6988a\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":4,\"occurredAt\":\"2026-11-24T07:26:45.799Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"94c5afc9-b978-47be-8f8d-19e6e4e92e0d\",\"toolName\":\"ugc_review_context\",\"arguments\":{\"shopId\":\"101\",\"style\":\"guide\",\"fragments\":{\"dishes\":[],\"highlights\":[\"服务体验待补充\"],\"complaints\":[],\"extras\":[]},\"images\":[],\"draft\":null,\"orderId\":\"900001\"}}}\n\nid: fcd01259-ec95-49ec-8c95-bb0c87e16be7\nevent: tool.completed\ndata: {\"eventId\":\"fcd01259-ec95-49ec-8c95-bb0c87e16be7\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":5,\"occurredAt\":\"2026-11-24T07:26:45.809Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"94c5afc9-b978-47be-8f8d-19e6e4e92e0d\",\"result\":{\"kind\":\"ugc_review_context\",\"sceneId\":\"ugc.review_copilot\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"address\":\"台州路18号\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"orderEvidence\":{\"status\":\"not_verified\",\"verifiedPurchase\":false,\"reason\":\"no_redeemed_orders\",\"order\":null,\"counts\":{\"consideredOrders\":1,\"redeemedOrders\":0,\"shopVouchers\":2},\"truncated\":false,\"sources\":[\"java:/voucher-order/of/me\",\"java:/voucher/list/{shopId}\"]},\"draft\":{\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"content\":\"运河里杭帮菜到店信息整理，给准备去的人参考：\\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\\n体验亮点：服务体验待补充\",\"images\":\"\",\"style\":\"guide\",\"verifiedPurchase\":false,\"claims\":{\"verifiedVisit\":false,\"dishMentions\":[]},\"provenance\":{\"draftSource\":\"deterministic_template\",\"fragmentsSource\":\"user_metadata\",\"shopFactsSource\":\"java:/shop/{id}\"}},\"sources\":[\"/shop/{id}\",\"java:/voucher/list/{shopId}\",\"java:/voucher-order/of/me\"],\"gaps\":[]},\"durationMs\":10}}\n\nid: 7366b068-f8f7-42c0-8b63-833cec769ae6\nevent: proposal.created\ndata: {\"eventId\":\"7366b068-f8f7-42c0-8b63-833cec769ae6\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":6,\"occurredAt\":\"2026-11-24T07:26:45.811Z\",\"eventType\":\"proposal.created\",\"payload\":{\"proposalId\":\"3ed8bc7c-fa66-46ee-ad0f-b2d98139ae49\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sceneId\":\"ugc.review_copilot\",\"toolName\":\"ugc_publish_blog\",\"arguments\":{\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"images\":\"\",\"shopId\":\"101\",\"content\":\"运河里杭帮菜到店信息整理，给准备去的人参考：\\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\\n体验亮点：服务体验待补充\",\"draftHash\":\"dabf013ab2c7e8054c9b8ed2dd40eacec4f6e05190ead6d1f9186f2c2366a2bb\",\"verifiedPurchase\":false},\"riskLevel\":\"reversible_write\",\"status\":\"pending\",\"idempotencyKey\":\"ugc-blog:e8e52f7cd3f8654ce6446bf6c14f0d3df8305e93e1d681e0b832a03a615aad8e\",\"version\":1,\"createdAt\":\"2026-11-24T07:26:45.811Z\",\"updatedAt\":\"2026-11-24T07:26:45.811Z\"}}\n\nid: cd754a47-fba1-4cc5-ab59-9caee3713541\nevent: proposal_created\ndata: {\"eventId\":\"cd754a47-fba1-4cc5-ab59-9caee3713541\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":7,\"occurredAt\":\"2026-11-24T07:26:45.812Z\",\"eventType\":\"proposal_created\",\"payload\":{\"proposalId\":\"3ed8bc7c-fa66-46ee-ad0f-b2d98139ae49\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sceneId\":\"ugc.review_copilot\",\"toolName\":\"ugc_publish_blog\",\"arguments\":{\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"images\":\"\",\"shopId\":\"101\",\"content\":\"运河里杭帮菜到店信息整理，给准备去的人参考：\\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\\n体验亮点：服务体验待补充\",\"draftHash\":\"dabf013ab2c7e8054c9b8ed2dd40eacec4f6e05190ead6d1f9186f2c2366a2bb\",\"verifiedPurchase\":false},\"riskLevel\":\"reversible_write\",\"status\":\"pending\",\"idempotencyKey\":\"ugc-blog:e8e52f7cd3f8654ce6446bf6c14f0d3df8305e93e1d681e0b832a03a615aad8e\",\"version\":1,\"createdAt\":\"2026-11-24T07:26:45.811Z\",\"updatedAt\":\"2026-11-24T07:26:45.811Z\"}}\n\nid: b1f6b6df-52b7-4545-8952-29f987d91417\nevent: result_submitted\ndata: {\"eventId\":\"b1f6b6df-52b7-4545-8952-29f987d91417\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":8,\"occurredAt\":\"2026-11-24T07:26:45.813Z\",\"eventType\":\"result_submitted\",\"payload\":{\"output\":{\"proposalId\":\"3ed8bc7c-fa66-46ee-ad0f-b2d98139ae49\",\"toolName\":\"ugc_publish_blog\",\"riskLevel\":\"reversible_write\",\"status\":\"pending\"}}}\n\nid: 719a17bd-8d15-4408-962d-e9ddff62d650\nevent: run.status\ndata: {\"eventId\":\"719a17bd-8d15-4408-962d-e9ddff62d650\",\"runId\":\"44200443-d140-4d85-af20-4005b6d9f165\",\"sequence\":9,\"occurredAt\":\"2026-11-24T07:26:45.814Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"awaiting_confirmation\"}}\n\n"
+    },
+    {
+      "runId": "f5bd7329-80cd-4d27-89c5-be095dfd1dd6",
+      "sceneId": "social.feed_digest",
+      "status": "completed",
+      "detail": {
+        "run": {
+          "id": "f5bd7329-80cd-4d27-89c5-be095dfd1dd6",
+          "userScopeHash": "370be7da6757061558a9d19fae7bc0f975af62c51db914cd66bc5fdc9b879ddb",
+          "sceneId": "social.feed_digest",
+          "strategy": "fast_tool_route",
+          "status": "completed",
+          "request": {
+            "input": "总结我关注的人最近发的探店笔记",
+            "userId": "2002",
+            "sceneId": "social.feed_digest"
+          },
+          "output": {
+            "xray": {
+              "runId": "f5bd7329-80cd-4d27-89c5-be095dfd1dd6",
+              "status": "completed",
+              "sceneId": "social.feed_digest",
+              "degraded": false,
+              "strategy": "fast_tool_route",
+              "startedAt": "2026-11-24T07:26:45.836Z",
+              "turnCount": 0,
+              "completedAt": "2026-11-24T07:26:45.860Z",
+              "inputTokens": 0,
+              "routeReason": "explicit_scene:social.feed_digest",
+              "outputTokens": 0,
+              "totalCostUsd": 0,
+              "toolCallCount": 1,
+              "memoryHitCount": 0
+            },
+            "result": {
+              "result": {
+                "gaps": [],
+                "kind": "feed_digest_card",
+                "page": {
+                  "emptyFeed": false,
+                  "emptyReason": null,
+                  "uniqueBlogCount": 2,
+                  "fetchedBlogCount": 2,
+                  "duplicateBlogCount": 0
+                },
+                "items": [
+                  {
+                    "shop": {
+                      "area": "运河上街",
+                      "name": "运河里杭帮菜",
+                      "shopId": "101",
+                      "source": "java:/shop/{id}",
+                      "typeId": "1",
+                      "avgPrice": 96,
+                      "openHours": "10:30-21:30",
+                      "scoreOutOfFive": 4.8
+                    },
+                    "liked": 0,
+                    "title": "运河里杭帮菜探店：到店信息与点单参考",
+                    "blogId": "107",
+                    "shopId": "101",
+                    "userId": "2001",
+                    "comments": null,
+                    "dedupKey": "blog:107",
+                    "authorName": "运河探店主理人",
+                    "provenance": {
+                      "blogId": "107",
+                      "source": "java:/blog/of/follow"
+                    },
+                    "publishedAt": "2026-11-24T07:26:45"
+                  },
+                  {
+                    "shop": {
+                      "area": "运河上街",
+                      "name": "运河里杭帮菜",
+                      "shopId": "101",
+                      "source": "java:/shop/{id}",
+                      "typeId": "1",
+                      "avgPrice": 96,
+                      "openHours": "10:30-21:30",
+                      "scoreOutOfFive": 4.8
+                    },
+                    "liked": 0,
+                    "title": "verify-dianping Feed page 1 newest",
+                    "blogId": "106",
+                    "shopId": "101",
+                    "userId": "2001",
+                    "comments": null,
+                    "dedupKey": "blog:106",
+                    "authorName": "运河探店主理人",
+                    "provenance": {
+                      "blogId": "106",
+                      "source": "java:/blog/of/follow"
+                    },
+                    "publishedAt": "2026-11-24T07:24:46"
+                  }
+                ],
+                "cursor": {
+                  "next": {
+                    "lastId": 1795505086438,
+                    "offset": 1
+                  },
+                  "request": {
+                    "offset": 0,
+                    "minTime": 1795505205841,
+                    "minTimeSource": "now"
+                  },
+                  "response": {
+                    "offset": 1,
+                    "minTime": 1795505086438
+                  }
+                },
+                "sceneId": "social.feed_digest",
+                "sources": [
+                  "java:/blog/of/follow"
+                ],
+                "clusters": [
+                  {
+                    "key": "area:运河上街",
+                    "area": "运河上街",
+                    "blogIds": [
+                      "107",
+                      "106"
+                    ],
+                    "shopIds": [
+                      "101"
+                    ],
+                    "typeIds": [
+                      "1"
+                    ],
+                    "itemCount": 2
+                  }
+                ],
+                "highlights": [
+                  {
+                    "liked": 0,
+                    "title": "verify-dianping Feed page 1 newest",
+                    "blogId": "106",
+                    "shopId": "101",
+                    "shopName": "运河里杭帮菜",
+                    "authorName": "运河探店主理人"
+                  },
+                  {
+                    "liked": 0,
+                    "title": "运河里杭帮菜探店：到店信息与点单参考",
+                    "blogId": "107",
+                    "shopId": "101",
+                    "shopName": "运河里杭帮菜",
+                    "authorName": "运河探店主理人"
+                  }
+                ],
+                "commonFollow": {
+                  "users": [],
+                  "reason": null,
+                  "sample": {
+                    "userLimit": 5,
+                    "blogsPerUser": 1,
+                    "sampledUsers": 0,
+                    "failedUserReads": 0
+                  },
+                  "status": "not_requested",
+                  "ranking": [],
+                  "sources": [],
+                  "authorId": null,
+                  "userCount": 0
+                }
+              },
+              "summary": "本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 newest（赞 0）、运河里杭帮菜探店：到店信息与点单参考（赞 0）。继续总结更早一批请传 lastId=1795505086438、offset=1。",
+              "toolName": "social_feed_digest"
+            }
+          },
+          "errorCode": null,
+          "errorMessage": null,
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T07:26:45.835Z",
+          "updatedAt": "2026-11-24T07:26:45.864Z",
+          "completedAt": "2026-11-24T07:26:45.861Z"
+        },
+        "proposals": []
+      },
+      "sse": "id: daccbb53-f931-4066-8987-982fdea4bf5e\nevent: route_decided\ndata: {\"eventId\":\"daccbb53-f931-4066-8987-982fdea4bf5e\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":0,\"occurredAt\":\"2026-11-24T07:26:45.837Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"social.feed_digest\",\"strategy\":\"fast_tool_route\",\"reason\":\"explicit_scene:social.feed_digest\",\"degraded\":false}}\n\nid: 8dad61b9-9713-4f8f-b21e-11192bac9d1d\nevent: run.status\ndata: {\"eventId\":\"8dad61b9-9713-4f8f-b21e-11192bac9d1d\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":1,\"occurredAt\":\"2026-11-24T07:26:45.837Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: 5b38dd9c-26a3-4287-b85a-97e6675dc460\nevent: turn_started\ndata: {\"eventId\":\"5b38dd9c-26a3-4287-b85a-97e6675dc460\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":2,\"occurredAt\":\"2026-11-24T07:26:45.838Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"fast_tool_route\"}}\n\nid: 59c48620-2fc6-49c4-b889-37c60034d136\nevent: tool.started\ndata: {\"eventId\":\"59c48620-2fc6-49c4-b889-37c60034d136\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":3,\"occurredAt\":\"2026-11-24T07:26:45.840Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"7c12bce1-dabd-4014-aad2-054f5e0f823a\",\"toolName\":\"social_feed_digest\",\"arguments\":{\"minTime\":null,\"offset\":0,\"authorId\":null}}}\n\nid: 81f9ab32-6fbd-4288-b3da-47ada8f3cd66\nevent: tool_called\ndata: {\"eventId\":\"81f9ab32-6fbd-4288-b3da-47ada8f3cd66\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":4,\"occurredAt\":\"2026-11-24T07:26:45.840Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"7c12bce1-dabd-4014-aad2-054f5e0f823a\",\"toolName\":\"social_feed_digest\",\"arguments\":{\"minTime\":null,\"offset\":0,\"authorId\":null}}}\n\nid: b674588a-f993-4c77-b47d-7031c21146e2\nevent: tool.completed\ndata: {\"eventId\":\"b674588a-f993-4c77-b47d-7031c21146e2\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":5,\"occurredAt\":\"2026-11-24T07:26:45.857Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"7c12bce1-dabd-4014-aad2-054f5e0f823a\",\"result\":{\"kind\":\"feed_digest_card\",\"sceneId\":\"social.feed_digest\",\"sources\":[\"java:/blog/of/follow\"],\"cursor\":{\"request\":{\"minTime\":1795505205841,\"minTimeSource\":\"now\",\"offset\":0},\"response\":{\"minTime\":1795505086438,\"offset\":1},\"next\":{\"lastId\":1795505086438,\"offset\":1}},\"page\":{\"fetchedBlogCount\":2,\"uniqueBlogCount\":2,\"duplicateBlogCount\":0,\"emptyFeed\":false,\"emptyReason\":null},\"items\":[{\"blogId\":\"107\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:26:45\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:107\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"107\"}},{\"blogId\":\"106\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"verify-dianping Feed page 1 newest\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:24:46\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:106\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"106\"}}],\"clusters\":[{\"key\":\"area:运河上街\",\"area\":\"运河上街\",\"shopIds\":[\"101\"],\"typeIds\":[\"1\"],\"blogIds\":[\"107\",\"106\"],\"itemCount\":2}],\"highlights\":[{\"blogId\":\"106\",\"title\":\"verify-dianping Feed page 1 newest\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"},{\"blogId\":\"107\",\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"}],\"commonFollow\":{\"status\":\"not_requested\",\"authorId\":null,\"reason\":null,\"userCount\":0,\"users\":[],\"sample\":{\"userLimit\":5,\"blogsPerUser\":1,\"sampledUsers\":0,\"failedUserReads\":0},\"ranking\":[],\"sources\":[]},\"gaps\":[]},\"durationMs\":16}}\n\nid: 84366d3d-b5b6-4517-90a5-fc412d0e26cd\nevent: assistant.delta\ndata: {\"eventId\":\"84366d3d-b5b6-4517-90a5-fc412d0e26cd\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":6,\"occurredAt\":\"2026-11-24T07:26:45.859Z\",\"eventType\":\"assistant.delta\",\"payload\":{\"delta\":\"本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 newest（赞 0）、运河里杭帮菜探店：到店信息与点单参考（赞 0）。继续总结更早一批请传 lastId=1795505086438、offset=1。\"}}\n\nid: b10c08ed-1ed4-4202-bf12-2f5c0809b200\nevent: result_submitted\ndata: {\"eventId\":\"b10c08ed-1ed4-4202-bf12-2f5c0809b200\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":7,\"occurredAt\":\"2026-11-24T07:26:45.860Z\",\"eventType\":\"result_submitted\",\"payload\":{\"output\":{\"summary\":\"本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 newest（赞 0）、运河里杭帮菜探店：到店信息与点单参考（赞 0）。继续总结更早一批请传 lastId=1795505086438、offset=1。\",\"toolName\":\"social_feed_digest\",\"result\":{\"kind\":\"feed_digest_card\",\"sceneId\":\"social.feed_digest\",\"sources\":[\"java:/blog/of/follow\"],\"cursor\":{\"request\":{\"minTime\":1795505205841,\"minTimeSource\":\"now\",\"offset\":0},\"response\":{\"minTime\":1795505086438,\"offset\":1},\"next\":{\"lastId\":1795505086438,\"offset\":1}},\"page\":{\"fetchedBlogCount\":2,\"uniqueBlogCount\":2,\"duplicateBlogCount\":0,\"emptyFeed\":false,\"emptyReason\":null},\"items\":[{\"blogId\":\"107\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:26:45\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:107\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"107\"}},{\"blogId\":\"106\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"verify-dianping Feed page 1 newest\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:24:46\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:106\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"106\"}}],\"clusters\":[{\"key\":\"area:运河上街\",\"area\":\"运河上街\",\"shopIds\":[\"101\"],\"typeIds\":[\"1\"],\"blogIds\":[\"107\",\"106\"],\"itemCount\":2}],\"highlights\":[{\"blogId\":\"106\",\"title\":\"verify-dianping Feed page 1 newest\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"},{\"blogId\":\"107\",\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"}],\"commonFollow\":{\"status\":\"not_requested\",\"authorId\":null,\"reason\":null,\"userCount\":0,\"users\":[],\"sample\":{\"userLimit\":5,\"blogsPerUser\":1,\"sampledUsers\":0,\"failedUserReads\":0},\"ranking\":[],\"sources\":[]},\"gaps\":[]}}}}\n\nid: 3173050c-8216-4064-9bc1-b7409473daff\nevent: run.status\ndata: {\"eventId\":\"3173050c-8216-4064-9bc1-b7409473daff\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":8,\"occurredAt\":\"2026-11-24T07:26:45.861Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"completed\"}}\n\nid: cd3ef646-0166-4540-8ad2-906a051d25bc\nevent: run.completed\ndata: {\"eventId\":\"cd3ef646-0166-4540-8ad2-906a051d25bc\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":9,\"occurredAt\":\"2026-11-24T07:26:45.861Z\",\"eventType\":\"run.completed\",\"payload\":{\"output\":{\"result\":{\"gaps\":[],\"kind\":\"feed_digest_card\",\"page\":{\"emptyFeed\":false,\"emptyReason\":null,\"uniqueBlogCount\":2,\"fetchedBlogCount\":2,\"duplicateBlogCount\":0},\"items\":[{\"shop\":{\"area\":\"运河上街\",\"name\":\"运河里杭帮菜\",\"shopId\":\"101\",\"source\":\"java:/shop/{id}\",\"typeId\":\"1\",\"avgPrice\":96,\"openHours\":\"10:30-21:30\",\"scoreOutOfFive\":4.8},\"liked\":0,\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"blogId\":\"107\",\"shopId\":\"101\",\"userId\":\"2001\",\"comments\":null,\"dedupKey\":\"blog:107\",\"authorName\":\"运河探店主理人\",\"provenance\":{\"blogId\":\"107\",\"source\":\"java:/blog/of/follow\"},\"publishedAt\":\"2026-11-24T07:26:45\"},{\"shop\":{\"area\":\"运河上街\",\"name\":\"运河里杭帮菜\",\"shopId\":\"101\",\"source\":\"java:/shop/{id}\",\"typeId\":\"1\",\"avgPrice\":96,\"openHours\":\"10:30-21:30\",\"scoreOutOfFive\":4.8},\"liked\":0,\"title\":\"verify-dianping Feed page 1 newest\",\"blogId\":\"106\",\"shopId\":\"101\",\"userId\":\"2001\",\"comments\":null,\"dedupKey\":\"blog:106\",\"authorName\":\"运河探店主理人\",\"provenance\":{\"blogId\":\"106\",\"source\":\"java:/blog/of/follow\"},\"publishedAt\":\"2026-11-24T07:24:46\"}],\"cursor\":{\"next\":{\"lastId\":1795505086438,\"offset\":1},\"request\":{\"offset\":0,\"minTime\":1795505205841,\"minTimeSource\":\"now\"},\"response\":{\"offset\":1,\"minTime\":1795505086438}},\"sceneId\":\"social.feed_digest\",\"sources\":[\"java:/blog/of/follow\"],\"clusters\":[{\"key\":\"area:运河上街\",\"area\":\"运河上街\",\"blogIds\":[\"107\",\"106\"],\"shopIds\":[\"101\"],\"typeIds\":[\"1\"],\"itemCount\":2}],\"highlights\":[{\"liked\":0,\"title\":\"verify-dianping Feed page 1 newest\",\"blogId\":\"106\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\",\"authorName\":\"运河探店主理人\"},{\"liked\":0,\"title\":\"运河里杭帮菜探店：到店信息与点单参考\",\"blogId\":\"107\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\",\"authorName\":\"运河探店主理人\"}],\"commonFollow\":{\"users\":[],\"reason\":null,\"sample\":{\"userLimit\":5,\"blogsPerUser\":1,\"sampledUsers\":0,\"failedUserReads\":0},\"status\":\"not_requested\",\"ranking\":[],\"sources\":[],\"authorId\":null,\"userCount\":0}},\"summary\":\"本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 newest（赞 0）、运河里杭帮菜探店：到店信息与点单参考（赞 0）。继续总结更早一批请传 lastId=1795505086438、offset=1。\",\"toolName\":\"social_feed_digest\"}}}\n\nid: a54bd604-9c00-405f-bd6e-86176e685f98\nevent: run_finished\ndata: {\"eventId\":\"a54bd604-9c00-405f-bd6e-86176e685f98\",\"runId\":\"f5bd7329-80cd-4d27-89c5-be095dfd1dd6\",\"sequence\":10,\"occurredAt\":\"2026-11-24T07:26:45.861Z\",\"eventType\":\"run_finished\",\"payload\":{\"status\":\"completed\"}}\n\n"
+    },
+    {
+      "runId": "0b19a054-c1c1-4828-a66f-e7c1811997e5",
+      "sceneId": "social.feed_digest",
+      "status": "completed",
+      "detail": {
+        "run": {
+          "id": "0b19a054-c1c1-4828-a66f-e7c1811997e5",
+          "userScopeHash": "370be7da6757061558a9d19fae7bc0f975af62c51db914cd66bc5fdc9b879ddb",
+          "sceneId": "social.feed_digest",
+          "strategy": "fast_tool_route",
+          "status": "completed",
+          "request": {
+            "input": "继续看关注动态",
+            "userId": "2002",
+            "sceneId": "social.feed_digest",
+            "metadata": {
+              "cursor": {
+                "offset": 1,
+                "minTime": 1795505086438
+              }
+            }
+          },
+          "output": {
+            "xray": {
+              "runId": "0b19a054-c1c1-4828-a66f-e7c1811997e5",
+              "status": "completed",
+              "sceneId": "social.feed_digest",
+              "degraded": false,
+              "strategy": "fast_tool_route",
+              "startedAt": "2026-11-24T07:26:45.873Z",
+              "turnCount": 0,
+              "completedAt": "2026-11-24T07:26:45.888Z",
+              "inputTokens": 0,
+              "routeReason": "explicit_scene:social.feed_digest",
+              "outputTokens": 0,
+              "totalCostUsd": 0,
+              "toolCallCount": 1,
+              "memoryHitCount": 0
+            },
+            "result": {
+              "result": {
+                "gaps": [],
+                "kind": "feed_digest_card",
+                "page": {
+                  "emptyFeed": false,
+                  "emptyReason": null,
+                  "uniqueBlogCount": 2,
+                  "fetchedBlogCount": 2,
+                  "duplicateBlogCount": 0
+                },
+                "items": [
+                  {
+                    "shop": {
+                      "area": "运河上街",
+                      "name": "运河里杭帮菜",
+                      "shopId": "101",
+                      "source": "java:/shop/{id}",
+                      "typeId": "1",
+                      "avgPrice": 96,
+                      "openHours": "10:30-21:30",
+                      "scoreOutOfFive": 4.8
+                    },
+                    "liked": 0,
+                    "title": "verify-dianping Feed page 1 middle",
+                    "blogId": "105",
+                    "shopId": "101",
+                    "userId": "2001",
+                    "comments": null,
+                    "dedupKey": "blog:105",
+                    "authorName": "运河探店主理人",
+                    "provenance": {
+                      "blogId": "105",
+                      "source": "java:/blog/of/follow"
+                    },
+                    "publishedAt": "2026-11-24T07:24:45"
+                  },
+                  {
+                    "shop": {
+                      "area": "运河上街",
+                      "name": "运河里杭帮菜",
+                      "shopId": "101",
+                      "source": "java:/shop/{id}",
+                      "typeId": "1",
+                      "avgPrice": 96,
+                      "openHours": "10:30-21:30",
+                      "scoreOutOfFive": 4.8
+                    },
+                    "liked": 0,
+                    "title": "verify-dianping Feed page 1 oldest",
+                    "blogId": "104",
+                    "shopId": "101",
+                    "userId": "2001",
+                    "comments": null,
+                    "dedupKey": "blog:104",
+                    "authorName": "运河探店主理人",
+                    "provenance": {
+                      "blogId": "104",
+                      "source": "java:/blog/of/follow"
+                    },
+                    "publishedAt": "2026-11-24T07:24:44"
+                  }
+                ],
+                "cursor": {
+                  "next": {
+                    "lastId": 1795505084312,
+                    "offset": 1
+                  },
+                  "request": {
+                    "offset": 1,
+                    "minTime": 1795505086438,
+                    "minTimeSource": "provided"
+                  },
+                  "response": {
+                    "offset": 1,
+                    "minTime": 1795505084312
+                  }
+                },
+                "sceneId": "social.feed_digest",
+                "sources": [
+                  "java:/blog/of/follow"
+                ],
+                "clusters": [
+                  {
+                    "key": "area:运河上街",
+                    "area": "运河上街",
+                    "blogIds": [
+                      "105",
+                      "104"
+                    ],
+                    "shopIds": [
+                      "101"
+                    ],
+                    "typeIds": [
+                      "1"
+                    ],
+                    "itemCount": 2
+                  }
+                ],
+                "highlights": [
+                  {
+                    "liked": 0,
+                    "title": "verify-dianping Feed page 1 oldest",
+                    "blogId": "104",
+                    "shopId": "101",
+                    "shopName": "运河里杭帮菜",
+                    "authorName": "运河探店主理人"
+                  },
+                  {
+                    "liked": 0,
+                    "title": "verify-dianping Feed page 1 middle",
+                    "blogId": "105",
+                    "shopId": "101",
+                    "shopName": "运河里杭帮菜",
+                    "authorName": "运河探店主理人"
+                  }
+                ],
+                "commonFollow": {
+                  "users": [],
+                  "reason": null,
+                  "sample": {
+                    "userLimit": 5,
+                    "blogsPerUser": 1,
+                    "sampledUsers": 0,
+                    "failedUserReads": 0
+                  },
+                  "status": "not_requested",
+                  "ranking": [],
+                  "sources": [],
+                  "authorId": null,
+                  "userCount": 0
+                }
+              },
+              "summary": "本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 oldest（赞 0）、verify-dianping Feed page 1 middle（赞 0）。继续总结更早一批请传 lastId=1795505084312、offset=1。",
+              "toolName": "social_feed_digest"
+            }
+          },
+          "errorCode": null,
+          "errorMessage": null,
+          "executionOwner": null,
+          "executionFence": 1,
+          "createdAt": "2026-11-24T07:26:45.872Z",
+          "updatedAt": "2026-11-24T07:26:45.892Z",
+          "completedAt": "2026-11-24T07:26:45.890Z"
+        },
+        "proposals": []
+      },
+      "sse": "id: 5a22f4b7-471c-48ca-9088-59b99cf3af24\nevent: route_decided\ndata: {\"eventId\":\"5a22f4b7-471c-48ca-9088-59b99cf3af24\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":0,\"occurredAt\":\"2026-11-24T07:26:45.873Z\",\"eventType\":\"route_decided\",\"payload\":{\"sceneId\":\"social.feed_digest\",\"strategy\":\"fast_tool_route\",\"reason\":\"explicit_scene:social.feed_digest\",\"degraded\":false}}\n\nid: d671b942-1206-4204-81c0-c980a93d6302\nevent: run.status\ndata: {\"eventId\":\"d671b942-1206-4204-81c0-c980a93d6302\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":1,\"occurredAt\":\"2026-11-24T07:26:45.874Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"running\"}}\n\nid: cd975dee-ffef-4884-9cdc-1190cbf129db\nevent: turn_started\ndata: {\"eventId\":\"cd975dee-ffef-4884-9cdc-1190cbf129db\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":2,\"occurredAt\":\"2026-11-24T07:26:45.875Z\",\"eventType\":\"turn_started\",\"payload\":{\"turn\":1,\"strategy\":\"fast_tool_route\"}}\n\nid: f73b53e3-829c-42e2-80a5-412d996fa7a8\nevent: tool.started\ndata: {\"eventId\":\"f73b53e3-829c-42e2-80a5-412d996fa7a8\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":3,\"occurredAt\":\"2026-11-24T07:26:45.876Z\",\"eventType\":\"tool.started\",\"payload\":{\"toolCallId\":\"6cd276d5-a9f8-4471-a0e1-558c90c5ba90\",\"toolName\":\"social_feed_digest\",\"arguments\":{\"minTime\":1795505086438,\"offset\":1,\"authorId\":null}}}\n\nid: 5ae11b1b-bcee-4f19-b8d4-1a46b7314a38\nevent: tool_called\ndata: {\"eventId\":\"5ae11b1b-bcee-4f19-b8d4-1a46b7314a38\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":4,\"occurredAt\":\"2026-11-24T07:26:45.877Z\",\"eventType\":\"tool_called\",\"payload\":{\"toolCallId\":\"6cd276d5-a9f8-4471-a0e1-558c90c5ba90\",\"toolName\":\"social_feed_digest\",\"arguments\":{\"minTime\":1795505086438,\"offset\":1,\"authorId\":null}}}\n\nid: 2fcfd595-3b5a-4d4d-a0ab-6936a87072b1\nevent: tool.completed\ndata: {\"eventId\":\"2fcfd595-3b5a-4d4d-a0ab-6936a87072b1\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":5,\"occurredAt\":\"2026-11-24T07:26:45.886Z\",\"eventType\":\"tool.completed\",\"payload\":{\"toolCallId\":\"6cd276d5-a9f8-4471-a0e1-558c90c5ba90\",\"result\":{\"kind\":\"feed_digest_card\",\"sceneId\":\"social.feed_digest\",\"sources\":[\"java:/blog/of/follow\"],\"cursor\":{\"request\":{\"minTime\":1795505086438,\"minTimeSource\":\"provided\",\"offset\":1},\"response\":{\"minTime\":1795505084312,\"offset\":1},\"next\":{\"lastId\":1795505084312,\"offset\":1}},\"page\":{\"fetchedBlogCount\":2,\"uniqueBlogCount\":2,\"duplicateBlogCount\":0,\"emptyFeed\":false,\"emptyReason\":null},\"items\":[{\"blogId\":\"105\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"verify-dianping Feed page 1 middle\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:24:45\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:105\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"105\"}},{\"blogId\":\"104\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"verify-dianping Feed page 1 oldest\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:24:44\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:104\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"104\"}}],\"clusters\":[{\"key\":\"area:运河上街\",\"area\":\"运河上街\",\"shopIds\":[\"101\"],\"typeIds\":[\"1\"],\"blogIds\":[\"105\",\"104\"],\"itemCount\":2}],\"highlights\":[{\"blogId\":\"104\",\"title\":\"verify-dianping Feed page 1 oldest\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"},{\"blogId\":\"105\",\"title\":\"verify-dianping Feed page 1 middle\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"}],\"commonFollow\":{\"status\":\"not_requested\",\"authorId\":null,\"reason\":null,\"userCount\":0,\"users\":[],\"sample\":{\"userLimit\":5,\"blogsPerUser\":1,\"sampledUsers\":0,\"failedUserReads\":0},\"ranking\":[],\"sources\":[]},\"gaps\":[]},\"durationMs\":8}}\n\nid: baece46b-8d91-4c30-9d21-ece2afd1f636\nevent: assistant.delta\ndata: {\"eventId\":\"baece46b-8d91-4c30-9d21-ece2afd1f636\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":6,\"occurredAt\":\"2026-11-24T07:26:45.888Z\",\"eventType\":\"assistant.delta\",\"payload\":{\"delta\":\"本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 oldest（赞 0）、verify-dianping Feed page 1 middle（赞 0）。继续总结更早一批请传 lastId=1795505084312、offset=1。\"}}\n\nid: 79ebf640-2b39-48b6-ba11-8101c5aad229\nevent: result_submitted\ndata: {\"eventId\":\"79ebf640-2b39-48b6-ba11-8101c5aad229\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":7,\"occurredAt\":\"2026-11-24T07:26:45.889Z\",\"eventType\":\"result_submitted\",\"payload\":{\"output\":{\"summary\":\"本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 oldest（赞 0）、verify-dianping Feed page 1 middle（赞 0）。继续总结更早一批请传 lastId=1795505084312、offset=1。\",\"toolName\":\"social_feed_digest\",\"result\":{\"kind\":\"feed_digest_card\",\"sceneId\":\"social.feed_digest\",\"sources\":[\"java:/blog/of/follow\"],\"cursor\":{\"request\":{\"minTime\":1795505086438,\"minTimeSource\":\"provided\",\"offset\":1},\"response\":{\"minTime\":1795505084312,\"offset\":1},\"next\":{\"lastId\":1795505084312,\"offset\":1}},\"page\":{\"fetchedBlogCount\":2,\"uniqueBlogCount\":2,\"duplicateBlogCount\":0,\"emptyFeed\":false,\"emptyReason\":null},\"items\":[{\"blogId\":\"105\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"verify-dianping Feed page 1 middle\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:24:45\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:105\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"105\"}},{\"blogId\":\"104\",\"shopId\":\"101\",\"userId\":\"2001\",\"authorName\":\"运河探店主理人\",\"title\":\"verify-dianping Feed page 1 oldest\",\"liked\":0,\"comments\":null,\"publishedAt\":\"2026-11-24T07:24:44\",\"shop\":{\"shopId\":\"101\",\"name\":\"运河里杭帮菜\",\"area\":\"运河上街\",\"typeId\":\"1\",\"avgPrice\":96,\"scoreOutOfFive\":4.8,\"openHours\":\"10:30-21:30\",\"source\":\"java:/shop/{id}\"},\"dedupKey\":\"blog:104\",\"provenance\":{\"source\":\"java:/blog/of/follow\",\"blogId\":\"104\"}}],\"clusters\":[{\"key\":\"area:运河上街\",\"area\":\"运河上街\",\"shopIds\":[\"101\"],\"typeIds\":[\"1\"],\"blogIds\":[\"105\",\"104\"],\"itemCount\":2}],\"highlights\":[{\"blogId\":\"104\",\"title\":\"verify-dianping Feed page 1 oldest\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"},{\"blogId\":\"105\",\"title\":\"verify-dianping Feed page 1 middle\",\"liked\":0,\"authorName\":\"运河探店主理人\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\"}],\"commonFollow\":{\"status\":\"not_requested\",\"authorId\":null,\"reason\":null,\"userCount\":0,\"users\":[],\"sample\":{\"userLimit\":5,\"blogsPerUser\":1,\"sampledUsers\":0,\"failedUserReads\":0},\"ranking\":[],\"sources\":[]},\"gaps\":[]}}}}\n\nid: c0dfdf47-c62a-43ba-8156-6e0844b8f0be\nevent: run.status\ndata: {\"eventId\":\"c0dfdf47-c62a-43ba-8156-6e0844b8f0be\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":8,\"occurredAt\":\"2026-11-24T07:26:45.890Z\",\"eventType\":\"run.status\",\"payload\":{\"status\":\"completed\"}}\n\nid: 526a917a-b649-428a-82f0-76396c83ac36\nevent: run.completed\ndata: {\"eventId\":\"526a917a-b649-428a-82f0-76396c83ac36\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":9,\"occurredAt\":\"2026-11-24T07:26:45.890Z\",\"eventType\":\"run.completed\",\"payload\":{\"output\":{\"result\":{\"gaps\":[],\"kind\":\"feed_digest_card\",\"page\":{\"emptyFeed\":false,\"emptyReason\":null,\"uniqueBlogCount\":2,\"fetchedBlogCount\":2,\"duplicateBlogCount\":0},\"items\":[{\"shop\":{\"area\":\"运河上街\",\"name\":\"运河里杭帮菜\",\"shopId\":\"101\",\"source\":\"java:/shop/{id}\",\"typeId\":\"1\",\"avgPrice\":96,\"openHours\":\"10:30-21:30\",\"scoreOutOfFive\":4.8},\"liked\":0,\"title\":\"verify-dianping Feed page 1 middle\",\"blogId\":\"105\",\"shopId\":\"101\",\"userId\":\"2001\",\"comments\":null,\"dedupKey\":\"blog:105\",\"authorName\":\"运河探店主理人\",\"provenance\":{\"blogId\":\"105\",\"source\":\"java:/blog/of/follow\"},\"publishedAt\":\"2026-11-24T07:24:45\"},{\"shop\":{\"area\":\"运河上街\",\"name\":\"运河里杭帮菜\",\"shopId\":\"101\",\"source\":\"java:/shop/{id}\",\"typeId\":\"1\",\"avgPrice\":96,\"openHours\":\"10:30-21:30\",\"scoreOutOfFive\":4.8},\"liked\":0,\"title\":\"verify-dianping Feed page 1 oldest\",\"blogId\":\"104\",\"shopId\":\"101\",\"userId\":\"2001\",\"comments\":null,\"dedupKey\":\"blog:104\",\"authorName\":\"运河探店主理人\",\"provenance\":{\"blogId\":\"104\",\"source\":\"java:/blog/of/follow\"},\"publishedAt\":\"2026-11-24T07:24:44\"}],\"cursor\":{\"next\":{\"lastId\":1795505084312,\"offset\":1},\"request\":{\"offset\":1,\"minTime\":1795505086438,\"minTimeSource\":\"provided\"},\"response\":{\"offset\":1,\"minTime\":1795505084312}},\"sceneId\":\"social.feed_digest\",\"sources\":[\"java:/blog/of/follow\"],\"clusters\":[{\"key\":\"area:运河上街\",\"area\":\"运河上街\",\"blogIds\":[\"105\",\"104\"],\"shopIds\":[\"101\"],\"typeIds\":[\"1\"],\"itemCount\":2}],\"highlights\":[{\"liked\":0,\"title\":\"verify-dianping Feed page 1 oldest\",\"blogId\":\"104\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\",\"authorName\":\"运河探店主理人\"},{\"liked\":0,\"title\":\"verify-dianping Feed page 1 middle\",\"blogId\":\"105\",\"shopId\":\"101\",\"shopName\":\"运河里杭帮菜\",\"authorName\":\"运河探店主理人\"}],\"commonFollow\":{\"users\":[],\"reason\":null,\"sample\":{\"userLimit\":5,\"blogsPerUser\":1,\"sampledUsers\":0,\"failedUserReads\":0},\"status\":\"not_requested\",\"ranking\":[],\"sources\":[],\"authorId\":null,\"userCount\":0}},\"summary\":\"本批聚合 2 篇关注动态（Java 每页最多 2 篇），按商圈分为：运河上街 2 篇。亮点：verify-dianping Feed page 1 oldest（赞 0）、verify-dianping Feed page 1 middle（赞 0）。继续总结更早一批请传 lastId=1795505084312、offset=1。\",\"toolName\":\"social_feed_digest\"}}}\n\nid: c2836ba3-8df6-4a28-a8b5-ebd06672b25d\nevent: run_finished\ndata: {\"eventId\":\"c2836ba3-8df6-4a28-a8b5-ebd06672b25d\",\"runId\":\"0b19a054-c1c1-4828-a66f-e7c1811997e5\",\"sequence\":10,\"occurredAt\":\"2026-11-24T07:26:45.890Z\",\"eventType\":\"run_finished\",\"payload\":{\"status\":\"completed\"}}\n\n"
+    }
+  ],
+  "limitations": [
+    "Redeemed order 900001 is an explicitly seeded verification fixture for publisher 2001 and ordinary voucher 201. This run verifies ownership and shop binding, not payment or redemption execution.",
+    "Timeout-after-send uncertainty is covered separately by transport tests; this driver adds no production fault-injection endpoint."
+  ],
+  "buyerId": "2005",
+  "purchase": {
+    "proposalId": "d6274943-2035-473b-8bdc-bac6686ff480",
+    "decision": {
+      "run": {
+        "id": "abd8e102-872e-40ba-a5be-641065ff4086",
+        "userScopeHash": "9355e7450c78a74004dbbe92d47d091681607f8056669a980b45a97fc563d7c3",
+        "sceneId": "seckill.guarded_buy",
+        "strategy": "guarded_hitl_tx",
+        "status": "completed",
+        "request": {
+          "input": "帮我抢门店101的秒杀券202",
+          "userId": "2005",
+          "sceneId": "seckill.guarded_buy",
+          "metadata": {
+            "shopId": "101",
+            "voucherId": "202"
+          }
+        },
+        "output": {
+          "card": {
+            "rules": "每人限购一张；不可兑换现金",
+            "title": "限时秒杀50元券",
+            "shopId": "101",
+            "endTime": "2026-12-24T07:24:24.000Z",
+            "payValue": 2990,
+            "subTitle": "演示环境有效秒杀券",
+            "beginTime": "2026-11-23T07:24:24.000Z",
+            "knowledge": {
+              "status": "gap",
+              "gapReason": "no_matching_evidence"
+            },
+            "voucherId": "202",
+            "actualValue": 5000,
+            "eligibility": {
+              "reasons": [],
+              "eligible": true,
+              "warnings": []
+            },
+            "payValueYuan": "29.90",
+            "refundPolicy": {
+              "status": "unknown"
+            },
+            "discountLabel": "5.98折",
+            "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+            "actualValueYuan": "50.00",
+            "stockAtProposal": 4
+          },
+          "order": {
+            "status": 1,
+            "orderId": "663615418379796482",
+            "payTime": null,
+            "useTime": null,
+            "voucherId": "202",
+            "createTime": "2026-11-24T07:26:45",
+            "refundTime": null,
+            "statusLabel": "未支付"
+          },
+          "shopId": "101",
+          "orderId": "663615418379796482",
+          "outcome": "order_accepted",
+          "summary": "已抢到「限时秒杀50元券」，订单 663615418379796482 当前状态：未支付。",
+          "checkedAt": "2026-11-24T07:26:45.217Z",
+          "voucherId": "202",
+          "persistence": "persisted",
+          "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+          "reconciliation": {
+            "status": "confirmed",
+            "attempts": 2,
+            "lastError": null
+          }
+        },
+        "errorCode": null,
+        "errorMessage": null,
+        "executionOwner": "hitl:b96db32b-3061-47ff-89ea-29a8a4d82488",
+        "executionFence": 2,
+        "createdAt": "2026-11-24T07:26:44.928Z",
+        "updatedAt": "2026-11-24T07:26:45.222Z",
+        "completedAt": "2026-11-24T07:26:45.222Z"
+      },
+      "proposalId": "d6274943-2035-473b-8bdc-bac6686ff480",
+      "proposalStatus": "executed",
+      "events": [
+        {
+          "eventId": "61cd82eb-87e8-4101-a38a-4d43ba65c308",
+          "runId": "abd8e102-872e-40ba-a5be-641065ff4086",
+          "sequence": 18,
+          "occurredAt": "2026-11-24T07:26:45.221Z",
+          "eventType": "result_submitted",
+          "payload": {
+            "output": {
+              "outcome": "order_accepted",
+              "summary": "已抢到「限时秒杀50元券」，订单 663615418379796482 当前状态：未支付。",
+              "voucherId": "202",
+              "shopId": "101",
+              "orderId": "663615418379796482",
+              "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+              "persistence": "persisted",
+              "order": {
+                "orderId": "663615418379796482",
+                "voucherId": "202",
+                "status": 1,
+                "statusLabel": "未支付",
+                "createTime": "2026-11-24T07:26:45",
+                "payTime": null,
+                "useTime": null,
+                "refundTime": null
+              },
+              "card": {
+                "voucherId": "202",
+                "shopId": "101",
+                "title": "限时秒杀50元券",
+                "subTitle": "演示环境有效秒杀券",
+                "rules": "每人限购一张；不可兑换现金",
+                "payValue": 2990,
+                "actualValue": 5000,
+                "discountLabel": "5.98折",
+                "payValueYuan": "29.90",
+                "actualValueYuan": "50.00",
+                "beginTime": "2026-11-23T07:24:24.000Z",
+                "endTime": "2026-12-24T07:24:24.000Z",
+                "stockAtProposal": 4,
+                "refundPolicy": {
+                  "status": "unknown"
+                },
+                "eligibility": {
+                  "eligible": true,
+                  "reasons": [],
+                  "warnings": []
+                },
+                "knowledge": {
+                  "status": "gap",
+                  "gapReason": "no_matching_evidence"
+                },
+                "idempotencyKey": "dp-seckill:v1:2005:voucher-202"
+              },
+              "reconciliation": {
+                "attempts": 2,
+                "status": "confirmed",
+                "lastError": null
+              },
+              "checkedAt": "2026-11-24T07:26:45.217Z"
+            }
+          }
+        },
+        {
+          "eventId": "504e1698-2d56-4cbb-a670-9be786b283dc",
+          "runId": "abd8e102-872e-40ba-a5be-641065ff4086",
+          "sequence": 20,
+          "occurredAt": "2026-11-24T07:26:45.222Z",
+          "eventType": "run.status",
+          "payload": {
+            "status": "completed"
+          }
+        },
+        {
+          "eventId": "4b6d1cf5-8ca3-4dcc-acbb-c8720951b32e",
+          "runId": "abd8e102-872e-40ba-a5be-641065ff4086",
+          "sequence": 21,
+          "occurredAt": "2026-11-24T07:26:45.222Z",
+          "eventType": "run.completed",
+          "payload": {
+            "output": {
+              "card": {
+                "rules": "每人限购一张；不可兑换现金",
+                "title": "限时秒杀50元券",
+                "shopId": "101",
+                "endTime": "2026-12-24T07:24:24.000Z",
+                "payValue": 2990,
+                "subTitle": "演示环境有效秒杀券",
+                "beginTime": "2026-11-23T07:24:24.000Z",
+                "knowledge": {
+                  "status": "gap",
+                  "gapReason": "no_matching_evidence"
+                },
+                "voucherId": "202",
+                "actualValue": 5000,
+                "eligibility": {
+                  "reasons": [],
+                  "eligible": true,
+                  "warnings": []
+                },
+                "payValueYuan": "29.90",
+                "refundPolicy": {
+                  "status": "unknown"
+                },
+                "discountLabel": "5.98折",
+                "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+                "actualValueYuan": "50.00",
+                "stockAtProposal": 4
+              },
+              "order": {
+                "status": 1,
+                "orderId": "663615418379796482",
+                "payTime": null,
+                "useTime": null,
+                "voucherId": "202",
+                "createTime": "2026-11-24T07:26:45",
+                "refundTime": null,
+                "statusLabel": "未支付"
+              },
+              "shopId": "101",
+              "orderId": "663615418379796482",
+              "outcome": "order_accepted",
+              "summary": "已抢到「限时秒杀50元券」，订单 663615418379796482 当前状态：未支付。",
+              "checkedAt": "2026-11-24T07:26:45.217Z",
+              "voucherId": "202",
+              "persistence": "persisted",
+              "idempotencyKey": "dp-seckill:v1:2005:voucher-202",
+              "reconciliation": {
+                "status": "confirmed",
+                "attempts": 2,
+                "lastError": null
+              }
+            }
+          }
+        },
+        {
+          "eventId": "8c312ba5-8cc6-4bd4-b747-d4a7e110a7a2",
+          "runId": "abd8e102-872e-40ba-a5be-641065ff4086",
+          "sequence": 22,
+          "occurredAt": "2026-11-24T07:26:45.222Z",
+          "eventType": "run_finished",
+          "payload": {
+            "status": "completed"
+          }
+        }
+      ]
+    },
+    "stockBefore": 4,
+    "stockAfter": 3,
+    "mysqlOrders": 1,
+    "javaOrders": [
+      {
+        "id": "663615418379796482",
+        "userId": "2005",
+        "voucherId": "202",
+        "payType": 1,
+        "status": 1,
+        "createTime": "2026-11-24T07:26:45",
+        "updateTime": "2026-11-24T07:26:45"
+      }
+    ]
+  },
+  "review": {
+    "proposalId": "548aa0d1-aeff-41e9-9055-4c8cad2c9b97",
+    "fixtureOrderId": "900001",
+    "published": {
+      "run": {
+        "id": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+        "userScopeHash": "c4de39ec3088dab2acfe1aece101c09da9f44fc02239044c95ef9f3a14751f35",
+        "sceneId": "ugc.review_copilot",
+        "strategy": "guarded_hitl_tx",
+        "status": "completed",
+        "request": {
+          "input": "帮我写篇门店101的探店草稿",
+          "userId": "2001",
+          "sceneId": "ugc.review_copilot",
+          "metadata": {
+            "style": "guide",
+            "shopId": "101",
+            "orderId": "900001",
+            "fragments": {
+              "dishes": [
+                "东坡肉"
+              ],
+              "complaints": [
+                "周末等位久"
+              ],
+              "highlights": [
+                "甜度克制"
+              ]
+            }
+          }
+        },
+        "output": {
+          "kind": "ugc_review_receipt",
+          "title": "运河里杭帮菜探店：到店信息与点单参考",
+          "blogId": "107",
+          "shopId": "101",
+          "source": "java:/blog",
+          "sceneId": "ugc.review_copilot",
+          "draftHash": "3a3bdfb7b0149320ab39c52aad49896d08ea65d3b39b4ffee5e3632e7c4e86c0",
+          "idempotency": {
+            "key": "ugc-blog:e3b093abbdbcff9ac7c96b034ad677e2327a7b0793b1ea2b16f6799685d00fac",
+            "mode": "explicit_uncertainty_guard"
+          },
+          "verifiedPurchase": true
+        },
+        "errorCode": null,
+        "errorMessage": null,
+        "executionOwner": "hitl:39d6d14e-edfa-4521-8cad-660f5c944985",
+        "executionFence": 2,
+        "createdAt": "2026-11-24T07:26:45.546Z",
+        "updatedAt": "2026-11-24T07:26:45.642Z",
+        "completedAt": "2026-11-24T07:26:45.642Z"
+      },
+      "proposalId": "548aa0d1-aeff-41e9-9055-4c8cad2c9b97",
+      "proposalStatus": "executed",
+      "events": [
+        {
+          "eventId": "8b193ead-503d-4cfd-b331-6a3897fe1c1f",
+          "runId": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+          "sequence": 18,
+          "occurredAt": "2026-11-24T07:26:45.641Z",
+          "eventType": "result_submitted",
+          "payload": {
+            "output": {
+              "kind": "ugc_review_receipt",
+              "sceneId": "ugc.review_copilot",
+              "blogId": "107",
+              "shopId": "101",
+              "title": "运河里杭帮菜探店：到店信息与点单参考",
+              "verifiedPurchase": true,
+              "draftHash": "3a3bdfb7b0149320ab39c52aad49896d08ea65d3b39b4ffee5e3632e7c4e86c0",
+              "source": "java:/blog",
+              "idempotency": {
+                "mode": "explicit_uncertainty_guard",
+                "key": "ugc-blog:e3b093abbdbcff9ac7c96b034ad677e2327a7b0793b1ea2b16f6799685d00fac"
+              }
+            }
+          }
+        },
+        {
+          "eventId": "8f62d5d6-63dd-48ea-915d-683bc0a61dc4",
+          "runId": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+          "sequence": 20,
+          "occurredAt": "2026-11-24T07:26:45.642Z",
+          "eventType": "run.status",
+          "payload": {
+            "status": "completed"
+          }
+        },
+        {
+          "eventId": "9824952a-44eb-4b1f-8d5c-131a1e11c409",
+          "runId": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+          "sequence": 21,
+          "occurredAt": "2026-11-24T07:26:45.642Z",
+          "eventType": "run.completed",
+          "payload": {
+            "output": {
+              "kind": "ugc_review_receipt",
+              "title": "运河里杭帮菜探店：到店信息与点单参考",
+              "blogId": "107",
+              "shopId": "101",
+              "source": "java:/blog",
+              "sceneId": "ugc.review_copilot",
+              "draftHash": "3a3bdfb7b0149320ab39c52aad49896d08ea65d3b39b4ffee5e3632e7c4e86c0",
+              "idempotency": {
+                "key": "ugc-blog:e3b093abbdbcff9ac7c96b034ad677e2327a7b0793b1ea2b16f6799685d00fac",
+                "mode": "explicit_uncertainty_guard"
+              },
+              "verifiedPurchase": true
+            }
+          }
+        },
+        {
+          "eventId": "efdfb6a9-c2b7-401e-a9b5-22fba2f5ea9c",
+          "runId": "d7b9c0f9-16cb-409d-b5fd-a98111d8da45",
+          "sequence": 22,
+          "occurredAt": "2026-11-24T07:26:45.642Z",
+          "eventType": "run_finished",
+          "payload": {
+            "status": "completed"
+          }
+        }
+      ]
+    },
+    "blogId": "107",
+    "blogsBefore": 5,
+    "blogsAfter": 6,
+    "feedScore": "1795505205635"
+  },
+  "foreignOrder": {
+    "verifiedPurchase": false,
+    "rejection": {
+      "run": {
+        "id": "44200443-d140-4d85-af20-4005b6d9f165",
+        "userScopeHash": "9355e7450c78a74004dbbe92d47d091681607f8056669a980b45a97fc563d7c3",
+        "sceneId": "ugc.review_copilot",
+        "strategy": "guarded_hitl_tx",
+        "status": "cancelled",
+        "request": {
+          "input": "帮我写篇门店101的探店草稿",
+          "userId": "2005",
+          "sceneId": "ugc.review_copilot",
+          "metadata": {
+            "shopId": "101",
+            "orderId": "900001",
+            "fragments": {
+              "highlights": [
+                "服务体验待补充"
+              ]
+            }
+          }
+        },
+        "output": null,
+        "errorCode": "hitl_rejected",
+        "errorMessage": "The user rejected the action proposal",
+        "executionOwner": "hitl:d35b3b54-6373-4a2f-85fb-be757443d3b5",
+        "executionFence": 2,
+        "createdAt": "2026-11-24T07:26:45.793Z",
+        "updatedAt": "2026-11-24T07:26:45.829Z",
+        "completedAt": "2026-11-24T07:26:45.829Z"
+      },
+      "proposalId": "3ed8bc7c-fa66-46ee-ad0f-b2d98139ae49",
+      "proposalStatus": "rejected",
+      "events": [
+        {
+          "eventId": "a8cf42d4-7365-4a09-8951-2df0de1d15ea",
+          "runId": "44200443-d140-4d85-af20-4005b6d9f165",
+          "sequence": 12,
+          "occurredAt": "2026-11-24T07:26:45.829Z",
+          "eventType": "run.status",
+          "payload": {
+            "status": "cancelled"
+          }
+        },
+        {
+          "eventId": "8e6e1281-04f3-4e83-947e-866d9dc42232",
+          "runId": "44200443-d140-4d85-af20-4005b6d9f165",
+          "sequence": 13,
+          "occurredAt": "2026-11-24T07:26:45.829Z",
+          "eventType": "run_finished",
+          "payload": {
+            "status": "cancelled",
+            "code": "hitl_rejected",
+            "message": "The user rejected the action proposal"
+          }
+        }
+      ]
+    }
+  },
+  "feedCursor": {
+    "first": {
+      "next": {
+        "lastId": 1795505086438,
+        "offset": 1
+      },
+      "request": {
+        "offset": 0,
+        "minTime": 1795505205841,
+        "minTimeSource": "now"
+      },
+      "response": {
+        "offset": 1,
+        "minTime": 1795505086438
+      }
+    },
+    "next": {
+      "next": {
+        "lastId": 1795505084312,
+        "offset": 1
+      },
+      "request": {
+        "offset": 1,
+        "minTime": 1795505086438,
+        "minTimeSource": "provided"
+      },
+      "response": {
+        "offset": 1,
+        "minTime": 1795505084312
+      }
+    },
+    "overlap": 0
+  }
+}

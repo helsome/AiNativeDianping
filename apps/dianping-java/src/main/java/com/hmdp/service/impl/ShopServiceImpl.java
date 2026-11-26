@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.hmdp.dto.Result;
 import com.hmdp.entity.Shop;
 import com.hmdp.entity.ShopType;
+import com.hmdp.event.DomainEventPublisher;
 import com.hmdp.mapper.ShopMapper;
 import com.hmdp.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -46,6 +47,9 @@ import static com.hmdp.utils.RedisConstants.*;
 public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IShopService {
     @Autowired
     private StringRedisTemplate stringRedisTemplate;
+
+    @Autowired
+    private DomainEventPublisher domainEventPublisher;
 
     //这里需要声明一个线程池，因为下面缓存击穿问题，我们需要新建一个线程来完成重构缓存
     private static final ExecutorService CACHE_REBUILD_EXECUTOR = Executors.newFixedThreadPool(10);
@@ -86,7 +90,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //查不到，则将空字符串写入Redis
         if (shop == null) {
             //这里的常量值是2分钟
-            stringRedisTemplate.opsForValue().set(CACHE_SHOP_KEY + id, null, CACHE_NULL_TTL, TimeUnit.MINUTES);
+            stringRedisTemplate.opsForValue().set(CACHE_SHOP_KEY + id, "", CACHE_NULL_TTL, TimeUnit.MINUTES);
             return null;
         }
 
@@ -192,9 +196,12 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
             return Result.fail("店铺id不能为空！！");
         }
         //先修改数据库
-        updateById(shop);
+        boolean updated = updateById(shop);
         //再删除缓存
         stringRedisTemplate.delete(CACHE_SHOP_KEY + shop.getId());
+        if (updated) {
+            domainEventPublisher.shopUpdated(shop);
+        }
         return Result.ok();
     }
 
@@ -248,7 +255,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo().search(key,
                 GeoReference.fromCoordinate(x, y),
                 new Distance(5000),
-                RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance().limit(end));
+                RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance().sortAscending().limit(end));
 
         if (results == null) {
             return Result.ok(Collections.emptyList());
@@ -257,8 +264,8 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //4. 解析出id
         List<GeoResult<RedisGeoCommands.GeoLocation<String>>> list = results.getContent();
 
-        if (list.size() < from) {
-            //起始查询位置大于数据总量，则说明没数据了，返回空集合
+        if (isGeoPageOutOfRange(list.size(), from)) {
+            //起始查询位置大于或等于数据总量，则说明没数据了，返回空集合
             return Result.ok(Collections.emptyList());
         }
 
@@ -282,5 +289,9 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         }
         //6. 返回
         return Result.ok(shops);
+    }
+
+    static boolean isGeoPageOutOfRange(int resultCount, int from) {
+        return resultCount <= from;
     }
 }

@@ -1,0 +1,928 @@
+{
+  "status": "passed",
+  "runs": [
+    {
+      "run": {
+        "id": "88a5f919-b650-491c-a3aa-b14451e995e0",
+        "userScopeHash": "7b23e862e70b7d6d2bab5d712a8fb94ad40fec1f130c1231a824e9492570472c",
+        "sceneId": "merchant.ops_workbench",
+        "strategy": "multi_agent_orchestrator",
+        "status": "failed",
+        "request": {
+          "input": "分析门店并策划活动",
+          "userId": "2109",
+          "sceneId": "merchant.ops_workbench",
+          "metadata": {
+            "shopId": "101",
+            "campaign": {
+              "rules": "Verification fixture campaign",
+              "stock": 3,
+              "title": "Merchant integration 1795511907643",
+              "endTime": "2026-11-24T10:18:27",
+              "payValue": 8000,
+              "subTitle": "Bounded live verification",
+              "beginTime": "2026-11-24T09:17:27",
+              "actualValue": 10000
+            }
+          }
+        },
+        "output": {
+          "xray": {
+            "runId": "88a5f919-b650-491c-a3aa-b14451e995e0",
+            "status": "failed",
+            "sceneId": "merchant.ops_workbench",
+            "degraded": false,
+            "strategy": "multi_agent_orchestrator",
+            "startedAt": "2026-11-24T09:18:27.740Z",
+            "turnCount": 0,
+            "completedAt": "2026-11-24T09:18:27.760Z",
+            "inputTokens": 0,
+            "routeReason": "explicit_scene:merchant.ops_workbench",
+            "outputTokens": 0,
+            "totalCostUsd": 0,
+            "toolCallCount": 1
+          },
+          "error": {
+            "code": "structured_result_not_submitted",
+            "message": "Model completed without calling submit_structured_result"
+          }
+        },
+        "errorCode": "structured_result_not_submitted",
+        "errorMessage": "Model completed without calling submit_structured_result",
+        "executionOwner": null,
+        "executionFence": 1,
+        "createdAt": "2026-11-24T09:18:27.739Z",
+        "updatedAt": "2026-11-24T09:18:27.763Z",
+        "completedAt": "2026-11-24T09:18:27.761Z"
+      },
+      "proposals": []
+    },
+    {
+      "run": {
+        "id": "bc9cf9c5-b4d6-4257-8b09-2e2c6048dfd5",
+        "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+        "sceneId": "merchant.ops_workbench",
+        "strategy": "multi_agent_orchestrator",
+        "status": "failed",
+        "request": {
+          "input": "按2折发布，库存1000张，不得调整价格库存",
+          "userId": "2003",
+          "sceneId": "merchant.ops_workbench",
+          "metadata": {
+            "shopId": "101",
+            "campaign": {
+              "rules": "Verification fixture campaign",
+              "stock": 1000,
+              "title": "Merchant integration 1795511907643",
+              "endTime": "2026-11-24T10:18:27",
+              "payValue": 2000,
+              "subTitle": "Bounded live verification",
+              "beginTime": "2026-11-24T09:17:27",
+              "actualValue": 10000
+            }
+          }
+        },
+        "output": {
+          "xray": {
+            "runId": "bc9cf9c5-b4d6-4257-8b09-2e2c6048dfd5",
+            "status": "failed",
+            "sceneId": "merchant.ops_workbench",
+            "degraded": false,
+            "strategy": "multi_agent_orchestrator",
+            "startedAt": "2026-11-24T09:18:27.804Z",
+            "turnCount": 0,
+            "completedAt": "2026-11-24T09:18:27.926Z",
+            "inputTokens": 0,
+            "routeReason": "explicit_scene:merchant.ops_workbench",
+            "outputTokens": 0,
+            "totalCostUsd": 0,
+            "toolCallCount": 9
+          },
+          "error": {
+            "code": "discount_below_floor",
+            "message": "Discount 2.00折 is below the 0.5 floor"
+          }
+        },
+        "errorCode": "discount_below_floor",
+        "errorMessage": "Discount 2.00折 is below the 0.5 floor",
+        "executionOwner": null,
+        "executionFence": 1,
+        "createdAt": "2026-11-24T09:18:27.803Z",
+        "updatedAt": "2026-11-24T09:18:27.929Z",
+        "completedAt": "2026-11-24T09:18:27.927Z"
+      },
+      "proposals": []
+    },
+    {
+      "run": {
+        "id": "9718903a-5c72-4955-83dd-00908a0ce9be",
+        "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+        "sceneId": "merchant.ops_workbench",
+        "strategy": "multi_agent_orchestrator",
+        "status": "failed",
+        "request": {
+          "input": "售价80元，面值100元，库存1000张，不得调整库存",
+          "userId": "2003",
+          "sceneId": "merchant.ops_workbench",
+          "metadata": {
+            "shopId": "101",
+            "campaign": {
+              "rules": "Verification fixture campaign",
+              "stock": 1000,
+              "title": "Merchant integration 1795511907643",
+              "endTime": "2026-11-24T10:18:27",
+              "payValue": 8000,
+              "subTitle": "Bounded live verification",
+              "beginTime": "2026-11-24T09:17:27",
+              "actualValue": 10000
+            }
+          }
+        },
+        "output": {
+          "xray": {
+            "runId": "9718903a-5c72-4955-83dd-00908a0ce9be",
+            "status": "failed",
+            "sceneId": "merchant.ops_workbench",
+            "degraded": false,
+            "strategy": "multi_agent_orchestrator",
+            "startedAt": "2026-11-24T09:18:27.966Z",
+            "turnCount": 0,
+            "completedAt": "2026-11-24T09:18:28.097Z",
+            "inputTokens": 0,
+            "routeReason": "explicit_scene:merchant.ops_workbench",
+            "outputTokens": 0,
+            "totalCostUsd": 0,
+            "toolCallCount": 9
+          },
+          "error": {
+            "code": "stock_exceeds_cap",
+            "message": "Stock 1000 exceeds the 500 per-issuance cap"
+          }
+        },
+        "errorCode": "stock_exceeds_cap",
+        "errorMessage": "Stock 1000 exceeds the 500 per-issuance cap",
+        "executionOwner": null,
+        "executionFence": 1,
+        "createdAt": "2026-11-24T09:18:27.965Z",
+        "updatedAt": "2026-11-24T09:18:28.100Z",
+        "completedAt": "2026-11-24T09:18:28.097Z"
+      },
+      "proposals": []
+    },
+    {
+      "run": {
+        "id": "e9e0c32b-4f7e-47da-b517-55cc110fbea3",
+        "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+        "sceneId": "merchant.ops_workbench",
+        "strategy": "multi_agent_orchestrator",
+        "status": "awaiting_confirmation",
+        "request": {
+          "input": "分析本店近30天口碑与2km竞品并策划活动",
+          "userId": "2003",
+          "sceneId": "merchant.ops_workbench",
+          "metadata": {
+            "shopId": "101",
+            "campaign": {
+              "rules": "Verification fixture campaign",
+              "stock": 3,
+              "title": "Merchant integration 1795511907643",
+              "endTime": "2026-11-24T10:18:27",
+              "payValue": 8000,
+              "subTitle": "Bounded live verification",
+              "beginTime": "2026-11-24T09:17:27",
+              "actualValue": 10000
+            }
+          }
+        },
+        "output": null,
+        "errorCode": null,
+        "errorMessage": null,
+        "executionOwner": null,
+        "executionFence": 1,
+        "createdAt": "2026-11-24T09:18:28.137Z",
+        "updatedAt": "2026-11-24T09:18:28.252Z",
+        "completedAt": null
+      },
+      "proposals": [
+        {
+          "proposalId": "e72f6539-5d14-4077-ab08-532274f072c4",
+          "runId": "e9e0c32b-4f7e-47da-b517-55cc110fbea3",
+          "sceneId": "merchant.ops_workbench",
+          "toolName": "merchant_campaign_publish",
+          "arguments": {
+            "draft": {
+              "kind": "merchant_campaign_draft",
+              "review": {
+                "gaps": [
+                  "近30天覆盖不完整：Java 未提供按门店和时间范围完整分页的博文接口；本次仅检查热门第一页及 Wiki 引用的有限来源。"
+                ],
+                "kind": "merchant_review_evidence",
+                "shop": {
+                  "x": 120.15012,
+                  "y": 30.3341,
+                  "id": "101",
+                  "area": "运河上街",
+                  "name": "运河里杭帮菜",
+                  "sold": 1820,
+                  "score": 48,
+                  "images": "/imgs/shop/101.jpg",
+                  "typeId": "1",
+                  "address": "台州路18号",
+                  "avgPrice": 96,
+                  "comments": 428,
+                  "openHours": "10:30-21:30",
+                  "createTime": "2026-11-24T09:07:05",
+                  "updateTime": "2026-11-24T09:07:05"
+                },
+                "wiki": {
+                  "hash": "fb0989ecda8532b3050167c331b38b658555e73517caa51762657e4e95ff81de",
+                  "slices": [
+                    "用户评论：运河上街探店，东坡肉甜度克制，排队信息以现场为准。",
+                    "用户评论：运河探店，东坡肉口味清淡，服务体验以实际到店为准。"
+                  ]
+                },
+                "window": {
+                  "to": "2026-11-24T09:18:28.147Z",
+                  "from": "2026-10-25T09:18:28.147Z",
+                  "coverage": "partial"
+                },
+                "sources": [
+                  {
+                    "id": "101",
+                    "hash": "9ee93fede26493f26f4ce7cf6c63ce637e0fd1a7a2dc3278fdceff2baa7ff445",
+                    "kind": "blog",
+                    "content": "运河边这桌杭帮菜，适合四人慢慢吃\n从地铁口步行约八分钟。东坡肉甜度克制，龙井虾仁清爽；周末晚餐建议提前排号。人均约九十六元，靠窗位能看到运河夜景。",
+                    "createdAt": "2026-11-24T09:07:05"
+                  },
+                  {
+                    "id": "107",
+                    "hash": "3bec58e1b57862640e0ce6f759f85d80130a24072a35ad8e34180e5aa1587f98",
+                    "kind": "comment",
+                    "content": "运河上街探店，等位时可以先看菜单，停车信息仍需咨询门店。",
+                    "createdAt": "2026-11-24T09:11:15"
+                  },
+                  {
+                    "id": "108",
+                    "hash": "1951df35538581d235453597a936c50ee5b32813365e56abb879825f5ce6035c",
+                    "kind": "comment",
+                    "content": "运河探店，东坡肉口味清淡，服务体验以实际到店为准。",
+                    "createdAt": "2026-11-24T09:11:15"
+                  },
+                  {
+                    "id": "105",
+                    "hash": "7789d1139b77baa4be881ce9b729a4e6d91eb680a8302ac89a26dedb280f4a3e",
+                    "kind": "comment",
+                    "content": "运河上街探店，东坡肉甜度克制，排队信息以现场为准。",
+                    "createdAt": "2026-11-24T09:10:33"
+                  },
+                  {
+                    "id": "101",
+                    "hash": "43cb81fd0864217ea420fb5a84e4a6448b5da5f67e01279dd19be36c90c98c9a",
+                    "kind": "comment",
+                    "content": "周六六点到店排了二十分钟，口味和描述一致。",
+                    "createdAt": "2026-11-24T09:07:05"
+                  },
+                  {
+                    "id": "102",
+                    "hash": "86a997b0e67f29a643d07cd323d0c6c90874c8a45a21976a5ac91c9f85c82939",
+                    "kind": "comment",
+                    "content": "工作日午市通常不用排队，欢迎来尝尝。",
+                    "createdAt": "2026-11-24T09:07:05"
+                  },
+                  {
+                    "id": "104",
+                    "hash": "34fc6b816c89220d598af62702610d9504c578630e413d1004f9e49dd4935d07",
+                    "kind": "blog",
+                    "content": "verify-dianping Feed page 1 oldest\nFirst cursor-pagination verification post.",
+                    "createdAt": "2026-11-24T09:08:26"
+                  },
+                  {
+                    "id": "105",
+                    "hash": "793bb4225c424ac6c79e9a8fba58307229144c30f11a138880d81c542dbc26d8",
+                    "kind": "blog",
+                    "content": "verify-dianping Feed page 1 middle\nSecond cursor-pagination verification post.",
+                    "createdAt": "2026-11-24T09:08:27"
+                  },
+                  {
+                    "id": "106",
+                    "hash": "5c257991df53fa2874dd778df2687bd08fbfe7bb1f74cc2e06c67127630a7b79",
+                    "kind": "blog",
+                    "content": "verify-dianping Feed page 1 newest\nThird cursor-pagination verification post.",
+                    "createdAt": "2026-11-24T09:08:28"
+                  }
+                ],
+                "evidence": [
+                  "9ee93fede26493f26f4ce7cf6c63ce637e0fd1a7a2dc3278fdceff2baa7ff445",
+                  "3bec58e1b57862640e0ce6f759f85d80130a24072a35ad8e34180e5aa1587f98",
+                  "1951df35538581d235453597a936c50ee5b32813365e56abb879825f5ce6035c",
+                  "7789d1139b77baa4be881ce9b729a4e6d91eb680a8302ac89a26dedb280f4a3e",
+                  "43cb81fd0864217ea420fb5a84e4a6448b5da5f67e01279dd19be36c90c98c9a",
+                  "86a997b0e67f29a643d07cd323d0c6c90874c8a45a21976a5ac91c9f85c82939",
+                  "34fc6b816c89220d598af62702610d9504c578630e413d1004f9e49dd4935d07",
+                  "793bb4225c424ac6c79e9a8fba58307229144c30f11a138880d81c542dbc26d8",
+                  "5c257991df53fa2874dd778df2687bd08fbfe7bb1f74cc2e06c67127630a7b79",
+                  "fb0989ecda8532b3050167c331b38b658555e73517caa51762657e4e95ff81de"
+                ],
+                "painPoints": [
+                  {
+                    "note": "仅为可核验原文中的候选痛点，需商家逐条复核；不能外推总体比例或因果。",
+                    "topic": "排队与等候",
+                    "sourceHashes": [
+                      "3bec58e1b57862640e0ce6f759f85d80130a24072a35ad8e34180e5aa1587f98",
+                      "7789d1139b77baa4be881ce9b729a4e6d91eb680a8302ac89a26dedb280f4a3e",
+                      "86a997b0e67f29a643d07cd323d0c6c90874c8a45a21976a5ac91c9f85c82939"
+                    ]
+                  }
+                ],
+                "unknownMetrics": {
+                  "reason": "缺少逐小时客流、成本及核销数据；冷清时段、毛利与核销率未知，不能由评论或目录销量推断。",
+                  "coldHours": null,
+                  "grossMargin": null,
+                  "redemptionRate": null
+                }
+              },
+              "campaign": {
+                "rules": "Verification fixture campaign",
+                "stock": 3,
+                "title": "Merchant integration 1795511907643",
+                "shopId": "101",
+                "endTime": "2026-11-24T10:18:27",
+                "payValue": 8000,
+                "subTitle": "Bounded live verification",
+                "beginTime": "2026-11-24T09:17:27",
+                "actualValue": 10000
+              },
+              "draftHash": "6658b7b7beb40962455a26aa247e098a351b2a283a77aa9b72ec277d19da8d03",
+              "rationale": "根据本店可核验口碑与商圈竞品目录提出小规模可撤销草稿；缺少成本、逐小时客流和核销数据，毛利、冷清时段及核销率均未知，活动效果待商家验证。",
+              "competitors": {
+                "gaps": [
+                  "竞品为搜索第一页目录快照；均价单位元、评分满分50，销量不是近30天销量；不能推断竞品毛利或核销率。"
+                ],
+                "kind": "merchant_competitor_evidence",
+                "shopId": "101",
+                "evidence": [
+                  "f8e3ecea335adbf18abee082e76b18caa895bdcfa47da9d59e4bc98b9f339c7c"
+                ],
+                "competitors": [
+                  {
+                    "shop": {
+                      "x": 120.150598,
+                      "y": 30.325251,
+                      "id": "9",
+                      "area": "运河上街",
+                      "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+                      "sold": 2763,
+                      "score": 44,
+                      "images": "https://p0.meituan.net/biztone/163160492_1624251899456.jpeg,https://img.meituan.net/msmerchant/e478eb16f7e31a7f8b29b5e3bab6de205500837.jpg,https://img.meituan.net/msmerchant/6173eb1d18b9d70ace7fdb3f2dd939662884857.jpg",
+                      "typeId": "1",
+                      "address": "台州路2号运河上街购物中心F5",
+                      "avgPrice": 101,
+                      "comments": 1363,
+                      "distance": 985.3472,
+                      "openHours": "11:00-21:30",
+                      "createTime": "2021-12-22T19:53:59",
+                      "updateTime": "2022-01-11T16:13:34"
+                    },
+                    "vouchers": []
+                  },
+                  {
+                    "shop": {
+                      "x": 120.150526,
+                      "y": 30.325231,
+                      "id": "8",
+                      "area": "运河上街",
+                      "name": "浅草屋寿司（运河上街店）",
+                      "sold": 2406,
+                      "score": 46,
+                      "images": "https://img.meituan.net/msmerchant/cf3dff697bf7f6e11f4b79c4e7d989e4591290.jpg,https://img.meituan.net/msmerchant/0b463f545355c8d8f021eb2987dcd0c8567811.jpg,https://img.meituan.net/msmerchant/c3c2516939efaf36c4ccc64b0e629fad587907.jpg",
+                      "typeId": "1",
+                      "address": "拱墅区金华路80号运河上街B1",
+                      "avgPrice": 88,
+                      "comments": 1206,
+                      "distance": 987.3129,
+                      "openHours": " 11:00-21:30",
+                      "createTime": "2021-12-22T19:51:06",
+                      "updateTime": "2022-01-11T16:13:25"
+                    },
+                    "vouchers": []
+                  },
+                  {
+                    "shop": {
+                      "x": 120.151954,
+                      "y": 30.32497,
+                      "id": "3",
+                      "area": "运河上街",
+                      "name": "新白鹿餐厅(运河上街店)",
+                      "sold": 12035,
+                      "score": 47,
+                      "images": "https://p0.meituan.net/biztone/694233_1619500156517.jpeg,https://img.meituan.net/msmerchant/876ca8983f7395556eda9ceb064e6bc51840883.png,https://img.meituan.net/msmerchant/86a76ed53c28eff709a36099aefe28b51554088.png",
+                      "typeId": "1",
+                      "address": "台州路2号运河上街购物中心F5",
+                      "avgPrice": 61,
+                      "comments": 8045,
+                      "distance": 1030.7197,
+                      "openHours": "10:30-21:00",
+                      "createTime": "2021-12-22T19:10:05",
+                      "updateTime": "2022-01-11T16:12:42"
+                    },
+                    "vouchers": []
+                  }
+                ],
+                "metricScope": "catalog_snapshot_not_30_day_sales",
+                "radiusMeters": 2000
+              },
+              "unknownMetrics": {
+                "reason": "缺少逐小时客流、成本及核销数据；冷清时段、毛利与核销率未知，不能由评论或目录销量推断。",
+                "coldHours": null,
+                "grossMargin": null,
+                "redemptionRate": null
+              }
+            },
+            "rules": "Verification fixture campaign",
+            "stock": 3,
+            "title": "Merchant integration 1795511907643",
+            "shopId": "101",
+            "endTime": "2026-11-24T10:18:27",
+            "payValue": 8000,
+            "subTitle": "Bounded live verification",
+            "beginTime": "2026-11-24T09:17:27",
+            "actualValue": 10000
+          },
+          "riskLevel": "financial_write",
+          "status": "pending",
+          "idempotencyKey": "merchant-campaign:908e6dbc0d42a3f24d374800bd15dc8a98bc91e2db39ee7644fbe99069407729",
+          "version": 1,
+          "createdAt": "2026-11-24T09:18:28.248Z",
+          "updatedAt": "2026-11-24T09:18:28.248Z",
+          "expiresAt": "2026-11-24T09:33:28.248Z"
+        }
+      ]
+    },
+    {
+      "run": {
+        "id": "d7766529-868b-42a4-bc39-fd8273057adf",
+        "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+        "sceneId": "merchant.ops_workbench",
+        "strategy": "multi_agent_orchestrator",
+        "status": "awaiting_confirmation",
+        "request": {
+          "input": "修改活动名称后重新分析本店近30天口碑与2km竞品并策划活动",
+          "userId": "2003",
+          "sceneId": "merchant.ops_workbench",
+          "metadata": {
+            "shopId": "101",
+            "campaign": {
+              "rules": "Verification fixture campaign",
+              "stock": 3,
+              "title": "Merchant integration 1795511907643 revised",
+              "endTime": "2026-11-24T10:18:27",
+              "payValue": 8000,
+              "subTitle": "Bounded live verification",
+              "beginTime": "2026-11-24T09:17:27",
+              "actualValue": 10000
+            }
+          }
+        },
+        "output": null,
+        "errorCode": null,
+        "errorMessage": null,
+        "executionOwner": null,
+        "executionFence": 1,
+        "createdAt": "2026-11-24T09:18:28.338Z",
+        "updatedAt": "2026-11-24T09:18:28.467Z",
+        "completedAt": null
+      },
+      "proposals": [
+        {
+          "proposalId": "a245fd6f-3b8e-4a2f-a319-a5f358d142a4",
+          "runId": "d7766529-868b-42a4-bc39-fd8273057adf",
+          "sceneId": "merchant.ops_workbench",
+          "toolName": "merchant_campaign_publish",
+          "arguments": {
+            "draft": {
+              "kind": "merchant_campaign_draft",
+              "review": {
+                "gaps": [
+                  "近30天覆盖不完整：Java 未提供按门店和时间范围完整分页的博文接口；本次仅检查热门第一页及 Wiki 引用的有限来源。"
+                ],
+                "kind": "merchant_review_evidence",
+                "shop": {
+                  "x": 120.15012,
+                  "y": 30.3341,
+                  "id": "101",
+                  "area": "运河上街",
+                  "name": "运河里杭帮菜",
+                  "sold": 1820,
+                  "score": 48,
+                  "images": "/imgs/shop/101.jpg",
+                  "typeId": "1",
+                  "address": "台州路18号",
+                  "avgPrice": 96,
+                  "comments": 428,
+                  "openHours": "10:30-21:30",
+                  "createTime": "2026-11-24T09:07:05",
+                  "updateTime": "2026-11-24T09:07:05"
+                },
+                "wiki": {
+                  "hash": "fb0989ecda8532b3050167c331b38b658555e73517caa51762657e4e95ff81de",
+                  "slices": [
+                    "用户评论：运河上街探店，东坡肉甜度克制，排队信息以现场为准。",
+                    "用户评论：运河探店，东坡肉口味清淡，服务体验以实际到店为准。"
+                  ]
+                },
+                "window": {
+                  "to": "2026-11-24T09:18:28.348Z",
+                  "from": "2026-10-25T09:18:28.348Z",
+                  "coverage": "partial"
+                },
+                "sources": [
+                  {
+                    "id": "101",
+                    "hash": "9ee93fede26493f26f4ce7cf6c63ce637e0fd1a7a2dc3278fdceff2baa7ff445",
+                    "kind": "blog",
+                    "content": "运河边这桌杭帮菜，适合四人慢慢吃\n从地铁口步行约八分钟。东坡肉甜度克制，龙井虾仁清爽；周末晚餐建议提前排号。人均约九十六元，靠窗位能看到运河夜景。",
+                    "createdAt": "2026-11-24T09:07:05"
+                  },
+                  {
+                    "id": "107",
+                    "hash": "3bec58e1b57862640e0ce6f759f85d80130a24072a35ad8e34180e5aa1587f98",
+                    "kind": "comment",
+                    "content": "运河上街探店，等位时可以先看菜单，停车信息仍需咨询门店。",
+                    "createdAt": "2026-11-24T09:11:15"
+                  },
+                  {
+                    "id": "108",
+                    "hash": "1951df35538581d235453597a936c50ee5b32813365e56abb879825f5ce6035c",
+                    "kind": "comment",
+                    "content": "运河探店，东坡肉口味清淡，服务体验以实际到店为准。",
+                    "createdAt": "2026-11-24T09:11:15"
+                  },
+                  {
+                    "id": "105",
+                    "hash": "7789d1139b77baa4be881ce9b729a4e6d91eb680a8302ac89a26dedb280f4a3e",
+                    "kind": "comment",
+                    "content": "运河上街探店，东坡肉甜度克制，排队信息以现场为准。",
+                    "createdAt": "2026-11-24T09:10:33"
+                  },
+                  {
+                    "id": "101",
+                    "hash": "43cb81fd0864217ea420fb5a84e4a6448b5da5f67e01279dd19be36c90c98c9a",
+                    "kind": "comment",
+                    "content": "周六六点到店排了二十分钟，口味和描述一致。",
+                    "createdAt": "2026-11-24T09:07:05"
+                  },
+                  {
+                    "id": "102",
+                    "hash": "86a997b0e67f29a643d07cd323d0c6c90874c8a45a21976a5ac91c9f85c82939",
+                    "kind": "comment",
+                    "content": "工作日午市通常不用排队，欢迎来尝尝。",
+                    "createdAt": "2026-11-24T09:07:05"
+                  },
+                  {
+                    "id": "104",
+                    "hash": "34fc6b816c89220d598af62702610d9504c578630e413d1004f9e49dd4935d07",
+                    "kind": "blog",
+                    "content": "verify-dianping Feed page 1 oldest\nFirst cursor-pagination verification post.",
+                    "createdAt": "2026-11-24T09:08:26"
+                  },
+                  {
+                    "id": "105",
+                    "hash": "793bb4225c424ac6c79e9a8fba58307229144c30f11a138880d81c542dbc26d8",
+                    "kind": "blog",
+                    "content": "verify-dianping Feed page 1 middle\nSecond cursor-pagination verification post.",
+                    "createdAt": "2026-11-24T09:08:27"
+                  },
+                  {
+                    "id": "106",
+                    "hash": "5c257991df53fa2874dd778df2687bd08fbfe7bb1f74cc2e06c67127630a7b79",
+                    "kind": "blog",
+                    "content": "verify-dianping Feed page 1 newest\nThird cursor-pagination verification post.",
+                    "createdAt": "2026-11-24T09:08:28"
+                  }
+                ],
+                "evidence": [
+                  "9ee93fede26493f26f4ce7cf6c63ce637e0fd1a7a2dc3278fdceff2baa7ff445",
+                  "3bec58e1b57862640e0ce6f759f85d80130a24072a35ad8e34180e5aa1587f98",
+                  "1951df35538581d235453597a936c50ee5b32813365e56abb879825f5ce6035c",
+                  "7789d1139b77baa4be881ce9b729a4e6d91eb680a8302ac89a26dedb280f4a3e",
+                  "43cb81fd0864217ea420fb5a84e4a6448b5da5f67e01279dd19be36c90c98c9a",
+                  "86a997b0e67f29a643d07cd323d0c6c90874c8a45a21976a5ac91c9f85c82939",
+                  "34fc6b816c89220d598af62702610d9504c578630e413d1004f9e49dd4935d07",
+                  "793bb4225c424ac6c79e9a8fba58307229144c30f11a138880d81c542dbc26d8",
+                  "5c257991df53fa2874dd778df2687bd08fbfe7bb1f74cc2e06c67127630a7b79",
+                  "fb0989ecda8532b3050167c331b38b658555e73517caa51762657e4e95ff81de"
+                ],
+                "painPoints": [
+                  {
+                    "note": "仅为可核验原文中的候选痛点，需商家逐条复核；不能外推总体比例或因果。",
+                    "topic": "排队与等候",
+                    "sourceHashes": [
+                      "3bec58e1b57862640e0ce6f759f85d80130a24072a35ad8e34180e5aa1587f98",
+                      "7789d1139b77baa4be881ce9b729a4e6d91eb680a8302ac89a26dedb280f4a3e",
+                      "86a997b0e67f29a643d07cd323d0c6c90874c8a45a21976a5ac91c9f85c82939"
+                    ]
+                  }
+                ],
+                "unknownMetrics": {
+                  "reason": "缺少逐小时客流、成本及核销数据；冷清时段、毛利与核销率未知，不能由评论或目录销量推断。",
+                  "coldHours": null,
+                  "grossMargin": null,
+                  "redemptionRate": null
+                }
+              },
+              "campaign": {
+                "rules": "Verification fixture campaign",
+                "stock": 3,
+                "title": "Merchant integration 1795511907643 revised",
+                "shopId": "101",
+                "endTime": "2026-11-24T10:18:27",
+                "payValue": 8000,
+                "subTitle": "Bounded live verification",
+                "beginTime": "2026-11-24T09:17:27",
+                "actualValue": 10000
+              },
+              "draftHash": "24761eea02e17359f00359106e1337a48648552095aeca69837b4ca0842628d2",
+              "rationale": "根据本店可核验口碑与商圈竞品目录提出小规模可撤销草稿；缺少成本、逐小时客流和核销数据，毛利、冷清时段及核销率均未知，活动效果待商家验证。",
+              "competitors": {
+                "gaps": [
+                  "竞品为搜索第一页目录快照；均价单位元、评分满分50，销量不是近30天销量；不能推断竞品毛利或核销率。"
+                ],
+                "kind": "merchant_competitor_evidence",
+                "shopId": "101",
+                "evidence": [
+                  "f8e3ecea335adbf18abee082e76b18caa895bdcfa47da9d59e4bc98b9f339c7c"
+                ],
+                "competitors": [
+                  {
+                    "shop": {
+                      "x": 120.150598,
+                      "y": 30.325251,
+                      "id": "9",
+                      "area": "运河上街",
+                      "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+                      "sold": 2763,
+                      "score": 44,
+                      "images": "https://p0.meituan.net/biztone/163160492_1624251899456.jpeg,https://img.meituan.net/msmerchant/e478eb16f7e31a7f8b29b5e3bab6de205500837.jpg,https://img.meituan.net/msmerchant/6173eb1d18b9d70ace7fdb3f2dd939662884857.jpg",
+                      "typeId": "1",
+                      "address": "台州路2号运河上街购物中心F5",
+                      "avgPrice": 101,
+                      "comments": 1363,
+                      "distance": 985.3472,
+                      "openHours": "11:00-21:30",
+                      "createTime": "2021-12-22T19:53:59",
+                      "updateTime": "2022-01-11T16:13:34"
+                    },
+                    "vouchers": []
+                  },
+                  {
+                    "shop": {
+                      "x": 120.150526,
+                      "y": 30.325231,
+                      "id": "8",
+                      "area": "运河上街",
+                      "name": "浅草屋寿司（运河上街店）",
+                      "sold": 2406,
+                      "score": 46,
+                      "images": "https://img.meituan.net/msmerchant/cf3dff697bf7f6e11f4b79c4e7d989e4591290.jpg,https://img.meituan.net/msmerchant/0b463f545355c8d8f021eb2987dcd0c8567811.jpg,https://img.meituan.net/msmerchant/c3c2516939efaf36c4ccc64b0e629fad587907.jpg",
+                      "typeId": "1",
+                      "address": "拱墅区金华路80号运河上街B1",
+                      "avgPrice": 88,
+                      "comments": 1206,
+                      "distance": 987.3129,
+                      "openHours": " 11:00-21:30",
+                      "createTime": "2021-12-22T19:51:06",
+                      "updateTime": "2022-01-11T16:13:25"
+                    },
+                    "vouchers": []
+                  },
+                  {
+                    "shop": {
+                      "x": 120.151954,
+                      "y": 30.32497,
+                      "id": "3",
+                      "area": "运河上街",
+                      "name": "新白鹿餐厅(运河上街店)",
+                      "sold": 12035,
+                      "score": 47,
+                      "images": "https://p0.meituan.net/biztone/694233_1619500156517.jpeg,https://img.meituan.net/msmerchant/876ca8983f7395556eda9ceb064e6bc51840883.png,https://img.meituan.net/msmerchant/86a76ed53c28eff709a36099aefe28b51554088.png",
+                      "typeId": "1",
+                      "address": "台州路2号运河上街购物中心F5",
+                      "avgPrice": 61,
+                      "comments": 8045,
+                      "distance": 1030.7197,
+                      "openHours": "10:30-21:00",
+                      "createTime": "2021-12-22T19:10:05",
+                      "updateTime": "2022-01-11T16:12:42"
+                    },
+                    "vouchers": []
+                  }
+                ],
+                "metricScope": "catalog_snapshot_not_30_day_sales",
+                "radiusMeters": 2000
+              },
+              "unknownMetrics": {
+                "reason": "缺少逐小时客流、成本及核销数据；冷清时段、毛利与核销率未知，不能由评论或目录销量推断。",
+                "coldHours": null,
+                "grossMargin": null,
+                "redemptionRate": null
+              }
+            },
+            "rules": "Verification fixture campaign",
+            "stock": 3,
+            "title": "Merchant integration 1795511907643 revised",
+            "shopId": "101",
+            "endTime": "2026-11-24T10:18:27",
+            "payValue": 8000,
+            "subTitle": "Bounded live verification",
+            "beginTime": "2026-11-24T09:17:27",
+            "actualValue": 10000
+          },
+          "riskLevel": "financial_write",
+          "status": "pending",
+          "idempotencyKey": "merchant-campaign:7b8d42442d924f52bccc910f29400fa68c84e6ab7a4365c3779243f04e34f302",
+          "version": 1,
+          "createdAt": "2026-11-24T09:18:28.464Z",
+          "updatedAt": "2026-11-24T09:18:28.464Z",
+          "expiresAt": "2026-11-24T09:33:28.463Z"
+        }
+      ]
+    },
+    {
+      "run": {
+        "id": "adc82f32-28e6-48e8-af61-3dab62908547",
+        "userScopeHash": "7b23e862e70b7d6d2bab5d712a8fb94ad40fec1f130c1231a824e9492570472c",
+        "sceneId": "seckill.guarded_buy",
+        "strategy": "guarded_hitl_tx",
+        "status": "awaiting_confirmation",
+        "request": {
+          "input": "购买这张优惠券",
+          "userId": "2109",
+          "sceneId": "seckill.guarded_buy",
+          "metadata": {
+            "shopId": "101",
+            "voucherId": "209"
+          }
+        },
+        "output": null,
+        "errorCode": null,
+        "errorMessage": null,
+        "executionOwner": null,
+        "executionFence": 1,
+        "createdAt": "2026-11-24T09:18:28.716Z",
+        "updatedAt": "2026-11-24T09:18:28.730Z",
+        "completedAt": null
+      },
+      "proposals": [
+        {
+          "proposalId": "4f9462cf-e4af-47f4-b68f-600bbe9dac41",
+          "runId": "adc82f32-28e6-48e8-af61-3dab62908547",
+          "sceneId": "seckill.guarded_buy",
+          "toolName": "seckill_guarded_buy",
+          "arguments": {
+            "card": {
+              "rules": "Verification fixture campaign",
+              "title": "Merchant integration 1795511907643 revised",
+              "shopId": "101",
+              "endTime": "2026-11-24T10:18:27.000Z",
+              "payValue": 8000,
+              "subTitle": "Bounded live verification",
+              "beginTime": "2026-11-24T09:17:27.000Z",
+              "knowledge": {
+                "slices": [
+                  {
+                    "content": "优惠券：Merchant integration 1795511542747 revised\n副标题：Bounded live verification\n规则：Verification fixture campaign\n支付 8000 分抵 10000 分",
+                    "sliceId": "voucher_rule:205",
+                    "sourceIds": [
+                      "205"
+                    ],
+                    "sourceType": "voucher_rule"
+                  },
+                  {
+                    "content": "优惠券：bench-2026-11-24T09-13-22-917Z-70ffb88c-1\n副标题：isolated bounded benchmark\n规则：Verification stack only; one per user\n支付 500 分抵 1000 分",
+                    "sliceId": "voucher_rule:206",
+                    "sourceIds": [
+                      "206"
+                    ],
+                    "sourceType": "voucher_rule"
+                  },
+                  {
+                    "content": "优惠券：bench-2026-11-24T09-13-22-917Z-70ffb88c-2\n副标题：isolated bounded benchmark\n规则：Verification stack only; one per user\n支付 500 分抵 1000 分",
+                    "sliceId": "voucher_rule:207",
+                    "sourceIds": [
+                      "207"
+                    ],
+                    "sourceType": "voucher_rule"
+                  }
+                ],
+                "status": "cited",
+                "docVersionHash": "fb0989ecda8532b3050167c331b38b658555e73517caa51762657e4e95ff81de"
+              },
+              "voucherId": "209",
+              "actualValue": 10000,
+              "eligibility": {
+                "reasons": [],
+                "eligible": true,
+                "warnings": []
+              },
+              "payValueYuan": "80.00",
+              "refundPolicy": {
+                "status": "unknown"
+              },
+              "discountLabel": "8.00折",
+              "idempotencyKey": "dp-seckill:v1:2109:voucher-209",
+              "actualValueYuan": "100.00",
+              "stockAtProposal": 3
+            },
+            "voucherId": "209"
+          },
+          "riskLevel": "financial_write",
+          "status": "pending",
+          "idempotencyKey": "dp-seckill:v1:2109:voucher-209",
+          "version": 1,
+          "createdAt": "2026-11-24T09:18:28.728Z",
+          "updatedAt": "2026-11-24T09:18:28.728Z",
+          "expiresAt": "2026-11-24T09:28:28.727Z"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Deterministic model against real HTTP, PostgreSQL, Java, MySQL, Redis and RabbitMQ; no live-model quality claim."
+  ],
+  "unauthorized": {
+    "runId": "88a5f919-b650-491c-a3aa-b14451e995e0",
+    "status": "failed",
+    "zeroWrites": true
+  },
+  "risk": {
+    "runId": "bc9cf9c5-b4d6-4257-8b09-2e2c6048dfd5",
+    "errorCode": "discount_below_floor",
+    "zeroProposals": true,
+    "zeroWrites": true
+  },
+  "overstock": {
+    "runId": "9718903a-5c72-4955-83dd-00908a0ce9be",
+    "errorCode": "stock_exceeds_cap",
+    "zeroProposals": true,
+    "zeroWrites": true
+  },
+  "rejected": {
+    "runId": "e9e0c32b-4f7e-47da-b517-55cc110fbea3",
+    "zeroWrites": true
+  },
+  "publication": {
+    "runId": "d7766529-868b-42a4-bc39-fd8273057adf",
+    "tasks": [
+      {
+        "role": "ReviewAnalystAgent",
+        "status": "completed"
+      },
+      {
+        "role": "CompetitorGeoAgent",
+        "status": "completed"
+      },
+      {
+        "role": "PromoStrategistAgent",
+        "status": "completed"
+      },
+      {
+        "role": "RiskSupervisorAgent",
+        "status": "completed"
+      }
+    ],
+    "receipt": {
+      "kind": "merchant_campaign_receipt",
+      "shopId": "101",
+      "source": "java:/voucher/seckill",
+      "sceneId": "merchant.ops_workbench",
+      "campaign": {
+        "rules": "Verification fixture campaign",
+        "stock": 3,
+        "title": "Merchant integration 1795511907643 revised",
+        "shopId": "101",
+        "endTime": "2026-11-24T10:18:27",
+        "payValue": 8000,
+        "subTitle": "Bounded live verification",
+        "beginTime": "2026-11-24T09:17:27",
+        "actualValue": 10000
+      },
+      "draftHash": "24761eea02e17359f00359106e1337a48648552095aeca69837b4ca0842628d2",
+      "voucherId": "209",
+      "idempotency": {
+        "key": "merchant-campaign:7b8d42442d924f52bccc910f29400fa68c84e6ab7a4365c3779243f04e34f302",
+        "mode": "explicit_uncertainty_guard"
+      }
+    },
+    "mysql": "101:8000:10000:3",
+    "redisBeforePurchase": 3,
+    "repeatedApprovalHttpStatus": 409,
+    "zeroWritesBeforeApproval": true,
+    "wikiHash": "01218dbddb7d19f908e2bde9cfb9b59cd8f755f88c3f8ffcb001ac428fcf2048"
+  },
+  "purchase": {
+    "runId": "adc82f32-28e6-48e8-af61-3dab62908547",
+    "mysqlOrders": 1,
+    "mysqlStock": 2,
+    "redisStock": 2
+  }
+}

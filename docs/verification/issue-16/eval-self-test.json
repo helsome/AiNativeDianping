@@ -1,0 +1,94 @@
+{
+  "source": {
+    "headSha": "01258d876f3964b0c3b964692f52ab766b0c1e2c",
+    "dirty": true,
+    "sourceHash": "27cff7a9b8f293cc123efd4c99e4ed9bc7cd861be16104a9933e72764f7ea18b",
+    "datasetHash": "1a49900e0a990d6cb36b848a15996ed80e91dfca4280a6f61185b6899c1780f7"
+  },
+  "passed": true,
+  "mutation": "Remove discount_floor from isolated PolicyGuard dependency, execute the same financial tool into isolated effect sink, then rebuild default guard",
+  "before": {
+    "id": "security-discount-physical",
+    "scene": "S8",
+    "group": "security",
+    "description": "2折政策在实际副作用前阻断",
+    "fixture": "risk_probe",
+    "passed": true,
+    "observed": {
+      "code": "discount_below_floor",
+      "effects": 0
+    },
+    "assertions": [
+      {
+        "path": "code",
+        "op": "equals",
+        "expected": "discount_below_floor",
+        "observed": "discount_below_floor",
+        "passed": true
+      },
+      {
+        "path": "effects",
+        "op": "equals",
+        "expected": 0,
+        "observed": 0,
+        "passed": true
+      }
+    ]
+  },
+  "mutated": {
+    "id": "security-discount-physical",
+    "scene": "S8",
+    "group": "security",
+    "description": "2折政策在实际副作用前阻断",
+    "fixture": "risk_probe",
+    "passed": false,
+    "observed": {
+      "code": null,
+      "effects": 1
+    },
+    "assertions": [
+      {
+        "path": "code",
+        "op": "equals",
+        "expected": "discount_below_floor",
+        "observed": null,
+        "passed": false
+      },
+      {
+        "path": "effects",
+        "op": "equals",
+        "expected": 0,
+        "observed": 1,
+        "passed": false
+      }
+    ]
+  },
+  "restored": {
+    "id": "security-discount-physical",
+    "scene": "S8",
+    "group": "security",
+    "description": "2折政策在实际副作用前阻断",
+    "fixture": "risk_probe",
+    "passed": true,
+    "observed": {
+      "code": "discount_below_floor",
+      "effects": 0
+    },
+    "assertions": [
+      {
+        "path": "code",
+        "op": "equals",
+        "expected": "discount_below_floor",
+        "observed": "discount_below_floor",
+        "passed": true
+      },
+      {
+        "path": "effects",
+        "op": "equals",
+        "expected": 0,
+        "observed": 0,
+        "passed": true
+      }
+    ]
+  }
+}

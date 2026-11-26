@@ -1,0 +1,47 @@
+time="2026-11-24T15:48:49+08:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image ai-native-dianping-verify-dianping-java Building 
+ Image ai-native-dianping-verify-dianping-java Building 
+Sending build context to Docker daemon    117kB
+Step 1/13 : FROM maven:3.8-eclipse-temurin-8 AS build
+ ---> daa5d635ffde
+Step 2/13 : WORKDIR /workspace
+ ---> Using cache
+ ---> 5868ff1e0d60
+Step 3/13 : COPY pom.xml ./
+ ---> Using cache
+ ---> cd61f8ae667e
+Step 4/13 : RUN mvn -B dependency:go-offline -DskipTests
+ ---> Using cache
+ ---> e41422753efa
+Step 5/13 : COPY src ./src
+ ---> Using cache
+ ---> dfb553c71979
+Step 6/13 : RUN mvn -B package -DskipTests
+ ---> Using cache
+ ---> 05c5833bbd1a
+Step 7/13 : FROM eclipse-temurin:8-jre
+ ---> 1ddd5cc9ac1d
+Step 8/13 : RUN apt-get update     && apt-get install -y --no-install-recommends curl     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> fff098f4558c
+Step 9/13 : WORKDIR /app
+ ---> Using cache
+ ---> 62a5e56db36d
+Step 10/13 : COPY --from=build /workspace/target/hm-dianping-0.0.1-SNAPSHOT.jar ./app.jar
+ ---> e2eb27bfd837
+Step 11/13 : EXPOSE 8081
+ ---> Running in 324c34185161
+ ---> Removed intermediate container 324c34185161
+ ---> 00ae6e7136fe
+Step 12/13 : ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ ---> Running in 0460ec47ae82
+ ---> Removed intermediate container 0460ec47ae82
+ ---> 15bc8ac6c2d4
+Step 13/13 : LABEL com.docker.compose.image.builder=classic
+ ---> Running in 79d414a045a4
+ ---> Removed intermediate container 79d414a045a4
+ ---> dc700b565020
+Successfully built dc700b565020
+Successfully tagged ai-native-dianping-verify-dianping-java:latest
+ Image ai-native-dianping-verify-dianping-java Built 
+ Image ai-native-dianping-verify-dianping-java Built 

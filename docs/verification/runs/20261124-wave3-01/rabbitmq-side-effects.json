@@ -1,0 +1,10 @@
+{
+  "name": "seckillQueue",
+  "messages": 0,
+  "consumers": 10,
+  "messageStats": {
+    "publish": 1,
+    "deliver": 1,
+    "ack": 1
+  }
+}

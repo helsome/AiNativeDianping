@@ -1,0 +1,1 @@
+Physical risk mutation self-test: PASS (baseline green, mutant red with one actual fixture effect, restoration green)

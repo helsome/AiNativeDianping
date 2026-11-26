@@ -1,0 +1,10 @@
+cleaned_at_utc=2026-11-24T06:30:55Z
+docker_context=colima-ainative-dianping
+compose_project=ai-native-dianping-verify
+remaining_project_containers=0
+remaining_project_volumes=0
+remaining_project_networks=0
+evidence_directory=/Users/helson/AiNativeDianping/docs/verification/runs/20261124-wave3-02
+evidence_files_after_cleanup=26
+evidence_complete=false
+missing_evidence=grounded-governance-evidence.json(scene proof failed or incomplete)

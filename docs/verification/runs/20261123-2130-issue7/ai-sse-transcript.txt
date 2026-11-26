@@ -1,0 +1,24 @@
+id: 71dff847-72f4-4f4f-b28e-fc8008b13682
+event: run.status
+data: {"eventId":"71dff847-72f4-4f4f-b28e-fc8008b13682","runId":"a39943c6-4b85-4dfc-9a43-b852a570d7b5","sequence":0,"occurredAt":"2026-11-23T13:02:36.035Z","eventType":"run.status","payload":{"status":"running"}}
+
+id: f554448c-f47a-422d-9442-c445f54aee2d
+event: tool.started
+data: {"eventId":"f554448c-f47a-422d-9442-c445f54aee2d","runId":"a39943c6-4b85-4dfc-9a43-b852a570d7b5","sequence":1,"occurredAt":"2026-11-23T13:02:36.039Z","eventType":"tool.started","payload":{"toolCallId":"ef3eb63f-54f5-484e-830b-1a9c52631e2f","toolName":"shop_detail","arguments":{"shopId":"101"}}}
+
+id: 410afb94-8094-40a1-9de3-97c2539f018a
+event: tool.completed
+data: {"eventId":"410afb94-8094-40a1-9de3-97c2539f018a","runId":"a39943c6-4b85-4dfc-9a43-b852a570d7b5","sequence":2,"occurredAt":"2026-11-23T13:02:36.044Z","eventType":"tool.completed","payload":{"toolCallId":"ef3eb63f-54f5-484e-830b-1a9c52631e2f","result":{"success":true,"data":{"id":"101","name":"运河里杭帮菜","typeId":"1","images":"/imgs/shop/101.jpg","area":"运河上街","address":"台州路18号","x":120.15012,"y":30.3341,"avgPrice":96,"sold":1820,"comments":428,"score":48,"openHours":"10:30-21:30","createTime":"2026-11-23T12:49:19","updateTime":"2026-11-23T12:49:19"}},"durationMs":3}}
+
+id: ec632c1f-ac70-46b7-8f70-e1ba952f7231
+event: assistant.delta
+data: {"eventId":"ec632c1f-ac70-46b7-8f70-e1ba952f7231","runId":"a39943c6-4b85-4dfc-9a43-b852a570d7b5","sequence":3,"occurredAt":"2026-11-23T13:02:36.045Z","eventType":"assistant.delta","payload":{"delta":"Java Bridge and the fast execution kernel are available."}}
+
+id: 4d040bf7-478a-4958-ade3-1fffd3dc11d5
+event: run.status
+data: {"eventId":"4d040bf7-478a-4958-ade3-1fffd3dc11d5","runId":"a39943c6-4b85-4dfc-9a43-b852a570d7b5","sequence":4,"occurredAt":"2026-11-23T13:02:36.047Z","eventType":"run.status","payload":{"status":"completed"}}
+
+id: ef74aedb-4af5-4d21-92e3-cb3613c7b946
+event: run.completed
+data: {"eventId":"ef74aedb-4af5-4d21-92e3-cb3613c7b946","runId":"a39943c6-4b85-4dfc-9a43-b852a570d7b5","sequence":5,"occurredAt":"2026-11-23T13:02:36.049Z","eventType":"run.completed","payload":{"output":{"summary":"Java Bridge and the fast execution kernel are available.","toolName":"shop_detail","result":{"success":true,"data":{"id":"101","name":"运河里杭帮菜","typeId":"1","images":"/imgs/shop/101.jpg","area":"运河上街","address":"台州路18号","x":120.15012,"y":30.3341,"avgPrice":96,"sold":1820,"comments":428,"score":48,"openHours":"10:30-21:30","createTime":"2026-11-23T12:49:19","updateTime":"2026-11-23T12:49:19"}}}}}
+

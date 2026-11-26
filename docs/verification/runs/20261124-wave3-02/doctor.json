@@ -1,0 +1,268 @@
+{
+  "checkedAt": "2026-11-24T06:27:07Z",
+  "dockerContext": "colima-ainative-dianping",
+  "composeProject": "ai-native-dianping-verify",
+  "services": [
+    {
+      "service": "ai-service",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8082,
+          "PublishedPort": 8082,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "dianping-java",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8081,
+          "PublishedPort": 8081,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "mysql",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3306,
+          "PublishedPort": 3306,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 33060,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 5432,
+          "PublishedPort": 5432,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "rabbitmq",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "",
+          "TargetPort": 4369,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 5671,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 5672,
+          "PublishedPort": 5672,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 15671,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 15672,
+          "PublishedPort": 15672,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 15691,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 15692,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 25672,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy",
+      "publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 6379,
+          "PublishedPort": 6379,
+          "Protocol": "tcp"
+        }
+      ]
+    }
+  ],
+  "publishedPorts": [
+    {
+      "url": "127.0.0.1",
+      "port": 8082
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 8081
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 3306
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 5432
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 5672
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 15672
+    },
+    {
+      "url": "127.0.0.1",
+      "port": 6379
+    }
+  ],
+  "java": {
+    "httpStatus": 200,
+    "image": "sha256:de5386bc4a1305d4b8cd2046671da240968e97c445ccab787f90b3f98e50f2c4"
+  },
+  "aiService": {
+    "httpStatus": 200,
+    "image": "sha256:aa554aeddf7e4cb913434aa76183bf7a9ff8e85beed240a35974426f67723f65",
+    "health": {
+      "status": "ok",
+      "service": "@dianping/ai-service",
+      "version": "0.0.0",
+      "mode": "deterministic",
+      "startedAt": "2026-11-24T06:19:37.541Z",
+      "scenes": 10,
+      "degradation": {
+        "qps": 0,
+        "degraded": false,
+        "drillActive": false,
+        "fallbackStrategy": "fast_tool_route"
+      },
+      "configuration": {
+        "mode": "self-check",
+        "provider": {
+          "status": "enabled",
+          "kind": "deterministic",
+          "model": "deterministic-local"
+        },
+        "budget": {
+          "status": "enabled",
+          "backend": "postgres",
+          "perUserUsd": 0,
+          "globalUsd": 0
+        },
+        "usageSink": {
+          "status": "enabled",
+          "backend": "postgres"
+        },
+        "memory": {
+          "status": "enabled",
+          "backend": "local"
+        },
+        "knowledge": {
+          "status": "enabled",
+          "backend": "local"
+        },
+        "observability": {
+          "status": "disabled",
+          "reason": "explicit"
+        }
+      },
+      "dependencies": {
+        "postgres": {
+          "status": "up",
+          "latencyMs": 2
+        },
+        "redis": {
+          "status": "up",
+          "latencyMs": 2
+        },
+        "rabbitmq": {
+          "status": "up",
+          "latencyMs": 2
+        },
+        "javaBridge": {
+          "status": "up",
+          "latencyMs": 2
+        }
+      }
+    }
+  },
+  "mysql": {
+    "version": "8.4.13",
+    "counts": {
+      "blogs": 11,
+      "shops": 20,
+      "users": 1011,
+      "seckillVouchers": 3
+    }
+  },
+  "postgres": {
+    "version": "16.16",
+    "publicTables": 17
+  },
+  "redis": {
+    "version": "7.4.12",
+    "geoType1Members": 10,
+    "seckill202Stock": 3
+  },
+  "rabbitmq": {
+    "version": "3.13.7",
+    "aiEventQueue": {
+      "name": "dianping.ai.events",
+      "durable": true,
+      "consumers": 1,
+      "messages": 0
+    },
+    "aiEventDlq": {
+      "name": "dianping.ai.events.dlq",
+      "durable": true,
+      "messages": 3
+    }
+  },
+  "auth": {
+    "devCodeReturnEnabled": true
+  }
+}

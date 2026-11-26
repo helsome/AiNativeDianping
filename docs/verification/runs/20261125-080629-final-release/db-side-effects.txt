@@ -1,0 +1,8 @@
+order={"userId": 2002, "orderId": "663997249562345473", "voucherId": 202}
+mysql_stock_before=5
+mysql_stock_after=4
+order_count=1
+voucher_order_unique_index_columns=user_id,voucher_id
+created_blog_ids=104,105,106
+feed_cursor_min_time=1795594105879
+feed_cursor_offset=1

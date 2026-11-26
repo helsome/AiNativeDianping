@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "launch": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T06:58:01Z"
+    },
+    "doctor": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T06:58:02Z"
+    },
+    "driveJavaBaseline": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T06:58:06Z"
+    },
+    "driveAiKernel": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T07:00:07Z"
+    },
+    "driveFastScenes": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T07:00:55Z"
+    },
+    "driveTransactionSocial": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T07:00:56Z"
+    },
+    "driveGroundedGovernance": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T07:01:22Z"
+    },
+    "driveUncertainPurchase": {
+      "exitCode": 1,
+      "finishedAt": "2026-11-24T07:01:54Z"
+    }
+  }
+}

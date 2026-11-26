@@ -1,0 +1,42 @@
+{
+  "startedAt": "2026-11-24T09:21:21.483Z",
+  "finishedAt": "2026-11-24T09:23:34.197Z",
+  "status": "passed",
+  "initialUnclassifiedStatus": "failed",
+  "classification": "Initial strict collection treated every browser requestfailed as failure. All 14 collected failures were net::ERR_ABORTED on completed/semantic-boundary SSE reads or navigation-cancelled X-Ray polling. Keep these cancellations visible; do not describe this as zero request cancellations. Completed business receipts, actual database/Redis state and explicit UI outcomes independently prove the journeys.",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpFailures": [],
+  "unexpectedRequestFailures": [],
+  "expectedRequestCancellations": [
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/xray/api/runs/ba087a40-fa7b-46ef-923b-082f5ef974a3/events","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/xray/api/ops/degradation","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"},
+    {"url":"http://127.0.0.1:3000/api/consumer/runs","error":"net::ERR_ABORTED"}
+  ],
+  "journeys": [
+    {"kind":"merchant_pending","runId":"ba087a40-fa7b-46ef-923b-082f5ef974a3","roles":4,"approvalDisabled":true},
+    {"kind":"merchant_executed","voucherId":"210","status":"executed"},
+    {"kind":"xray_deep_link","runId":"ba087a40-fa7b-46ef-923b-082f5ef974a3","strategy":"multi_agent_orchestrator","status":"completed","turns":8,"tools":10},
+    {"kind":"comparison","fast":{"runId":"7fd4a16e-56e5-4398-9644-28084cb47ec6","strategy":"fast_tool_route","status":"completed","tools":1},"deep":{"runId":"9ce8e0ea-a321-4923-a2b1-b186f1e0c8ef","strategy":"grounded_agent_loop","status":"completed","tools":6}},
+    {"kind":"desktop_fast","screenshot":"browser-desktop-fast.png"},
+    {"kind":"desktop_dining","citations":7,"screenshot":"browser-desktop-dining.png"},
+    {"kind":"original_note","url":"http://127.0.0.1:3000/notes/104","source":"Java original note 104, shop 101"},
+    {"kind":"desktop_purchase","voucherId":"210","orderId":"663645298467274830","status":"unpaid","receipt":"confirmed persisted"},
+    {"kind":"business_failure_visible","message":"门店下未找到优惠券 999999"},
+    {"kind":"desktop_layout","width":1280,"scrollWidth":1280},
+    {"kind":"mobile_checkin","width":390,"scrollWidth":390,"screenshot":"browser-mobile-checkin.png"},
+    {"kind":"degradation_warning","warning":"当前已降级为基础找店，仅提供附近门店参考。尚未核验忌口、过敏原、停车与优惠券条件，不构成符合这些条件的聚餐推荐，请恢复后重新规划。","drillStopClicked":true}
+  ],
+  "limitations": ["Deterministic provider, not live-model recommendation quality.","CSS preload warnings are separate from zero console errors.","Evidence JSON was transcribed from the browser tool result after its sandbox rejected node:fs dynamic import; no browser business operation was repeated for saving the file."]
+}

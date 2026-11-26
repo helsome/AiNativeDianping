@@ -1,0 +1,15 @@
+final_run=docs/verification/runs/20261123-1019-wave1-final
+shop_101_name=Wave 1 outbox retry verified
+order_user_2002_voucher_202=663288829066608641
+order_user_2003_voucher_202=663289138304253954
+mysql_voucher_202_stock=3
+redis_voucher_202_stock=3
+redis_user_2003_order_marker=1
+redis_idempotency_recovered_order=663289138304253954
+mysql_domain_event_outbox_after_normal_publish=0
+fault_injection_event_id=f2cb9750-b9cd-42c9-8c19-bf1f2fa85784
+fault_injection_pending_row_observed=1
+mysql_domain_event_outbox_after_recovery=0
+rabbitmq_domain_events_observed=5
+rabbitmq_fault_injection_replay_observed=1
+mysql_unique_index_shape=UNIQUE(user_id,voucher_id)

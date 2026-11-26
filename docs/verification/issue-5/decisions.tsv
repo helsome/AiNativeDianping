@@ -1,0 +1,9 @@
+decision	rationale	verification
+Reserve budget atomically before provider work	Concurrent requests must not overspend user or global budgets	Real and deterministic tests cover reservation, commit, release and TTL
+Record overrun debt instead of pretending provider cost can roll back	Provider usage is irreversible once incurred	BudgetOverrunError marks run partial and records full actual cost
+Surface settlement uncertainty	Unknown commit outcome cannot be converted into business success	Run is partial with reconciliationRequired and reservation is not auto-released
+Fence proposal execution by lease owner and generation	Stale workers must not settle external writes	Claim, reclaim, execute, fail and uncertain transitions tested against PostgreSQL
+Use exact event UUID replay identity	Same UUID with changed sequence or payload is a conflict	Durable ledger integration tests pass on PostgreSQL 16
+Flush usage before terminal success	A completed run must not outrun durable usage accounting	Gateway tests await usage flush on success and all failure paths
+Isolate Langfuse failures	Observability must not replace the primary business result or error	Exporter flush/shutdown failure tests pass
+Redact credential aliases and PII	Traces must not leak phone, email, bearer/JWT or internal headers	PII redactor behavior tests pass

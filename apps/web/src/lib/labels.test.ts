@@ -1,0 +1,134 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  degradationReasonLabel,
+  dimensionLabel,
+  eventTypeLabel,
+  formatRemainingCountdown,
+  humanizeDetailText,
+  humanizeErrorMessage,
+  isAuthError,
+  isRetryableError,
+  orderStatusLabel,
+  proposalStatusMeta,
+  runStatusMeta,
+  sceneLabel,
+  strategyLabel,
+  toolLabel,
+} from './labels';
+import {
+  clearRecentRuns,
+  loadRecentRuns,
+  recordRecentRun,
+} from './recent-runs';
+
+describe('UI human-readable labels & formatting', () => {
+  it('translates strategies, scenes, tools, degradation reasons, and statuses cleanly', () => {
+    expect(strategyLabel('fast_tool_route')).toBe('极速直达');
+    expect(strategyLabel('grounded_agent_loop')).toBe('多维核验');
+    expect(strategyLabel('guarded_hitl_tx')).toBe('人工确认');
+    expect(sceneLabel('lbs.quick_find')).toBe('1km 找店');
+    expect(sceneLabel('merchant.ops_workbench')).toBe('商家诊断');
+    expect(toolLabel('dining_parse_constraints')).toBe('解析聚餐条件');
+    expect(toolLabel('shop_nearby_search')).toBe('搜索附近门店');
+    expect(degradationReasonLabel('peak_qps')).toBe('高峰限流自动触发');
+    expect(degradationReasonLabel('manual_drill')).toBe('人工演练开启');
+    expect(degradationReasonLabel(undefined)).toBe('无');
+    expect(proposalStatusMeta('effect_may_have_completed')).toEqual({
+      label: '结果待核对',
+      tone: 'warn',
+    });
+    expect(runStatusMeta('completed')).toEqual({
+      label: '已完成',
+      tone: 'success',
+    });
+    expect(eventTypeLabel('route_decided')).toBe('路由决策');
+  });
+
+  it('formats multi-day and sub-day countdowns cleanly and reports expiry', () => {
+    const now = Date.UTC(2026, 10, 25, 12, 0, 0);
+    expect(formatRemainingCountdown(now + 125_000, now)).toEqual({
+      text: '02:05',
+      expired: false,
+    });
+    expect(formatRemainingCountdown(now + 2 * 3600_000 + 61_000, now)).toEqual({
+      text: '02:01:01',
+      expired: false,
+    });
+    expect(
+      formatRemainingCountdown(now + 2 * 86_400_000 + 3600_000, now),
+    ).toEqual({
+      text: '剩 2 天 01:00:00',
+      expired: false,
+    });
+    expect(formatRemainingCountdown(now - 1000, now)).toEqual({
+      text: '已过期',
+      expired: true,
+    });
+  });
+
+  it('distinguishes auth errors from business errors and humanizes technical copy without losing specifics', () => {
+    expect(isAuthError({ status: 401 }, 'Unauthorized')).toBe(true);
+    expect(isAuthError(null, '请先登录')).toBe(true);
+    expect(isAuthError({ status: 409 }, '门店下未找到优惠券 999999')).toBe(
+      false,
+    );
+    expect(isRetryableError({ status: 503 }, 'Service unavailable')).toBe(true);
+    expect(isRetryableError({ status: 409 }, '门店下未找到优惠券 999999')).toBe(
+      false,
+    );
+    expect(
+      humanizeErrorMessage('秒杀预检未通过：stock_exhausted:秒杀库存已耗尽'),
+    ).toBe('暂无法抢购：秒杀库存已耗尽');
+    expect(humanizeErrorMessage('门店下未找到优惠券 999999')).toBe(
+      '门店下未找到优惠券 999999',
+    );
+    expect(humanizeErrorMessage('A valid bearer credential is required')).toBe(
+      '请先登录账号后再继续。',
+    );
+    expect(dimensionLabel('ugc')).toBe('探店口碑');
+    expect(dimensionLabel('voucher_rule')).toBe('券规则');
+    expect(
+      humanizeDetailText('未检索到可用的真实探店证据（shop_wiki_not_indexed）。'),
+    ).toBe('未检索到可用的真实探店证据。');
+    expect(toolLabel('dining_smart_plan_constraints')).toBe('解析聚餐条件');
+    expect(toolLabel('dining_smart_plan_voucher_quotes')).toBe('计算最优券后价');
+    expect(toolLabel('completely_unknown_internal_tool')).toBe('调用业务工具');
+    expect(orderStatusLabel(1)).toBe('待支付（已锁单，尚未付款）');
+  });
+
+  it('stores, deduplicates, isolates per user, and clears recent runs in sessionStorage', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('window', {
+      sessionStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          store.set(k, v);
+        },
+        removeItem: (k: string) => {
+          store.delete(k);
+        },
+        get length() {
+          return store.size;
+        },
+        key: (index: number) => Array.from(store.keys())[index] ?? null,
+      },
+    });
+    clearRecentRuns();
+    expect(recordRecentRun(null, { runId: '00000000-0000-4000-8000-000000000001', label: 'anon', source: 'consumer' })).toEqual([]);
+    for (let i = 1; i <= 10; i++) {
+      recordRecentRun('2001', {
+        runId: `00000000-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`,
+        sceneId: 'lbs.quick_find',
+        label: `run-${i}`,
+        source: 'consumer',
+      });
+    }
+    expect(loadRecentRuns('2002')).toEqual([]);
+    const list = loadRecentRuns('2001');
+    expect(list).toHaveLength(8);
+    expect(list[0]?.label).toBe('run-10');
+    clearRecentRuns('2001');
+    expect(loadRecentRuns('2001')).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+});

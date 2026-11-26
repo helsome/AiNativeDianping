@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "launch": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T06:43:10Z"
+    },
+    "doctor": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T06:54:47Z"
+    },
+    "driveJavaBaseline": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-24T06:43:46Z"
+    },
+    "driveAiKernel": {
+      "exitCode": 1,
+      "finishedAt": "2026-11-24T06:44:35Z"
+    },
+    "cleanup": {
+      "exitCode": 1,
+      "finishedAt": "2026-11-24T06:57:15Z"
+    }
+  }
+}

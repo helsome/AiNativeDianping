@@ -1,0 +1,81 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.hmdp:hm-dianping >------------------------
+[INFO] Building hm-dianping 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.1.0:resources (default-resources) @ hm-dianping ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] Copying 3 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ hm-dianping ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-resources-plugin:3.1.0:testResources (default-testResources) @ hm-dianping ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /workspace/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:testCompile (default-testCompile) @ hm-dianping ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.22.2:test (default-test) @ hm-dianping ---
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.pom (7.0 kB at 2.4 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/2.22.2/surefire-providers-2.22.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/2.22.2/surefire-providers-2.22.2.pom (2.5 kB at 4.1 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.pom (2.2 kB at 1.5 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.pom (2.4 kB at 3.7 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.pom (2.0 kB at 811 B/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.0.0/apiguardian-api-1.0.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apiguardian/apiguardian-api/1.0.0/apiguardian-api-1.0.0.jar (2.2 kB at 2.9 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.1.1/opentest4j-1.1.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/opentest4j/opentest4j/1.1.1/opentest4j-1.1.1.jar (7.1 kB at 16 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-commons/1.3.1/junit-platform-commons-1.3.1.jar (78 kB at 49 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/2.22.2/surefire-junit-platform-2.22.2.jar (66 kB at 38 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.3.1/junit-platform-launcher-1.3.1.jar (95 kB at 36 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/1.3.1/junit-platform-engine-1.3.1.jar (135 kB at 44 kB/s)
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.hmdp.internal.InternalServiceAuthInterceptorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.247 s - in com.hmdp.internal.InternalServiceAuthInterceptorTest
+[INFO] Running com.hmdp.config.MvcConfigTest
+05:37:58.257 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'stringRedisTemplate' of type [null] on target object [com.hmdp.config.MvcConfig@1c55f277] or target class [class com.hmdp.config.MvcConfig] to value [Mock for StringRedisTemplate, hashCode: 1574615832]
+05:37:58.266 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'internalServiceAuthInterceptor' of type [null] on target object [com.hmdp.config.MvcConfig@1c55f277] or target class [class com.hmdp.config.MvcConfig] to value [Mock for InternalServiceAuthInterceptor, hashCode: 1632789609]
+05:37:58.266 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'internalMutationAuthInterceptor' of type [null] on target object [com.hmdp.config.MvcConfig@1c55f277] or target class [class com.hmdp.config.MvcConfig] to value [Mock for InternalMutationAuthInterceptor, hashCode: 659059448]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'registrations' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistry@d5ae57e] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistry]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@423e4cbb] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@6e16b8b5] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@423e4cbb] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@6e16b8b5] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'interceptor' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@43b4fe19] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.267 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@6e16b8b5] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.268 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@43b4fe19] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.268 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@43b4fe19] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+05:37:58.268 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Getting field 'includePatterns' from target object [org.springframework.web.servlet.config.annotation.InterceptorRegistration@43b4fe19] or target class [class org.springframework.web.servlet.config.annotation.InterceptorRegistration]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in com.hmdp.config.MvcConfigTest
+[INFO] Running com.hmdp.controller.InternalContentControllerTest
+05:37:58.292 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogCommentsService' of type [null] on target object [com.hmdp.controller.InternalBlogCommentsController@35293c05] or target class [class com.hmdp.controller.InternalBlogCommentsController] to value [Mock for IBlogCommentsService, hashCode: 1644864746]
+05:37:58.319 [main] DEBUG org.springframework.test.util.ReflectionTestUtils - Setting field 'blogService' of type [null] on target object [com.hmdp.controller.InternalBlogController@236ab296] or target class [class com.hmdp.controller.InternalBlogController] to value [Mock for IBlogService, hashCode: 1552179791]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s - in com.hmdp.controller.InternalContentControllerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.683 s
+[INFO] Finished at: 2026-11-24T05:37:58Z
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,18 @@
+{
+  "wave": "Wave 3",
+  "date": "2026-11-24",
+  "outcome": "blocked",
+  "sourceCoverage": "One independent read-only source task for each of the six indexed feature files; all six returned findings and live recipes.",
+  "liveRun": "docs/verification/runs/20261124-wave3-07/",
+  "liveStatus": "Full public-path coverage is running; not yet a completed outer-loop pass.",
+  "blocker": "Product Bug #20: Feed cursor does not accumulate offsets across repeated equal-score pages. End this maintenance pass and fix in the inner loop; do not change product code as part of map maintenance.",
+  "mapDrift": [
+    "AI unmatched broker probe is order.created, because shop.updated is now subscribed.",
+    "Queue quiescence includes Java domain outbox empty plus stable queue statistics.",
+    "Auth map omits authenticated self-identifier and resendRemainingSeconds support diagnosis.",
+    "Maps omit guarded purchases, real response-loss reconciliation, social HITL, grounded dining and asynchronous governance.",
+    "Fixed phone 13800138008 is fresh only on empty verification volumes.",
+    "Governance main journey does not prove all blog/shop/voucher/replay/scheduler/forgetting branches."
+  ],
+  "next": "Fix #20 in the inner loop; retain this blocked report, then rerun maintenance reconciliation and live coverage before marking the Wave 3 outer loop complete. No commit/push/PR authorized."
+}

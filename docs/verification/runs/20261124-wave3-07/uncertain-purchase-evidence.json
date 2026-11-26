@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "method": "real Java purchase through a dedicated reverse proxy that drops exactly one response after Java finishes; no application fault header or test endpoint",
+  "userId": "2007",
+  "decision": {
+    "run": {
+      "id": "79f30cef-7bab-4063-b030-7a0495523a16",
+      "userScopeHash": "a00883795daf307046ee76543400090aa5dcc6c65487cbba970caa77a68483fc",
+      "sceneId": "seckill.guarded_buy",
+      "strategy": "guarded_hitl_tx",
+      "status": "failed",
+      "request": {
+        "input": "帮我抢门店101的秒杀券202",
+        "userId": "2007",
+        "sceneId": "seckill.guarded_buy",
+        "metadata": {
+          "shopId": "101",
+          "voucherId": "202"
+        }
+      },
+      "output": {
+        "partial": true,
+        "uncertainProposalId": "319ef999-07fa-4df5-a238-be88613c773f"
+      },
+      "errorCode": "effect_may_have_completed",
+      "errorMessage": "Java call POST /voucher-order/seckill/202 may have completed: fetch failed",
+      "executionOwner": "hitl:19e11754-6101-47b3-8d32-5d418a10e87c",
+      "executionFence": 2,
+      "createdAt": "2026-11-24T07:27:52.939Z",
+      "updatedAt": "2026-11-24T07:27:53.082Z",
+      "completedAt": "2026-11-24T07:27:53.082Z"
+    },
+    "proposalId": "319ef999-07fa-4df5-a238-be88613c773f",
+    "proposalStatus": "effect_may_have_completed",
+    "events": [
+      {
+        "eventId": "5e679544-f908-4f04-9b1d-c82bd86926bb",
+        "runId": "79f30cef-7bab-4063-b030-7a0495523a16",
+        "sequence": 18,
+        "occurredAt": "2026-11-24T07:27:53.082Z",
+        "eventType": "run.status",
+        "payload": {
+          "status": "failed"
+        }
+      },
+      {
+        "eventId": "b122baba-2b40-4507-80b4-c40c31f404e9",
+        "runId": "79f30cef-7bab-4063-b030-7a0495523a16",
+        "sequence": 19,
+        "occurredAt": "2026-11-24T07:27:53.082Z",
+        "eventType": "run.failed",
+        "payload": {
+          "code": "effect_may_have_completed",
+          "message": "Java call POST /voucher-order/seckill/202 may have completed: fetch failed",
+          "retryable": false
+        }
+      },
+      {
+        "eventId": "4ec2f88c-2f59-4b4f-82d4-ce865695cefa",
+        "runId": "79f30cef-7bab-4063-b030-7a0495523a16",
+        "sequence": 20,
+        "occurredAt": "2026-11-24T07:27:53.082Z",
+        "eventType": "run_finished",
+        "payload": {
+          "status": "failed",
+          "code": "effect_may_have_completed",
+          "message": "Java call POST /voucher-order/seckill/202 may have completed: fetch failed"
+        }
+      }
+    ]
+  },
+  "runId": "79f30cef-7bab-4063-b030-7a0495523a16",
+  "proposalId": "319ef999-07fa-4df5-a238-be88613c773f",
+  "reconciliation": {
+    "voucherId": "202",
+    "status": "confirmed",
+    "order": {
+      "orderId": "663615710437572611",
+      "voucherId": "202",
+      "status": 1,
+      "statusLabel": "未支付",
+      "createTime": "2026-11-24T07:27:53",
+      "payTime": null,
+      "useTime": null,
+      "refundTime": null
+    },
+    "message": "已查到订单 663615710437572611，当前状态：未支付。",
+    "checkedAt": "2026-11-24T07:27:53.233Z"
+  },
+  "repeatedApprovalStatus": 409,
+  "mysqlOrders": 1,
+  "stockBefore": 3,
+  "stockAfter": 2,
+  "proxy": {
+    "droppedResponses": 1
+  }
+}

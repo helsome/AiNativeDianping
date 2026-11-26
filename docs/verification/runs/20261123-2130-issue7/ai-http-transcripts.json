@@ -1,0 +1,237 @@
+{
+  "capturedAt": "2026-11-23T13:02:40Z",
+  "redaction": "verification code, user token, HMAC signature, and admin token intentionally omitted",
+  "auth": {
+    "identifier": "demo.merchant@dianping.local",
+    "codeReturned": true,
+    "tokenReturned": true,
+    "me": {
+      "success": true,
+      "data": {
+        "id": "2003",
+        "nickName": "大关商圈店长",
+        "icon": "/imgs/blogs/blog1.jpg"
+      }
+    }
+  },
+  "health": {
+    "status": "ok",
+    "service": "@dianping/ai-service",
+    "version": "0.0.0",
+    "mode": "deterministic",
+    "startedAt": "2026-11-23T12:59:36.484Z",
+    "scenes": 2,
+    "degradation": {
+      "qps": 0,
+      "degraded": false,
+      "drillActive": false,
+      "fallbackStrategy": "fast_tool_route"
+    },
+    "dependencies": {
+      "postgres": {
+        "status": "up",
+        "latencyMs": 2
+      },
+      "redis": {
+        "status": "up",
+        "latencyMs": 2
+      },
+      "rabbitmq": {
+        "status": "up",
+        "latencyMs": 2
+      },
+      "javaBridge": {
+        "status": "up",
+        "latencyMs": 3
+      }
+    }
+  },
+  "scenes": {
+    "scenes": [
+      {
+        "sceneId": "kernel.self_check",
+        "title": "Kernel Self Check",
+        "domain": "support",
+        "strategy": "fast_tool_route",
+        "modelTier": "deterministic",
+        "allowedTools": [
+          "shop_detail"
+        ],
+        "policy": {
+          "requireHitlFor": [
+            "reversible_write",
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 1,
+          "maxTokens": 512,
+          "timeoutMs": 5000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "kernel self check",
+            "内核自检"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 100
+        },
+        "hasFastPath": true,
+        "hasHitl": false,
+        "hasAsync": false,
+        "hasMultiAgent": false
+      },
+      {
+        "sceneId": "kernel.event_self_check",
+        "title": "Kernel Event Self Check",
+        "domain": "support",
+        "strategy": "async_event_pipeline",
+        "modelTier": "deterministic",
+        "allowedTools": [],
+        "policy": {
+          "requireHitlFor": [
+            "reversible_write",
+            "financial_write"
+          ],
+          "maxTurns": 1,
+          "maxToolCalls": 0,
+          "maxTokens": 256,
+          "timeoutMs": 5000
+        },
+        "memory": {
+          "recallTopK": 0,
+          "writeMode": "none"
+        },
+        "knowledge": {
+          "enabled": false,
+          "requireVersionHash": false,
+          "onMissingEvidence": "honest_gap"
+        },
+        "degradation": {
+          "triggerOnPeakQps": false,
+          "fallbackStrategy": "fast_tool_route"
+        },
+        "routing": {
+          "keywords": [
+            "kernel event self check"
+          ],
+          "estimatedCostUsd": 0,
+          "priority": 99
+        },
+        "hasFastPath": false,
+        "hasHitl": false,
+        "hasAsync": true,
+        "hasMultiAgent": false
+      }
+    ]
+  },
+  "run": {
+    "run": {
+      "id": "a39943c6-4b85-4dfc-9a43-b852a570d7b5",
+      "userScopeHash": "80d9bd11b9177a48d25a53775ccb70c0435e090928100f0226d7d9ee53cd1975",
+      "sceneId": "kernel.self_check",
+      "strategy": "fast_tool_route",
+      "status": "completed",
+      "request": {
+        "input": "101",
+        "userId": "2003",
+        "sceneId": "kernel.self_check"
+      },
+      "output": {
+        "xray": {
+          "runId": "a39943c6-4b85-4dfc-9a43-b852a570d7b5",
+          "status": "completed",
+          "sceneId": "kernel.self_check",
+          "degraded": false,
+          "strategy": "fast_tool_route",
+          "startedAt": "2026-11-23T13:02:36.035Z",
+          "turnCount": 0,
+          "completedAt": "2026-11-23T13:02:36.046Z",
+          "inputTokens": 0,
+          "routeReason": "explicit_scene:kernel.self_check",
+          "outputTokens": 0,
+          "totalCostUsd": 0,
+          "toolCallCount": 1,
+          "memoryHitCount": 0
+        },
+        "result": {
+          "result": {
+            "data": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "id": "101",
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "score": 48,
+              "images": "/imgs/shop/101.jpg",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "openHours": "10:30-21:30",
+              "createTime": "2026-11-23T12:49:19",
+              "updateTime": "2026-11-23T12:49:19"
+            },
+            "success": true
+          },
+          "summary": "Java Bridge and the fast execution kernel are available.",
+          "toolName": "shop_detail"
+        }
+      },
+      "errorCode": null,
+      "errorMessage": null,
+      "createdAt": "2026-11-23T13:02:36.033Z",
+      "updatedAt": "2026-11-23T13:02:36.047Z",
+      "completedAt": "2026-11-23T13:02:36.047Z"
+    },
+    "proposals": []
+  },
+  "xray": {
+    "runId": "a39943c6-4b85-4dfc-9a43-b852a570d7b5",
+    "sceneId": "kernel.self_check",
+    "strategy": "fast_tool_route",
+    "status": "completed",
+    "routeReason": "explicit_scene:kernel.self_check",
+    "turnCount": 0,
+    "toolCallCount": 1,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalCostUsd": 0,
+    "degraded": false,
+    "memoryHitCount": 0,
+    "startedAt": "2026-11-23T13:02:36.035Z",
+    "completedAt": "2026-11-23T13:02:36.047Z"
+  },
+  "replay": {
+    "cursor": "71dff847-72f4-4f4f-b28e-fc8008b13682",
+    "eventCountAfterCursor": 5
+  },
+  "degradation": {
+    "start": {
+      "qps": 0,
+      "degraded": true,
+      "reason": "manual_drill",
+      "drillActive": true,
+      "fallbackStrategy": "fast_tool_route"
+    },
+    "stop": {
+      "qps": 0,
+      "degraded": false,
+      "drillActive": false,
+      "fallbackStrategy": "fast_tool_route"
+    }
+  }
+}

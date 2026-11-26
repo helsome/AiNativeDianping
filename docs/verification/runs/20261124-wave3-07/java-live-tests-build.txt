@@ -1,0 +1,29 @@
+time="2026-11-24T17:00:14+08:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image ai-native-dianping-verify-java-tests:latest Building 
+ Image ai-native-dianping-verify-java-tests:latest Building 
+Sending build context to Docker daemon    117kB
+Step 1/7 : FROM maven:3.8-eclipse-temurin-8 AS build
+ ---> daa5d635ffde
+Step 2/7 : WORKDIR /workspace
+ ---> Using cache
+ ---> 5868ff1e0d60
+Step 3/7 : COPY pom.xml ./
+ ---> Using cache
+ ---> cd61f8ae667e
+Step 4/7 : RUN mvn -B dependency:go-offline -DskipTests
+ ---> Using cache
+ ---> e41422753efa
+Step 5/7 : COPY src ./src
+ ---> Using cache
+ ---> dfb553c71979
+Step 6/7 : RUN mvn -B package -DskipTests
+ ---> Using cache
+ ---> 05c5833bbd1a
+Step 7/7 : LABEL com.docker.compose.image.builder=classic
+ ---> Running in 8471f9212cd5
+ ---> Removed intermediate container 8471f9212cd5
+ ---> c746b9937fb2
+Successfully built c746b9937fb2
+Successfully tagged ai-native-dianping-verify-java-tests:latest
+ Image ai-native-dianping-verify-java-tests:latest Built 
+ Image ai-native-dianping-verify-java-tests:latest Built 

@@ -1,0 +1,44 @@
+{
+  "capturedAt": "2026-11-23T10:22:30Z",
+  "stackRun": "docs/verification/runs/20261123-1019-wave1-final",
+  "redaction": "verification codes, bearer tokens, HMAC signatures and internal shared secret are intentionally omitted",
+  "internalAuth": {
+    "unsignedShopWrite": {
+      "httpStatus": 401,
+      "body": {"success": false, "errorMsg": "missing or invalid internal signature headers"}
+    },
+    "signedShopWrite": {
+      "requestId": "81b12035-73f9-4fa3-9344-bac4c87621dd",
+      "httpStatus": 200,
+      "body": {"success": true}
+    },
+    "sameRequestIdReplay": {
+      "httpStatus": 401,
+      "body": {"success": false, "errorMsg": "replayed internal request id"}
+    }
+  },
+  "longIds": {
+    "shopTypeListIdsAreStrings": true,
+    "orderIdsAreStrings": true,
+    "eventAggregateIdsAreStrings": true
+  },
+  "seckillIdempotency": {
+    "userId": "2003",
+    "voucherId": "202",
+    "firstOrderId": "663289138304253954",
+    "sameKeyRetryOrderId": "663289138304253954",
+    "mysqlOrderPersisted": true,
+    "redisIdempotencyResultDeletedBeforeRecovery": true,
+    "authoritativeRecoveryOrderId": "663289138304253954"
+  },
+  "domainEventOutboxFaultInjection": {
+    "rabbitmqStoppedOnlyInDedicatedComposeProject": true,
+    "businessResponse": {"httpStatus": 200, "body": {"success": true}},
+    "requestId": "6cd11617-5aaf-4dc0-968c-2d690ff42c34",
+    "stableEventId": "f2cb9750-b9cd-42c9-8c19-bf1f2fa85784",
+    "pendingRowObservedWhileBrokerDown": true,
+    "rabbitmqRecoveredHealthy": true,
+    "sameEventObservedAfterReplay": true,
+    "outboxCountAfterReplay": 0
+  }
+}

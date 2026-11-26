@@ -1,0 +1,13 @@
+rabbitmq_scope=ai-native-dianping-verify/rabbitmq
+rabbitmq_stopped=true
+business_http_status=200
+business_response_success=true
+request_id=6cd11617-5aaf-4dc0-968c-2d690ff42c34
+pending_event_id=f2cb9750-b9cd-42c9-8c19-bf1f2fa85784
+pending_routing_key=shop.updated
+pending_row_observed=true
+rabbitmq_restarted=true
+rabbitmq_health_after_restart=healthy
+same_event_id_observed_in_audit_queue=true
+outbox_count_after_replay=0
+java_log_evidence=Connection refused while broker was down; Published 1 pending domain event(s) after recovery

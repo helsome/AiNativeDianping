@@ -1,0 +1,4 @@
+dianping-java-1  | 2026-11-23 06:56:34.121  INFO 1 --- [           main] com.hmdp.config.StartupWarmupRunner      : Startup warmup complete: geoShops=20, activeSeckillVouchers=2
+dianping-java-1  | 2026-11-23 06:57:03.223  INFO 1 --- [io-8081-exec-10] com.hmdp.rebbitmq.MQSender               : 发送消息{"id":663236679573700609,"userId":2002,"voucherId":202}
+dianping-java-1  | 2026-11-23 06:57:03.238  INFO 1 --- [ntContainer#0-2] com.hmdp.rebbitmq.MQReceiver             : 接收到消息: {"id":663236679573700609,"userId":2002,"voucherId":202}
+dianping-java-1  | 2026-11-23 06:57:03.252  INFO 1 --- [ntContainer#0-2] com.hmdp.rebbitmq.MQReceiver             : 扣减库存

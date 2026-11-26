@@ -1,0 +1,4 @@
+ Container ai-native-dianping-verify-dianping-java-1 Recreate 
+ Container ai-native-dianping-verify-dianping-java-1 Recreated 
+ Container ai-native-dianping-verify-dianping-java-1 Starting 
+ Container ai-native-dianping-verify-dianping-java-1 Started 

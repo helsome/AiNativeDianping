@@ -1,0 +1,9 @@
+$ pnpm -r typecheck
+apps/web typecheck$ tsc --noEmit
+packages/contracts typecheck$ tsc --noEmit
+apps/web typecheck: Done
+packages/contracts typecheck: Done
+packages/ai-core typecheck$ tsc --noEmit
+packages/ai-core typecheck: Done
+apps/ai-service typecheck$ tsc --noEmit
+apps/ai-service typecheck: Done

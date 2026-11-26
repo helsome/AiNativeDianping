@@ -1,0 +1,7 @@
+status=build_timeout_preserved
+acceptance=false
+failed_phase=launch
+failure=Background launch stopped at 600000ms while npm install --global pnpm@12.3.4 was running in the AI Docker build. Java image build succeeded; no application stack was started.
+resource_check=No dedicated Compose project containers remained; the exact reported build container no longer existed after termination.
+next=Remove unnecessary --no-cache from the verification build so Docker can reuse unchanged dependency layers; retain logical-source fingerprint labeling and image validation. Retry in a new evidence directory with a longer background time limit.
+git=uncommitted; no commit/push/PR.

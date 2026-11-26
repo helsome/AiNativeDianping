@@ -1,0 +1,11 @@
+8eb06276fe2b21cfc27d0ec987dfb5ac99987ea4ec416715abb3f0b62c7b9df9  .agents/skills/verify-dianping/SKILL.md
+0fa368c1b47f123e5a8eec6c1e72c9ff4014f380df77b36fdb934aa824cd2184  .agents/skills/verify-dianping/features/README.md
+376522a96f8934140de2bb9c65c7be88696f93ccbbe5c5c34349f6ed3b833427  .agents/skills/verify-dianping/features/auth-and-rate-limit.md
+5106e8f19e8cb9ddb35f0fab71cbc474bcd951c5c7a38fe4ca02768a2fa0fd37  .agents/skills/verify-dianping/features/lbs-shop-geo.md
+d34222270727b789f694a050039ac4402fb1028b01425f573265b760ff4a8005  .agents/skills/verify-dianping/features/seckill-voucher.md
+fd453d29344833df14fa011c2edbadf8beb9e81b9f93e4316631e26a0488f053  .agents/skills/verify-dianping/features/sign-and-feed.md
+e88f290800429423c17510cfed8d394ce42ffadcded8593566811d163b417777  .agents/skills/verify-dianping/scripts/cleanup.sh
+49888d82f9f5982e65ba172de0c6ecc228085654963edcbb29a7037690edb1e2  .agents/skills/verify-dianping/scripts/doctor.sh
+2684c63ea4091d943ccb79a417f4a1ba655171b6bc48b5c528d427c59e0729e6  .agents/skills/verify-dianping/scripts/drive-java-baseline.sh
+bde564ea97856d2689ed56b812423c911e192a229def67184d67b6f969f88550  .agents/skills/verify-dianping/scripts/launch.sh
+a2f036d4c3f84a54a65203567227dcfcceea80036536bc7fedca53dc44712ddf  .agents/skills/verify-dianping/scripts/lib.sh

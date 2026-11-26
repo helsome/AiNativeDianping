@@ -1,0 +1,10 @@
+$ vitest run --passWithNoTests
+
+ RUN  v5.1.1 /Users/helson/AiNativeDianping/apps/ai-service
+
+
+ Test Files  9 passed | 1 skipped (10)
+      Tests  62 passed | 1 skipped (63)
+   Start at  12:30:23
+   Duration  2.80s (import 71%, transform 24%, tests 5%, worker 1%)
+

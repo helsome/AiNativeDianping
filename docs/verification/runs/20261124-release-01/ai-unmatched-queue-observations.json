@@ -1,0 +1,64 @@
+{
+  "baseline": {
+    "name": "dianping.ai.events",
+    "messages": 0,
+    "messagesReady": 0,
+    "messagesUnacknowledged": 0,
+    "consumers": 1,
+    "stats": {
+      "publish": 5,
+      "deliver": 6,
+      "ack": 5,
+      "redeliver": 0
+    }
+  },
+  "final": {
+    "name": "dianping.ai.events",
+    "messages": 0,
+    "messagesReady": 0,
+    "messagesUnacknowledged": 0,
+    "consumers": 1,
+    "stats": {
+      "publish": 6,
+      "deliver": 7,
+      "ack": 5,
+      "redeliver": 0
+    }
+  },
+  "delta": {
+    "messages": 0,
+    "messagesReady": 0,
+    "messagesUnacknowledged": 0,
+    "publish": 1,
+    "deliver": 1,
+    "ack": 0,
+    "redeliver": 0
+  },
+  "dlqBaseline": {
+    "name": "dianping.ai.events.dlq",
+    "messages": 1,
+    "messagesReady": 1,
+    "messagesUnacknowledged": 0,
+    "consumers": 0,
+    "stats": {
+      "publish": 0,
+      "deliver": 0,
+      "ack": 0,
+      "redeliver": 4
+    }
+  },
+  "dlqFinal": {
+    "name": "dianping.ai.events.dlq",
+    "messages": 2,
+    "messagesReady": 2,
+    "messagesUnacknowledged": 0,
+    "consumers": 0,
+    "stats": {
+      "publish": 0,
+      "deliver": 0,
+      "ack": 0,
+      "redeliver": 11
+    }
+  },
+  "matchingDlqEvents": 1
+}

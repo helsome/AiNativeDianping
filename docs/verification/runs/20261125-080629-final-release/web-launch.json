@@ -1,0 +1,9 @@
+{
+  "sourceSha256": "9c5ded56aa3154c2d361e5959c24276f3fcd6c151c97f96fbccee022853ba51b",
+  "image": "sha256:391b81b85ca65864f05250ce8a20ab5b898c6a9346ae82c94b826a1bb8668761",
+  "health": {
+    "status": "ok",
+    "service": "web"
+  },
+  "status": "passed"
+}

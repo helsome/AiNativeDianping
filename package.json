@@ -1,0 +1,26 @@
+{
+  "name": "ai-native-dianping",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "eval:deterministic": "pnpm --filter @dianping/ai-service exec tsx ../../scripts/run-eval.ts",
+    "eval:live": "pnpm --filter @dianping/ai-service exec tsx ../../scripts/run-eval.ts --live",
+    "eval:self-test": "pnpm --filter @dianping/ai-service exec tsx ../../scripts/run-eval.ts --no-db --self-test",
+    "bench:seckill-degrade": "node scripts/load-test/seckill-degrade.mjs",
+    "format": "prettier --write \"{apps/ai-service,apps/web,packages}/**/*.{ts,tsx,json}\" \"infra/**/*.{json,yaml,yml}\" \"*.{json,yaml,yml}\"",
+    "format:check": "prettier --check \"{apps/ai-service,apps/web,packages}/**/*.{ts,tsx,json}\" \"infra/**/*.{json,yaml,yml}\" \"*.{json,yaml,yml}\""
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.1"
+  }
+}

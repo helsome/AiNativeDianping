@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-11-23T06:10:54Z",
+  "emptyCache": {
+    "key": "cache:shop:999999",
+    "exists": 1,
+    "stringLength": 0,
+    "ttlSeconds": 120
+  },
+  "geo": {
+    "returnedCount": 10,
+    "firstShop": {
+      "id": "101",
+      "name": "运河里杭帮菜",
+      "distanceMeters": 0.1409
+    }
+  },
+  "seckill": {
+    "mysql": {
+      "orderId": "663220547676536833",
+      "orderCount": 1,
+      "voucherId": 202,
+      "stock": 4
+    },
+    "redis": {
+      "stock": 4,
+      "user2002OrderMarker": 1
+    },
+    "rabbitmq": {
+      "queue": "seckillQueue",
+      "messages": 0,
+      "consumers": 10,
+      "publish": 1,
+      "deliver": 1,
+      "ack": 1
+    },
+    "restartProof": {
+      "serviceHealth": "healthy",
+      "redisStockBeforeRestart": 4,
+      "redisStockAfterRestart": 4,
+      "mysqlStock": 4,
+      "warmupLog": "Startup warmup complete: geoShops=20, activeSeckillVouchers=2",
+      "preserved": true
+    }
+  }
+}

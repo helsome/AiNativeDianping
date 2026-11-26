@@ -1,0 +1,868 @@
+{
+  "status": "passed",
+  "runs": [
+    {
+      "runId": "92703c61-6ace-4dc2-96fa-5d46d09f090f",
+      "elapsedMs": 78.906625,
+      "sceneId": "lbs.quick_find",
+      "result": {
+        "result": {
+          "kind": "shop_ranking_card",
+          "rows": [
+            {
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "shopId": "101",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "scoreRaw": 48,
+              "openHours": "10:30-21:30",
+              "distanceMeters": 0.1409,
+              "scoreOutOfFive": 4.8
+            },
+            {
+              "area": "拱宸桥/上塘",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "sold": 2160,
+              "shopId": "2",
+              "typeId": "1",
+              "address": "上塘路1035号（中国工商银行旁）",
+              "avgPrice": 85,
+              "comments": 1460,
+              "scoreRaw": 46,
+              "openHours": "11:30-03:00",
+              "distanceMeters": 152.6416,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "浅草屋寿司（运河上街店）",
+              "sold": 2406,
+              "shopId": "8",
+              "typeId": "1",
+              "address": "拱墅区金华路80号运河上街B1",
+              "avgPrice": 88,
+              "comments": 1206,
+              "scoreRaw": 46,
+              "openHours": " 11:00-21:30",
+              "distanceMeters": 987.3129,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "sold": 2763,
+              "shopId": "9",
+              "typeId": "1",
+              "address": "台州路2号运河上街购物中心F5",
+              "avgPrice": 101,
+              "comments": 1363,
+              "scoreRaw": 44,
+              "openHours": "11:00-21:30",
+              "distanceMeters": 985.3472,
+              "scoreOutOfFive": 4.4
+            }
+          ],
+          "query": {
+            "area": null,
+            "size": 5,
+            "sortBy": "score",
+            "typeId": "1",
+            "current": 1,
+            "keyword": null,
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "maxPrice": null,
+            "minPrice": null,
+            "minScore": null,
+            "radiusMeters": 1000,
+            "typeIdSource": "broad_food_default"
+          },
+          "total": 4,
+          "source": "java:/shop/search",
+          "sceneId": "lbs.quick_find",
+          "rowCount": 4,
+          "hasResults": true,
+          "emptyReason": null,
+          "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+        },
+        "summary": "在杭州拱宸桥演示商圈（默认定位）半径 1000 米内按评分排序找到 4 家店铺：运河里杭帮菜（4.8 分，0 米）、蔡馬洪涛烤肉·老北京铜锅涮羊肉（4.6 分，153 米）、浅草屋寿司（运河上街店）（4.6 分，987 米）、羊老三羊蝎子牛仔排北派炭火锅(运河上街店)（4.4 分，985 米）。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "lbs_quick_find_search"
+      },
+      "xray": {
+        "runId": "92703c61-6ace-4dc2-96fa-5d46d09f090f",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:找附近,附近,1公里,评分最高",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.161Z",
+        "completedAt": "2026-11-24T05:14:03.228Z"
+      }
+    },
+    {
+      "runId": "e636de6a-b513-4c7a-adc5-307c4c8331bd",
+      "elapsedMs": 29.567458999999985,
+      "sceneId": "lbs.quick_find",
+      "result": {
+        "result": {
+          "kind": "shop_ranking_card",
+          "rows": [
+            {
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "shopId": "101",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "scoreRaw": 48,
+              "openHours": "10:30-21:30",
+              "distanceMeters": 0.1409,
+              "scoreOutOfFive": 4.8
+            },
+            {
+              "area": "拱宸桥/上塘",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "sold": 2160,
+              "shopId": "2",
+              "typeId": "1",
+              "address": "上塘路1035号（中国工商银行旁）",
+              "avgPrice": 85,
+              "comments": 1460,
+              "scoreRaw": 46,
+              "openHours": "11:30-03:00",
+              "distanceMeters": 152.6416,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "浅草屋寿司（运河上街店）",
+              "sold": 2406,
+              "shopId": "8",
+              "typeId": "1",
+              "address": "拱墅区金华路80号运河上街B1",
+              "avgPrice": 88,
+              "comments": 1206,
+              "scoreRaw": 46,
+              "openHours": " 11:00-21:30",
+              "distanceMeters": 987.3129,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "sold": 2763,
+              "shopId": "9",
+              "typeId": "1",
+              "address": "台州路2号运河上街购物中心F5",
+              "avgPrice": 101,
+              "comments": 1363,
+              "scoreRaw": 44,
+              "openHours": "11:00-21:30",
+              "distanceMeters": 985.3472,
+              "scoreOutOfFive": 4.4
+            }
+          ],
+          "query": {
+            "area": null,
+            "size": 5,
+            "sortBy": "score",
+            "typeId": "1",
+            "current": 1,
+            "keyword": null,
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "maxPrice": null,
+            "minPrice": null,
+            "minScore": null,
+            "radiusMeters": 1000,
+            "typeIdSource": "broad_food_default"
+          },
+          "total": 4,
+          "source": "java:/shop/search",
+          "sceneId": "lbs.quick_find",
+          "rowCount": 4,
+          "hasResults": true,
+          "emptyReason": null,
+          "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+        },
+        "summary": "在杭州拱宸桥演示商圈（默认定位）半径 1000 米内按评分排序找到 4 家店铺：运河里杭帮菜（4.8 分，0 米）、蔡馬洪涛烤肉·老北京铜锅涮羊肉（4.6 分，153 米）、浅草屋寿司（运河上街店）（4.6 分，987 米）、羊老三羊蝎子牛仔排北派炭火锅(运河上街店)（4.4 分，985 米）。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "lbs_quick_find_search"
+      },
+      "xray": {
+        "runId": "e636de6a-b513-4c7a-adc5-307c4c8331bd",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:找附近,附近,1公里,评分最高",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.256Z",
+        "completedAt": "2026-11-24T05:14:03.277Z"
+      }
+    },
+    {
+      "runId": "50b80aea-d76c-4a40-895d-a6a026f02b00",
+      "elapsedMs": 25.653541999999987,
+      "sceneId": "lbs.quick_find",
+      "result": {
+        "result": {
+          "kind": "shop_ranking_card",
+          "rows": [
+            {
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "shopId": "101",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "scoreRaw": 48,
+              "openHours": "10:30-21:30",
+              "distanceMeters": 0.1409,
+              "scoreOutOfFive": 4.8
+            },
+            {
+              "area": "拱宸桥/上塘",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "sold": 2160,
+              "shopId": "2",
+              "typeId": "1",
+              "address": "上塘路1035号（中国工商银行旁）",
+              "avgPrice": 85,
+              "comments": 1460,
+              "scoreRaw": 46,
+              "openHours": "11:30-03:00",
+              "distanceMeters": 152.6416,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "浅草屋寿司（运河上街店）",
+              "sold": 2406,
+              "shopId": "8",
+              "typeId": "1",
+              "address": "拱墅区金华路80号运河上街B1",
+              "avgPrice": 88,
+              "comments": 1206,
+              "scoreRaw": 46,
+              "openHours": " 11:00-21:30",
+              "distanceMeters": 987.3129,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "sold": 2763,
+              "shopId": "9",
+              "typeId": "1",
+              "address": "台州路2号运河上街购物中心F5",
+              "avgPrice": 101,
+              "comments": 1363,
+              "scoreRaw": 44,
+              "openHours": "11:00-21:30",
+              "distanceMeters": 985.3472,
+              "scoreOutOfFive": 4.4
+            }
+          ],
+          "query": {
+            "area": null,
+            "size": 5,
+            "sortBy": "score",
+            "typeId": "1",
+            "current": 1,
+            "keyword": null,
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "maxPrice": null,
+            "minPrice": null,
+            "minScore": null,
+            "radiusMeters": 1000,
+            "typeIdSource": "broad_food_default"
+          },
+          "total": 4,
+          "source": "java:/shop/search",
+          "sceneId": "lbs.quick_find",
+          "rowCount": 4,
+          "hasResults": true,
+          "emptyReason": null,
+          "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+        },
+        "summary": "在杭州拱宸桥演示商圈（默认定位）半径 1000 米内按评分排序找到 4 家店铺：运河里杭帮菜（4.8 分，0 米）、蔡馬洪涛烤肉·老北京铜锅涮羊肉（4.6 分，153 米）、浅草屋寿司（运河上街店）（4.6 分，987 米）、羊老三羊蝎子牛仔排北派炭火锅(运河上街店)（4.4 分，985 米）。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "lbs_quick_find_search"
+      },
+      "xray": {
+        "runId": "50b80aea-d76c-4a40-895d-a6a026f02b00",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:找附近,附近,1公里,评分最高",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.301Z",
+        "completedAt": "2026-11-24T05:14:03.318Z"
+      }
+    },
+    {
+      "runId": "e345360f-db35-479f-886e-ffb63c344e69",
+      "elapsedMs": 24.547000000000025,
+      "sceneId": "lbs.quick_find",
+      "result": {
+        "result": {
+          "kind": "shop_ranking_card",
+          "rows": [
+            {
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "shopId": "101",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "scoreRaw": 48,
+              "openHours": "10:30-21:30",
+              "distanceMeters": 0.1409,
+              "scoreOutOfFive": 4.8
+            },
+            {
+              "area": "拱宸桥/上塘",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "sold": 2160,
+              "shopId": "2",
+              "typeId": "1",
+              "address": "上塘路1035号（中国工商银行旁）",
+              "avgPrice": 85,
+              "comments": 1460,
+              "scoreRaw": 46,
+              "openHours": "11:30-03:00",
+              "distanceMeters": 152.6416,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "浅草屋寿司（运河上街店）",
+              "sold": 2406,
+              "shopId": "8",
+              "typeId": "1",
+              "address": "拱墅区金华路80号运河上街B1",
+              "avgPrice": 88,
+              "comments": 1206,
+              "scoreRaw": 46,
+              "openHours": " 11:00-21:30",
+              "distanceMeters": 987.3129,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "sold": 2763,
+              "shopId": "9",
+              "typeId": "1",
+              "address": "台州路2号运河上街购物中心F5",
+              "avgPrice": 101,
+              "comments": 1363,
+              "scoreRaw": 44,
+              "openHours": "11:00-21:30",
+              "distanceMeters": 985.3472,
+              "scoreOutOfFive": 4.4
+            }
+          ],
+          "query": {
+            "area": null,
+            "size": 5,
+            "sortBy": "score",
+            "typeId": "1",
+            "current": 1,
+            "keyword": null,
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "maxPrice": null,
+            "minPrice": null,
+            "minScore": null,
+            "radiusMeters": 1000,
+            "typeIdSource": "broad_food_default"
+          },
+          "total": 4,
+          "source": "java:/shop/search",
+          "sceneId": "lbs.quick_find",
+          "rowCount": 4,
+          "hasResults": true,
+          "emptyReason": null,
+          "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+        },
+        "summary": "在杭州拱宸桥演示商圈（默认定位）半径 1000 米内按评分排序找到 4 家店铺：运河里杭帮菜（4.8 分，0 米）、蔡馬洪涛烤肉·老北京铜锅涮羊肉（4.6 分，153 米）、浅草屋寿司（运河上街店）（4.6 分，987 米）、羊老三羊蝎子牛仔排北派炭火锅(运河上街店)（4.4 分，985 米）。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "lbs_quick_find_search"
+      },
+      "xray": {
+        "runId": "e345360f-db35-479f-886e-ffb63c344e69",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:找附近,附近,1公里,评分最高",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.336Z",
+        "completedAt": "2026-11-24T05:14:03.352Z"
+      }
+    },
+    {
+      "runId": "79830f8a-0f70-4508-a230-0c520237d87b",
+      "elapsedMs": 25.925333000000023,
+      "sceneId": "lbs.quick_find",
+      "result": {
+        "result": {
+          "kind": "shop_ranking_card",
+          "rows": [
+            {
+              "area": "运河上街",
+              "name": "运河里杭帮菜",
+              "sold": 1820,
+              "shopId": "101",
+              "typeId": "1",
+              "address": "台州路18号",
+              "avgPrice": 96,
+              "comments": 428,
+              "scoreRaw": 48,
+              "openHours": "10:30-21:30",
+              "distanceMeters": 0.1409,
+              "scoreOutOfFive": 4.8
+            },
+            {
+              "area": "拱宸桥/上塘",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "sold": 2160,
+              "shopId": "2",
+              "typeId": "1",
+              "address": "上塘路1035号（中国工商银行旁）",
+              "avgPrice": 85,
+              "comments": 1460,
+              "scoreRaw": 46,
+              "openHours": "11:30-03:00",
+              "distanceMeters": 152.6416,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "浅草屋寿司（运河上街店）",
+              "sold": 2406,
+              "shopId": "8",
+              "typeId": "1",
+              "address": "拱墅区金华路80号运河上街B1",
+              "avgPrice": 88,
+              "comments": 1206,
+              "scoreRaw": 46,
+              "openHours": " 11:00-21:30",
+              "distanceMeters": 987.3129,
+              "scoreOutOfFive": 4.6
+            },
+            {
+              "area": "运河上街",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "sold": 2763,
+              "shopId": "9",
+              "typeId": "1",
+              "address": "台州路2号运河上街购物中心F5",
+              "avgPrice": 101,
+              "comments": 1363,
+              "scoreRaw": 44,
+              "openHours": "11:00-21:30",
+              "distanceMeters": 985.3472,
+              "scoreOutOfFive": 4.4
+            }
+          ],
+          "query": {
+            "area": null,
+            "size": 5,
+            "sortBy": "score",
+            "typeId": "1",
+            "current": 1,
+            "keyword": null,
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "maxPrice": null,
+            "minPrice": null,
+            "minScore": null,
+            "radiusMeters": 1000,
+            "typeIdSource": "broad_food_default"
+          },
+          "total": 4,
+          "source": "java:/shop/search",
+          "sceneId": "lbs.quick_find",
+          "rowCount": 4,
+          "hasResults": true,
+          "emptyReason": null,
+          "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+        },
+        "summary": "在杭州拱宸桥演示商圈（默认定位）半径 1000 米内按评分排序找到 4 家店铺：运河里杭帮菜（4.8 分，0 米）、蔡馬洪涛烤肉·老北京铜锅涮羊肉（4.6 分，153 米）、浅草屋寿司（运河上街店）（4.6 分，987 米）、羊老三羊蝎子牛仔排北派炭火锅(运河上街店)（4.4 分，985 米）。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "lbs_quick_find_search"
+      },
+      "xray": {
+        "runId": "79830f8a-0f70-4508-a230-0c520237d87b",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:找附近,附近,1公里,评分最高",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.372Z",
+        "completedAt": "2026-11-24T05:14:03.390Z"
+      }
+    },
+    {
+      "runId": "893cfef9-b528-40e7-bbe4-bdd5014ca9d5",
+      "elapsedMs": 26.43683299999998,
+      "sceneId": "lbs.quick_find",
+      "result": {
+        "result": {
+          "kind": "shop_ranking_card",
+          "rows": [],
+          "query": {
+            "area": "陆家嘴",
+            "size": 3,
+            "sortBy": "sold",
+            "typeId": "1",
+            "current": 1,
+            "keyword": "咖啡",
+            "location": {
+              "x": 121.5057,
+              "y": 31.2397,
+              "area": "陆家嘴",
+              "label": "陆家嘴（命名商圈）",
+              "source": "named_area"
+            },
+            "maxPrice": 100,
+            "minPrice": null,
+            "minScore": null,
+            "radiusMeters": 2000,
+            "typeIdSource": "broad_food_default"
+          },
+          "total": 0,
+          "source": "java:/shop/search",
+          "sceneId": "lbs.quick_find",
+          "rowCount": 0,
+          "hasResults": false,
+          "emptyReason": "在陆家嘴（命名商圈）半径 2000 米内没有找到满足条件的店铺（关键词：咖啡；人均：不限-100；评分≥不限）。",
+          "defaultLocationNotice": null
+        },
+        "summary": "在陆家嘴（命名商圈）半径 2000 米内没有找到满足条件的店铺（关键词：咖啡；人均：不限-100；评分≥不限）。",
+        "toolName": "lbs_quick_find_search"
+      },
+      "xray": {
+        "runId": "893cfef9-b528-40e7-bbe4-bdd5014ca9d5",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:咖啡,咖啡馆,人均,销量前",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.419Z",
+        "completedAt": "2026-11-24T05:14:03.434Z"
+      }
+    },
+    {
+      "runId": "cc25c2d0-e275-4cdd-9dfc-143cbc0566b2",
+      "elapsedMs": 46.32287500000001,
+      "sceneId": "growth.daily_checkin",
+      "result": {
+        "result": {
+          "kind": "checkin_streak_card",
+          "sign": {
+            "requestSucceeded": true,
+            "idempotentReplaySafe": true
+          },
+          "memory": {
+            "reason": null,
+            "status": "empty",
+            "hitCount": 0,
+            "appliedPreference": null
+          },
+          "streak": {
+            "days": 1,
+            "scope": "current_month",
+            "reason": null,
+            "status": "ok"
+          },
+          "profile": {
+            "city": null,
+            "level": null,
+            "reason": "用户资料不存在",
+            "status": "missing",
+            "userId": "2004",
+            "credits": null,
+            "available": false
+          },
+          "sceneId": "growth.daily_checkin",
+          "milestone": {
+            "schedule": [
+              3,
+              7,
+              14,
+              21,
+              30
+            ],
+            "completed": false,
+            "targetDays": 3,
+            "progressDays": 1,
+            "remainingDays": 2
+          },
+          "suggestions": {
+            "rows": [
+              {
+                "area": "运河上街",
+                "name": "运河里杭帮菜",
+                "shopId": "101",
+                "avgPrice": 96,
+                "distanceMeters": 0.1409,
+                "scoreOutOfFive": 4.8
+              },
+              {
+                "area": "运河上街",
+                "name": "新白鹿餐厅(运河上街店)",
+                "shopId": "3",
+                "avgPrice": 61,
+                "distanceMeters": 1030.7197,
+                "scoreOutOfFive": 4.7
+              },
+              {
+                "area": "拱宸桥/上塘",
+                "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+                "shopId": "2",
+                "avgPrice": 85,
+                "distanceMeters": 152.6416,
+                "scoreOutOfFive": 4.6
+              }
+            ],
+            "total": 6,
+            "reason": null,
+            "status": "ok",
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+          },
+          "todaySigned": true
+        },
+        "summary": "今日签到成功；本月已连续签到 1 天；距 3 天里程碑还差 2 天；附近推荐：运河里杭帮菜、新白鹿餐厅(运河上街店)、蔡馬洪涛烤肉·老北京铜锅涮羊肉。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "growth_daily_checkin"
+      },
+      "xray": {
+        "runId": "cc25c2d0-e275-4cdd-9dfc-143cbc0566b2",
+        "sceneId": "growth.daily_checkin",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:签个到,连签",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.493Z",
+        "completedAt": "2026-11-24T05:14:03.530Z"
+      }
+    },
+    {
+      "runId": "add4842a-c393-49e4-bb49-78a82f53eaec",
+      "elapsedMs": 37.32600000000002,
+      "sceneId": "growth.daily_checkin",
+      "result": {
+        "result": {
+          "kind": "checkin_streak_card",
+          "sign": {
+            "requestSucceeded": true,
+            "idempotentReplaySafe": true
+          },
+          "memory": {
+            "reason": null,
+            "status": "empty",
+            "hitCount": 0,
+            "appliedPreference": null
+          },
+          "streak": {
+            "days": 1,
+            "scope": "current_month",
+            "reason": null,
+            "status": "ok"
+          },
+          "profile": {
+            "city": null,
+            "level": null,
+            "reason": "用户资料不存在",
+            "status": "missing",
+            "userId": "2004",
+            "credits": null,
+            "available": false
+          },
+          "sceneId": "growth.daily_checkin",
+          "milestone": {
+            "schedule": [
+              3,
+              7,
+              14,
+              21,
+              30
+            ],
+            "completed": false,
+            "targetDays": 3,
+            "progressDays": 1,
+            "remainingDays": 2
+          },
+          "suggestions": {
+            "rows": [
+              {
+                "area": "运河上街",
+                "name": "运河里杭帮菜",
+                "shopId": "101",
+                "avgPrice": 96,
+                "distanceMeters": 0.1409,
+                "scoreOutOfFive": 4.8
+              },
+              {
+                "area": "运河上街",
+                "name": "新白鹿餐厅(运河上街店)",
+                "shopId": "3",
+                "avgPrice": 61,
+                "distanceMeters": 1030.7197,
+                "scoreOutOfFive": 4.7
+              },
+              {
+                "area": "拱宸桥/上塘",
+                "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+                "shopId": "2",
+                "avgPrice": 85,
+                "distanceMeters": 152.6416,
+                "scoreOutOfFive": 4.6
+              }
+            ],
+            "total": 6,
+            "reason": null,
+            "status": "ok",
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "area": null,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default"
+            },
+            "defaultLocationNotice": "当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。"
+          },
+          "todaySigned": true
+        },
+        "summary": "今日签到成功；本月已连续签到 1 天；距 3 天里程碑还差 2 天；附近推荐：运河里杭帮菜、新白鹿餐厅(运河上街店)、蔡馬洪涛烤肉·老北京铜锅涮羊肉。当前按默认演示商圈坐标（x=120.15012, y=30.3341）计算，可切换为实际定位。",
+        "toolName": "growth_daily_checkin"
+      },
+      "xray": {
+        "runId": "add4842a-c393-49e4-bb49-78a82f53eaec",
+        "sceneId": "growth.daily_checkin",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:签个到,连签",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-24T05:14:03.582Z",
+        "completedAt": "2026-11-24T05:14:03.611Z"
+      }
+    }
+  ],
+  "latencyClaim": "Five serial authenticated SSE requests with nonempty 1km search results; each under 600ms in the local deterministic stack. Includes HTTP, identity validation and durable run execution; excludes login and later X-Ray reads. No production-load or speedup claim.",
+  "userId": "2004",
+  "latency": {
+    "samplesMs": [
+      78.906625,
+      29.567458999999985,
+      25.653541999999987,
+      24.547000000000025,
+      25.925333000000023
+    ],
+    "medianMs": 25.925333000000023,
+    "minMs": 24.547000000000025,
+    "maxMs": 78.906625,
+    "failures": 0,
+    "thresholdMs": 600,
+    "allUnderThreshold": true
+  },
+  "bitmap": {
+    "key": "sign:2004:202611",
+    "offset": 23,
+    "before": "0",
+    "after": "1"
+  },
+  "streak": {
+    "before": 0,
+    "after": 1,
+    "repeatedDayCount": 1
+  }
+}

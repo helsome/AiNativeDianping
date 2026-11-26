@@ -1,0 +1,25 @@
+{
+  "finalStatus": "passed",
+  "checks": {
+    "javaDeterministicTests": 0,
+    "javaSpringContextTests": 0,
+    "contractsTests": 0,
+    "contractsTypecheck": 0,
+    "workspaceTypecheck": 0,
+    "workspaceDeterministicTests": 0,
+    "workspaceFormatCheck": 0,
+    "gitDiffCheck": 0,
+    "integratedLaunch": 0,
+    "integratedDoctor": 0,
+    "integratedJavaBaseline": 0,
+    "internalHmacLiveChecks": 0,
+    "seckillIdempotencyRecovery": 0,
+    "domainEventOutboxFaultInjection": 0
+  },
+  "failedRunsRetainedForDiagnosis": [
+    "docs/verification/runs/20261123-1004-wave1-final",
+    "docs/verification/runs/20261123-1010-wave1-final",
+    "docs/verification/runs/20261123-1016-wave1-final"
+  ],
+  "finalRun": "docs/verification/runs/20261123-1019-wave1-final"
+}

@@ -1,0 +1,144 @@
+{
+  "startedAt": "2026-11-25T08:17:31.648Z",
+  "finishedAt": "2026-11-25T08:17:51.856Z",
+  "status": "passed",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpFailures": [],
+  "unexpectedRequestFailures": [],
+  "expectedRequestCancellations": [
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/xray/api/runs/61f1e29a-b19a-4dfb-8147-056581f82ef5/events",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://127.0.0.1:3000/api/consumer/runs",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "journeys": [
+    {
+      "kind": "merchant_pending",
+      "runId": "6fac16bf-9b1b-4e01-8575-ec8ac3867fda",
+      "roles": 4,
+      "approvalDisabled": true
+    },
+    {
+      "kind": "merchant_executed",
+      "voucherId": "207",
+      "status": "executed"
+    },
+    {
+      "kind": "xray_deep_link",
+      "runId": "61f1e29a-b19a-4dfb-8147-056581f82ef5",
+      "strategy": "multi_agent_orchestrator",
+      "status": "completed",
+      "turns": 8,
+      "tools": 10
+    },
+    {
+      "kind": "comparison",
+      "fast": {
+        "strategy": "fast_tool_route",
+        "status": "completed"
+      },
+      "deep": {
+        "strategy": "grounded_agent_loop",
+        "status": "completed"
+      }
+    },
+    {
+      "kind": "desktop_fast",
+      "screenshot": "browser-desktop-fast.png"
+    },
+    {
+      "kind": "desktop_dining",
+      "citations": 12,
+      "screenshot": "browser-desktop-dining.png"
+    },
+    {
+      "kind": "original_note",
+      "url": "http://127.0.0.1:3000/notes/107",
+      "source": "原文编号 #107\n·\n查看关联门店 #101 →"
+    },
+    {
+      "kind": "desktop_purchase",
+      "voucherId": "207",
+      "orderId": "663999633269194758",
+      "status": "unpaid",
+      "receipt": "confirmed persisted"
+    },
+    {
+      "kind": "business_failure_visible",
+      "message": "门店下未找到优惠券 999999"
+    },
+    {
+      "kind": "desktop_layout",
+      "width": 1280,
+      "scrollWidth": 1280
+    },
+    {
+      "kind": "mobile_checkin",
+      "width": 390,
+      "scrollWidth": 390,
+      "screenshot": "browser-mobile-checkin.png"
+    },
+    {
+      "kind": "degradation_warning",
+      "warning": "当前已降级为基础找店，仅提供附近门店参考。尚未核验忌口、过敏原、停车与优惠券条件，不构成符合这些条件的聚餐推荐，请恢复后重新规划。",
+      "drillStopClicked": true
+    }
+  ],
+  "uxChecks": {
+    "merchantAutoPreselect": "当前门店：Mamala(杭州远洋乐堤港店) · 丽水路66号远洋乐堤港商城2期1层B115号",
+    "merchantRejectRefocus": true,
+    "xrayChineseLabelsAndRecentRuns": true,
+    "xrayReplayPastHitlPause": true,
+    "consumerAutoResumeFeedAfterLogin": true,
+    "shopToggleCollapse": true,
+    "twoStepClearConfirmed": true,
+    "noLoginButtonOnBusinessError": true,
+    "logoutClearsAiDrawerState": true,
+    "aiDrawer401AutoResume": true
+  },
+  "limitations": [
+    "Deterministic provider, not live-model recommendation quality.",
+    "Frame timings are sampled via requestAnimationFrame inside headless Chromium under local verification load."
+  ]
+}

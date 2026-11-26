@@ -1,0 +1,12 @@
+{
+  "finalStatus": "passed",
+  "checks": {
+    "memoryDeterministicTests": 0,
+    "memoryPostgresTests": 0,
+    "knowledgeTests": 0,
+    "aiCoreTypecheck": 0,
+    "workspaceFormatCheck": 0,
+    "gitDiffCheck": 0
+  },
+  "tests": {"memoryPostgresPassed": 11, "fullAiCorePostgresPassed": 169, "skipped": 0}
+}

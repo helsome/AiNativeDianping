@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-11-23T06:12:00Z",
+  "redaction": "verification codes and bearer tokens intentionally omitted",
+  "login": {
+    "email": {
+      "identifier": "demo.publisher@dianping.local",
+      "codeReturned": true,
+      "tokenReturned": true,
+      "me": {
+        "success": true,
+        "data": {
+          "id": 2001,
+          "nickName": "运河探店主理人",
+          "icon": "/imgs/icons/kkjtbcr.jpg"
+        }
+      }
+    },
+    "phone": {
+      "identifier": "13800138000",
+      "codeReturned": true,
+      "tokenReturned": true,
+      "me": {
+        "success": true,
+        "data": {
+          "id": 2002,
+          "nickName": "周末觅食搭子",
+          "icon": "/imgs/icons/user5-icon.png"
+        }
+      }
+    }
+  },
+  "sign": {
+    "before": {"success": true, "data": 1},
+    "write": {"success": true},
+    "after": {"success": true, "data": 1}
+  },
+  "feed": {
+    "created": {"success": true, "data": 105},
+    "returnedBlogIds": [105, 104],
+    "minTime": 1795413235633,
+    "offset": 1
+  },
+  "seckillBranches": {
+    "missingConfig": {"success": false, "errorMsg": "秒杀配置不存在"},
+    "notStarted": {"success": false, "errorMsg": "秒杀尚未开始"},
+    "ended": {"success": false, "errorMsg": "秒杀已经结束"},
+    "duplicateOrder": {"success": false, "errorMsg": "该用户重复下单"}
+  },
+  "logout": {
+    "follower": {"success": true},
+    "oldTokenMe": {"httpStatus": 401, "body": ""},
+    "redisTokenExists": 0,
+    "publisher": {"success": true}
+  }
+}

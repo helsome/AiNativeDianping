@@ -16,4 +16,10 @@ public interface IVoucherOrderService extends IService<VoucherOrder> {
 
     Result seckillVoucher(Long voucherId);
 
+    Result seckillVoucher(Long voucherId, String idempotencyKey);
+
+    Result queryOrder(Long orderId);
+
+    Result queryMyOrders(Integer current, Integer size, Integer status);
+
 }

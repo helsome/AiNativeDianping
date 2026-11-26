@@ -1,0 +1,17 @@
+Issue #6 Memory and Knowledge verification
+checked_at_utc=2026-11-23T10:22:30Z
+postgres_version=16.16
+command=AI_LEDGER_DATABASE_URL=<redacted> pnpm --filter @dianping/ai-core test
+memory_postgres_tests=11 passed
+full_ai_core_postgres_run=169 passed, 0 skipped
+postgres_parameter_typing=passed after explicit $8::timestamptz binding
+confirmed_memory=authoritative and immutable
+stage_then_confirm=merged fields confirmed
+confirm_then_stage=new implicit extraction ignored
+remote_operation_fencing=passed
+cross_kind_memory_mutex=passed
+active_fact_partial_unique_index=ai_memory_staging_active_content_idx
+mem0_delivery=at-least-once with stable operation_id and idempotency-key
+weknora_local_cas=atomic
+weknora_remote_cas=server response must prove expected revision and hash
+knowledge_evidence_gap=explicit unavailable result when no matching evidence

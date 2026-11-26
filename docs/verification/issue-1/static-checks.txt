@@ -1,0 +1,36 @@
+Issue #1 final static verification
+Timestamp (UTC): 2026-11-23T04:39:22Z
+Implementation binding: docs/verification/issue-1/implementation-sha256.txt (all entries OK)
+
+$ pnpm install --frozen-lockfile --offline
+Scope: all 5 workspace projects
+Lockfile is up to date
+pnpm: 12.3.4
+exit: 0
+
+$ pnpm -r typecheck
+apps/web: passed
+apps/ai-service: passed
+packages/ai-core: passed
+packages/contracts: passed
+exit: 0
+
+$ pnpm -r test
+packages/contracts: 1 file passed, 13 tests passed
+packages/ai-core: no test files (scaffold uses --passWithNoTests)
+apps/ai-service: no test files (scaffold uses --passWithNoTests)
+apps/web: no test files (scaffold uses --passWithNoTests)
+exit: 0
+
+$ pnpm format:check
+All matched files use Prettier code style!
+exit: 0
+
+$ docker --context colima-ainative-dianping compose --env-file .env.example -f infra/docker-compose.yml config --quiet
+exit: 0
+
+$ git diff --check
+exit: 0
+
+$ jq empty docs/verification/issue-1/doctor.json docs/verification/issue-1/exit-codes.json
+exit: 0

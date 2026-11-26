@@ -1,0 +1,21 @@
+{
+  "name": "@dianping/ai-service",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@dianping/ai-core": "workspace:*",
+    "@dianping/contracts": "workspace:*",
+    "amqplib": "0.10.9",
+    "hono": "4.13.20",
+    "tsx": "4.20.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/amqplib": "0.10.7"
+  }
+}

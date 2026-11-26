@@ -1,8 +1,11 @@
 package com.hmdp.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -30,16 +33,19 @@ public class VoucherOrder implements Serializable {
      * 主键
      */
     @TableId(value = "id", type = IdType.INPUT)
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /**
      * 下单的用户id
      */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
 
     /**
      * 购买的代金券id
      */
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long voucherId;
 
     /**
@@ -51,6 +57,12 @@ public class VoucherOrder implements Serializable {
      * 订单状态，1：未支付；2：已支付；3：已核销；4：已取消；5：退款中；6：已退款
      */
     private Integer status;
+
+    /**
+     * 触发下单的 HTTP request id。只随秒杀消息传递，用于领域事件关联，不写入数据库。
+     */
+    @TableField(exist = false)
+    private String requestId;
 
     /**
      * 下单时间

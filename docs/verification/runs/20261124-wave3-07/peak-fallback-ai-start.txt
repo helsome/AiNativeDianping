@@ -1,0 +1,4 @@
+ Container ai-native-dianping-verify-ai-service-1 Recreate 
+ Container ai-native-dianping-verify-ai-service-1 Recreated 
+ Container ai-native-dianping-verify-ai-service-1 Starting 
+ Container ai-native-dianping-verify-ai-service-1 Started 

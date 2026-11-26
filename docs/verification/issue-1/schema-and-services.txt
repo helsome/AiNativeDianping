@@ -1,0 +1,44 @@
+Issue #1 final live schema and service verification
+Timestamp (UTC): 2026-11-23T04:39:22Z
+Docker context: colima-ainative-dianping
+Compose project: ai-native-dianping
+Initialization: fresh project volumes
+Implementation binding: docs/verification/issue-1/implementation-sha256.txt (all entries OK)
+
+Compose health and loopback publication:
+- mysql mysql:8.4: running, healthy, 127.0.0.1:3306
+- redis redis:7.4-alpine: running, healthy, 127.0.0.1:6379
+- rabbitmq rabbitmq:3.13-management: running, healthy, 127.0.0.1:5672 and 127.0.0.1:15672
+- postgres postgres:16-alpine: running, healthy, 127.0.0.1:5432
+
+MySQL hmdp:
+table_count=11
+tables=tb_blog,tb_blog_comments,tb_follow,tb_seckill_voucher,tb_shop,tb_shop_type,tb_sign,tb_user,tb_user_info,tb_voucher,tb_voucher_order
+tb_shop=14
+tb_user=1005
+tb_voucher=1
+tb_seckill_voucher=0
+Note: seckill voucher seed and Redis stock warmup are intentionally owned by Issue #2.
+
+PostgreSQL dianping_ai:
+table_count=7
+tables=ai_action_proposals,ai_eval_runs,ai_event_dedup,ai_memory_staging,ai_run_events,ai_runs,ai_usage_ledger
+run_event_event_id=uuid:NO
+unique_indexes=ai_action_proposals_idempotency_key_key,ai_action_proposals_pkey,ai_eval_runs_pkey,ai_event_dedup_pkey,ai_memory_staging_active_content_idx,ai_memory_staging_pkey,ai_run_events_event_id_key,ai_run_events_pkey,ai_run_events_run_id_sequence_key,ai_runs_pkey,ai_usage_ledger_pkey,ai_usage_ledger_run_id_turn_key
+
+Redis:
+PONG
+
+RabbitMQ:
+node_ping=success
+rabbitmq_version=3.13.7
+amqp_listener=5672
+management_listener=15672
+management_api=success
+
+Loopback TCP reachability:
+3306=open
+6379=open
+5672=open
+15672=open
+5432=open

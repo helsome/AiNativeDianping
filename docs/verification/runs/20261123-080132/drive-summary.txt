@@ -1,0 +1,4 @@
+status=passed
+order_id=663253915277459457
+created_blog_id=104
+journeys=auth,geo,empty-cache,sign,feed,seckill,logout

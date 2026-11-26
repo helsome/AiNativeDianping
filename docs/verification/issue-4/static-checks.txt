@@ -1,0 +1,20 @@
+Issue #4 final checks
+checked_at_utc=2026-11-23T10:22:30Z
+java_deterministic_tests=162 passed, 0 failures, 0 errors, 0 skipped
+java_spring_context_tests=3 passed, 0 failures, 0 errors, 0 skipped
+java_total_tests=165 passed
+java_build=BUILD SUCCESS
+java_main_sources_compiled=102
+java_test_sources_compiled=30
+contracts_tests=30 passed
+contracts_typecheck=passed
+workspace_typecheck=passed
+workspace_deterministic_tests=passed (contracts 30; ai-core 136; PostgreSQL-only 33 skipped in this command)
+ai_core_real_postgres_tests=169 passed, 0 skipped
+workspace_format_check=passed
+git_diff_check=passed
+compose_image_build=passed
+integrated_launch=passed
+integrated_doctor=passed
+integrated_java_baseline=passed
+final_java_image=sha256:a35a4c177b7128b40bf77f2064a6f501fe528a0e7b19ffe5db9a718e55ea33b2

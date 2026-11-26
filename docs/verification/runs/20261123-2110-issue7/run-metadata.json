@@ -1,0 +1,7 @@
+{
+  "startedAt": "2026-11-23T12:11:57Z",
+  "dockerContext": "colima-ainative-dianping",
+  "composeProject": "ai-native-dianping-verify",
+  "composeFile": "/Users/helson/AiNativeDianping/infra/docker-compose.yml",
+  "envFile": "/Users/helson/AiNativeDianping/.env.example"
+}

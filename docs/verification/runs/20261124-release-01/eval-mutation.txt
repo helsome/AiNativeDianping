@@ -1,0 +1,2 @@
+$ pnpm --filter @dianping/ai-service exec tsx ../../scripts/run-eval.ts --no-db --self-test
+Physical risk mutation self-test: PASS (baseline green, mutant red with one actual fixture effect, restoration green)

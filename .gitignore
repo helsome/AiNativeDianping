@@ -12,6 +12,7 @@
 
 # Node / TypeScript / Next.js
 node_modules/
+.pnpm-store/
 dist/
 build/
 .next/
@@ -32,3 +33,4 @@ data/
 *.db
 *.db-shm
 *.db-wal
+.playwright-mcp/

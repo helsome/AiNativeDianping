@@ -1,0 +1,10 @@
+status=failed_preserved
+acceptance=false
+passed_phases=launch,doctor,driveJavaBaseline,driveAiKernel,driveFastScenes,driveTransactionSocial
+support=Grounded execution now completes with zero budgets, but Java's original diagnosis omitted the one-minute ZSET resend interval and the answer incorrectly claimed immediate resend was allowed.
+internal_reads=Unsigned requests rejected; signed existing blog/comment returned 200 Result; missing records returned 404 Result.
+ugc_partial=Benign comment 105 updated Wiki hash and duplicate delivery added no effect steps. Spam comment 106 reached status=1 in MySQL. Driver then failed while looking for a transient outbox row already removed after confirmed publication; this is not complete governance acceptance.
+fixes_pending_live=Added resendRemainingSeconds based on ZSET and active ban TTLs, propagated through shared contract and support tool/provider; 18 targeted Java tests and 28 targeted TS tests passed. Driver now finds original broker-consumed payload in durable PostgreSQL dedup. Wiki CAS mutation rebases sources on every retry; concurrency regressions passed but are not in this snapshot.
+resources=Cleanup removed dedicated project containers/volumes/networks; returned 1 as expected for incomplete Wave3 proof.
+evidence=Initial support failure and original exit codes preserved separately. No evidence deleted.
+git=uncommitted; no commit/push/PR; issues remain open.

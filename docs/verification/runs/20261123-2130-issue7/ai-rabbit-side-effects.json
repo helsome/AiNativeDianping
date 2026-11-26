@@ -1,0 +1,23 @@
+{
+  "firstPublish": {
+    "routed": true
+  },
+  "duplicatePublish": {
+    "routed": true
+  },
+  "postgresDedup": {
+    "status": "processed",
+    "attemptCount": 0,
+    "rows": 1
+  },
+  "queue": {
+    "name": "dianping.ai.events",
+    "messages": 0,
+    "consumers": 1,
+    "publish": 8,
+    "deliver": 20078,
+    "ackBefore": 4,
+    "ackAfter": 6,
+    "ackDelta": 2
+  }
+}

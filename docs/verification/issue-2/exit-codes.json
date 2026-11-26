@@ -1,0 +1,26 @@
+{
+  "finalStatus": "passed",
+  "checks": {
+    "initialMavenTestIsolatedNetwork": {
+      "exitCode": 1,
+      "expectedFinal": false,
+      "diagnosis": "test harness container could not reach Redis at its default localhost address"
+    },
+    "finalMavenTestComposeNetwork": {
+      "exitCode": 0,
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "javaImageBuild": {"exitCode": 0},
+    "composeConfig": {"exitCode": 0},
+    "formatCheck": {"exitCode": 0},
+    "gitDiffCheck": {"exitCode": 0},
+    "doctor": {"exitCode": 0},
+    "realUserJourneys": {"exitCode": 0},
+    "restartStockPreservation": {"exitCode": 0},
+    "implementationManifestVerification": {"exitCode": 0},
+    "cleanup": {"exitCode": 0}
+  }
+}

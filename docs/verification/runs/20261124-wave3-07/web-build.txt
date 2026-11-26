@@ -1,0 +1,253 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  472.1kB
+Step 1/19 : FROM node:24-alpine
+ ---> 116b800c3754
+Step 2/19 : RUN npm install --global pnpm@12.3.4
+ ---> Using cache
+ ---> 9fed97d9eaa4
+Step 3/19 : WORKDIR /workspace
+ ---> Using cache
+ ---> 8af61b6d928e
+Step 4/19 : COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+ ---> Using cache
+ ---> bbbfe25afeb8
+Step 5/19 : COPY apps/web/package.json apps/web/package.json
+ ---> a761bc373ed8
+Step 6/19 : COPY apps/ai-service/package.json apps/ai-service/package.json
+ ---> 5ebf5ee480eb
+Step 7/19 : COPY packages/ai-core/package.json packages/ai-core/package.json
+ ---> 5d6dd82fedde
+Step 8/19 : COPY packages/contracts/package.json packages/contracts/package.json
+ ---> 9bdb11fdc77c
+Step 9/19 : RUN pnpm install --frozen-lockfile
+ ---> Running in 05afe62857f9
+Scope: all 5 workspace projects
+? Verifying lockfile against supply-chain policies (411 entries)...
+Progress: resolved 294, reused 0, downloaded 1, added 0
+Progress: resolved 294, reused 0, downloaded 23, added 0
+[WARN] Tarball download average speed 8 KiB/s (size 9 KiB) is below 50 KiB/s: https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz (GET)
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: /root/.local/share/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+[WARN] Tarball download average speed 1 KiB/s (size 1 KiB) is below 50 KiB/s: https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz (GET)
+Downloading @img/sharp-libvips-linuxmusl-arm64@1.3.4: 0.00 B/8.52 MB
+[WARN] Tarball download average speed 29 KiB/s (size 30 KiB) is below 50 KiB/s: https://registry.npmjs.org/node-fetch/-/node-fetch-3.3.2.tgz (GET)
+[WARN] Tarball download average speed 29 KiB/s (size 54 KiB) is below 50 KiB/s: https://registry.npmjs.org/@langfuse/otel/-/otel-6.1.1.tgz (GET)
+[WARN] Tarball download average speed 16 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.1.1.tgz (GET)
+Progress: resolved 294, reused 0, downloaded 79, added 64
+[WARN] Tarball download average speed 6 KiB/s (size 10 KiB) is below 50 KiB/s: https://registry.npmjs.org/@stablelib/base64/-/base64-1.0.1.tgz (GET)
+[WARN] Tarball download average speed 12 KiB/s (size 36 KiB) is below 50 KiB/s: https://registry.npmjs.org/json-schema-typed/-/json-schema-typed-8.0.2.tgz (GET)
+[WARN] Tarball download average speed 13 KiB/s (size 29 KiB) is below 50 KiB/s: https://registry.npmjs.org/chai/-/chai-6.3.0.tgz (GET)
+Downloading @typescript/typescript-linux-arm64@7.0.2: 0.00 B/8.90 MB
+[WARN] Tarball download average speed 32 KiB/s (size 32 KiB) is below 50 KiB/s: https://registry.npmjs.org/semver/-/semver-7.8.6.tgz (GET)
+[WARN] Tarball download average speed 38 KiB/s (size 63 KiB) is below 50 KiB/s: https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.23.tgz (GET)
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 0.00 B/8.35 MB
+[WARN] Tarball download average speed 44 KiB/s (size 89 KiB) is below 50 KiB/s: https://registry.npmjs.org/@opentelemetry/sdk-trace/-/sdk-trace-2.12.1.tgz (GET)
+[WARN] Tarball download average speed 34 KiB/s (size 85 KiB) is below 50 KiB/s: https://registry.npmjs.org/amqplib/-/amqplib-0.10.9.tgz (GET)
+[WARN] Tarball download average speed 30 KiB/s (size 34 KiB) is below 50 KiB/s: https://registry.npmjs.org/ws/-/ws-8.23.0.tgz (GET)
+[WARN] Tarball download average speed 1 KiB/s (size 6 KiB) is below 50 KiB/s: https://registry.npmjs.org/type-is/-/type-is-2.1.0.tgz (GET)
+[WARN] Tarball download average speed 15 KiB/s (size 17 KiB) is below 50 KiB/s: https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz (GET)
+Downloading @next/swc-linux-arm64-musl@16.4.6: 0.00 B/32.13 MB
+[WARN] Tarball download average speed 7 KiB/s (size 8 KiB) is below 50 KiB/s: https://registry.npmjs.org/cookie/-/cookie-0.7.2.tgz (GET)
+Update available! 12.3.4 → 12.23.0.
+Changelog: https://pnpm.io/v/12.23.0
+To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+[WARN] Tarball download average speed 13 KiB/s (size 50 KiB) is below 50 KiB/s: https://registry.npmjs.org/@earendil-works/pi-telemetry/-/pi-telemetry-1.6.0.tgz (GET)
+[WARN] Tarball download average speed 17 KiB/s (size 18 KiB) is below 50 KiB/s: https://registry.npmjs.org/ts-algebra/-/ts-algebra-2.0.0.tgz (GET)
+Downloading next@16.4.6: 0.00 B/43.66 MB
+[WARN] Tarball download average speed 36 KiB/s (size 49 KiB) is below 50 KiB/s: https://registry.npmjs.org/jose/-/jose-6.2.18.tgz (GET)
+[WARN] Tarball download average speed 9 KiB/s (size 69 KiB) is below 50 KiB/s: https://registry.npmjs.org/@opentelemetry/core/-/core-2.12.1.tgz (GET)
+[WARN] Tarball download average speed 1 KiB/s (size 1 KiB) is below 50 KiB/s: https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz (GET)
+[WARN] Tarball download average speed 10 KiB/s (size 38 KiB) is below 50 KiB/s: https://registry.npmjs.org/pg-protocol/-/pg-protocol-1.16.1.tgz (GET)
+Progress: resolved 294, reused 0, downloaded 281, added 256
+[WARN] Tarball download average speed 39 KiB/s (size 123 KiB) is below 50 KiB/s: https://registry.npmjs.org/@opentelemetry/api/-/api-1.9.0.tgz (GET)
+Progress: resolved 294, reused 0, downloaded 283, added 256
+Downloading @img/sharp-libvips-linuxmusl-arm64@1.3.4: 8.31 MB/8.52 MB
+Downloading next@16.4.6: 7.74 MB/43.66 MB
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 2.91 MB/8.35 MB
+[WARN] Tarball download average speed 7 KiB/s (size 83 KiB) is below 50 KiB/s: https://registry.npmjs.org/ip-address/-/ip-address-10.7.6.tgz (GET)
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 3.39 MB/8.35 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 237.56 kB/32.13 MB
+Downloading next@16.4.6: 15.34 MB/43.66 MB
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 4.24 MB/8.35 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 303.10 kB/32.13 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 3.61 MB/8.90 MB
+Downloading next@16.4.6: 21.19 MB/43.66 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 4.07 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 450.56 kB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 499.71 kB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 548.86 kB/32.13 MB
+Downloading next@16.4.6: 28.98 MB/43.66 MB
+[WARN] Request took 22534ms: https://registry.npmjs.org/react-dom
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 6.93 MB/8.35 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 5.00 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 811.00 kB/32.13 MB
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 7.71 MB/8.35 MB
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 7.89 MB/8.35 MB
+Downloading @rolldown/binding-linux-arm64-musl@1.2.19: 8.09 MB/8.35 MB
+[WARN] Request took 28777ms: https://registry.npmjs.org/typescript
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.12 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.20 MB/32.13 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 6.17 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.44 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.58 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.71 MB/32.13 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 6.70 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.94 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.10 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.25 MB/32.13 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 7.32 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.54 MB/32.13 MB
+[WARN] Request took 44951ms: https://registry.npmjs.org/next
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.82 MB/32.13 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 7.76 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 3.22 MB/32.13 MB
+[WARN] Request took 18114ms: https://registry.npmjs.org/typescript
+✓ Lockfile passes supply-chain policies (411 entries in 58.9s)
+Lockfile is up to date, resolution step is skipped
+Downloading @typescript/typescript-linux-arm64@7.0.2: 8.04 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 3.98 MB/32.13 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 8.33 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 4.67 MB/32.13 MB
+[WARN] GET https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz error (Failed to fetch https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz: error decoding response body: request or response body error: operation timed out) — 1
+Will retry in 10s. 1 retries left.
+Downloading @next/swc-linux-arm64-musl@16.4.6: 5.49 MB/32.13 MB
+[WARN] GET https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz error (Failed to fetch https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz: error decoding response body: request or response body error: operation timed out) — 1
+Will retry in 10s. 1 retries left.
+Downloading @next/swc-linux-arm64-musl@16.4.6: 6.22 MB/32.13 MB
+[WARN] GET https://registry.npmjs.org/@next/swc-linux-arm64-musl/-/swc-linux-arm64-musl-16.4.6.tgz error (Failed to fetch https://registry.npmjs.org/@next/swc-linux-arm64-musl/-/swc-linux-arm64-musl-16.4.6.tgz: error decoding response body: request or response body error: operation timed out) — 1
+Will retry in 10s. 1 retries left.
+Downloading @typescript/typescript-linux-arm64@7.0.2: 608.00 B/8.90 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 400.84 kB/8.90 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 2.82 MB/8.90 MB
+Downloading @typescript/typescript-linux-arm64@7.0.2: 7.14 MB/8.90 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 256.47 kB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 552.96 kB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 831.48 kB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.01 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.19 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.32 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.33 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.47 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.56 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.63 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.78 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 1.91 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.12 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.42 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.63 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 2.90 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 3.08 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 3.37 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 3.63 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 3.96 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 4.63 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 5.02 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 5.84 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 6.43 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 7.64 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 8.17 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 8.94 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 10.38 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 11.36 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 12.61 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 13.57 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 15.31 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 16.49 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 18.39 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 19.83 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 21.64 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 24.88 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 26.75 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 29.68 MB/32.13 MB
+Downloading @next/swc-linux-arm64-musl@16.4.6: 32.13 MB/32.13 MB, done
+Packages: +294
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 294, reused 0, downloaded 294, added 294, done
+.../esbuild@0.25.12/node_modules/esbuild postinstall$ node install.js
+.../node_modules/protobufjs postinstall$ node scripts/postinstall
+.../node_modules/protobufjs postinstall: Done
+.../node_modules/@google/genai preinstall$ echo 'preinstall: no-op'
+.../node_modules/@google/genai preinstall: preinstall: no-op
+.../node_modules/@google/genai preinstall: Done
+.../esbuild@0.25.12/node_modules/esbuild postinstall: Done
+
+devDependencies:
++ @types/node 26.6.6
++ prettier 3.10.1
++ typescript 7.0.2
++ vitest 5.1.1
+
+Done in 2m 8.6s using pnpm v12.3.4
+ ---> Removed intermediate container 05afe62857f9
+ ---> 908ef4ead1ee
+Step 10/19 : COPY apps/web apps/web
+ ---> 15fa1a1937a5
+Step 11/19 : COPY apps/ai-service apps/ai-service
+ ---> 3e021f4f74b8
+Step 12/19 : COPY packages/ai-core packages/ai-core
+ ---> d0d72b156c7c
+Step 13/19 : COPY packages/contracts packages/contracts
+ ---> 464faa153df5
+Step 14/19 : ENV NEXT_TELEMETRY_DISABLED=1
+ ---> Running in 4955f8612783
+ ---> Removed intermediate container 4955f8612783
+ ---> 005b695a40ad
+Step 15/19 : RUN pnpm --filter @dianping/web build
+ ---> Running in 4e2ad758f082
+[91m$ next build --webpack
+[0m▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.ts took 13ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.5s
+  Running TypeScript ...
+  Finished TypeScript in 382ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/8) ...
+  Generating static pages using 3 workers (2/8) 
+  Generating static pages using 3 workers (4/8) 
+  Generating static pages using 3 workers (6/8) 
+✓ Generating static pages using 3 workers (8/8) in 194ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/consumer/[...path]
+├ ƒ /health
+├ ○ /icon.svg
+├ ○ /merchant
+├ ○ /mobile
+├ ƒ /notes/[id]
+├ ○ /xray
+└ ƒ /xray/api/[...path]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+ ---> Removed intermediate container 4e2ad758f082
+ ---> e77b7e6c2765
+Step 16/19 : ENV NODE_ENV=production
+ ---> Running in d6de8da1a23c
+ ---> Removed intermediate container d6de8da1a23c
+ ---> 9e8607c14a43
+Step 17/19 : EXPOSE 3000
+ ---> Running in c14efef8657f
+ ---> Removed intermediate container c14efef8657f
+ ---> 785d1d46318f
+Step 18/19 : CMD ["pnpm", "--filter", "@dianping/web", "exec", "next", "start", "--hostname", "0.0.0.0", "--port", "3000"]
+ ---> Running in 3561dfc75faa
+ ---> Removed intermediate container 3561dfc75faa
+ ---> 5648135b35d0
+Step 19/19 : LABEL dev.dianping.source-sha256=5e8c032f699c0f3e2a292e2a47922db1103fb4b88d5ecb6767dfc8dd47b6ca96
+ ---> Running in 2a1cd7532e22
+ ---> Removed intermediate container 2a1cd7532e22
+ ---> 3fe0b4d3f121
+Successfully built 3fe0b4d3f121
+Successfully tagged ai-native-dianping-verify-web:latest

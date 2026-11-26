@@ -1,0 +1,371 @@
+{
+  "redaction": "tokens, verification codes, HMAC signatures, Rabbit credentials, and admin secrets omitted",
+  "duplicateDelivery": {
+    "firstPublish": {
+      "routed": true
+    },
+    "duplicatePublish": {
+      "routed": true
+    },
+    "asyncRuns": [
+      {
+        "runId": "49c2e225-bfa6-4188-b176-1cea0b129508",
+        "status": "completed",
+        "outcome": "processed",
+        "errorCode": null
+      },
+      {
+        "runId": "86d25c98-2c0d-46ef-ac4f-2eeede9f1adf",
+        "status": "completed",
+        "outcome": "duplicate",
+        "errorCode": null
+      }
+    ],
+    "postgresDedup": {
+      "status": "processed",
+      "attemptCount": 0,
+      "processedAt": "2026-11-24T09:09:00.446011+00:00",
+      "rows": 1
+    },
+    "observableProcessWitness": {
+      "processedRunCount": 1,
+      "duplicateRunCount": 1,
+      "dedupRowCount": 1,
+      "durableHandlerEffect": {
+        "rows": 1,
+        "eventType": "kernel.self_check"
+      }
+    },
+    "mainQueue": {
+      "baseline": {
+        "name": "dianping.ai.events",
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "consumers": 1,
+        "stats": {
+          "publish": 4,
+          "deliver": 4,
+          "ack": 3,
+          "redeliver": 0
+        }
+      },
+      "final": {
+        "name": "dianping.ai.events",
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "consumers": 1,
+        "stats": {
+          "publish": 5,
+          "deliver": 6,
+          "ack": 5,
+          "redeliver": 0
+        }
+      },
+      "delta": {
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "publish": 1,
+        "deliver": 2,
+        "ack": 2,
+        "redeliver": 0
+      }
+    },
+    "dlq": {
+      "baseline": {
+        "name": "dianping.ai.events.dlq",
+        "messages": 1,
+        "messagesReady": 1,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 0,
+          "deliver": 0,
+          "ack": 0,
+          "redeliver": 0
+        }
+      },
+      "final": {
+        "name": "dianping.ai.events.dlq",
+        "messages": 1,
+        "messagesReady": 1,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 0,
+          "deliver": 0,
+          "ack": 0,
+          "redeliver": 3
+        }
+      },
+      "delta": {
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "publish": 0,
+        "deliver": 0,
+        "ack": 0,
+        "redeliver": 3
+      },
+      "matchingEventMessages": 0
+    }
+  },
+  "unmatchedEvent": {
+    "eventId": "4dfb1439-06ac-46be-b9a5-64f0f52ce8b0",
+    "publish": {
+      "routed": true
+    },
+    "postgres": {
+      "runCount": 0,
+      "dedupCount": 0
+    },
+    "mainQueue": {
+      "baseline": {
+        "name": "dianping.ai.events",
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "consumers": 1,
+        "stats": {
+          "publish": 5,
+          "deliver": 6,
+          "ack": 5,
+          "redeliver": 0
+        }
+      },
+      "final": {
+        "name": "dianping.ai.events",
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "consumers": 1,
+        "stats": {
+          "publish": 6,
+          "deliver": 7,
+          "ack": 5,
+          "redeliver": 0
+        }
+      },
+      "delta": {
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "publish": 1,
+        "deliver": 1,
+        "ack": 0,
+        "redeliver": 0
+      }
+    },
+    "dlq": {
+      "baseline": {
+        "name": "dianping.ai.events.dlq",
+        "messages": 1,
+        "messagesReady": 1,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 0,
+          "deliver": 0,
+          "ack": 0,
+          "redeliver": 4
+        }
+      },
+      "final": {
+        "name": "dianping.ai.events.dlq",
+        "messages": 2,
+        "messagesReady": 2,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 0,
+          "deliver": 0,
+          "ack": 0,
+          "redeliver": 11
+        }
+      },
+      "delta": {
+        "messages": 1,
+        "messagesReady": 1,
+        "messagesUnacknowledged": 0,
+        "publish": 0,
+        "deliver": 0,
+        "ack": 0,
+        "redeliver": 7
+      },
+      "matchingEventMessages": 1
+    }
+  },
+  "crashLeaseReclaim": {
+    "eventId": "7a522d9b-b140-4ecb-98ec-46a512586ab4",
+    "method": "targeted_postgres_barrier_then_sigkill_and_broker_redelivery",
+    "publish": {
+      "routed": true
+    },
+    "beforeCrash": {
+      "ledger": {
+        "status": "processing",
+        "attemptCount": 0,
+        "leaseExpiresAt": "2026-11-24T09:10:15.514264+00:00",
+        "effectRows": 1,
+        "hasClaimToken": true
+      },
+      "asyncRuns": [
+        {
+          "runId": "353bb318-aa32-4e52-9a8d-63a0a023959a",
+          "status": "running",
+          "outcome": null,
+          "errorCode": null
+        }
+      ],
+      "queue": {
+        "name": "dianping.ai.events",
+        "messages": 1,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 1,
+        "consumers": 1,
+        "stats": {
+          "publish": 7,
+          "deliver": 8,
+          "ack": 5,
+          "redeliver": 0
+        }
+      }
+    },
+    "afterCrash": {
+      "queue": {
+        "name": "dianping.ai.events",
+        "messages": 1,
+        "messagesReady": 1,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 7,
+          "deliver": 8,
+          "ack": 5,
+          "redeliver": 0
+        }
+      },
+      "expiredClaim": {
+        "status": "processing",
+        "attemptCount": 0,
+        "leaseExpired": true,
+        "hasClaimToken": true
+      },
+      "artificialBarrierCancellation": {
+        "cancelledStatements": 1
+      }
+    },
+    "restartPolicy": "unless-stopped",
+    "asyncRuns": [
+      {
+        "runId": "353bb318-aa32-4e52-9a8d-63a0a023959a",
+        "status": "failed",
+        "outcome": null,
+        "errorCode": "run_recovered_after_restart"
+      },
+      {
+        "runId": "ea8057a0-c968-4e02-99ea-e5a1ee6536f6",
+        "status": "completed",
+        "outcome": "processed",
+        "errorCode": null
+      }
+    ],
+    "finalLedgerState": {
+      "status": "processed",
+      "attemptCount": 0,
+      "claimToken": null,
+      "processedAt": "2026-11-24T09:10:21.43262+00:00",
+      "rows": 1
+    },
+    "staleClaimantUpdate": {
+      "updatedRows": 0,
+      "code": "event_claim_lost",
+      "method": "PostgresEventDedupStore.succeed"
+    },
+    "replacementClaim": {
+      "status": "processing",
+      "tokenReplaced": true,
+      "attemptCount": 0
+    },
+    "durableHandlerEffect": {
+      "rows": 1,
+      "eventType": "kernel.self_check"
+    },
+    "mainQueue": {
+      "baseline": {
+        "name": "dianping.ai.events",
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "consumers": 1,
+        "stats": {
+          "publish": 6,
+          "deliver": 7,
+          "ack": 5,
+          "redeliver": 0
+        }
+      },
+      "final": {
+        "name": "dianping.ai.events",
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "consumers": 1,
+        "stats": {
+          "publish": 7,
+          "deliver": 9,
+          "ack": 6,
+          "redeliver": 1
+        }
+      },
+      "delta": {
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "publish": 1,
+        "deliver": 2,
+        "ack": 1,
+        "redeliver": 1
+      }
+    },
+    "dlq": {
+      "baseline": {
+        "name": "dianping.ai.events.dlq",
+        "messages": 2,
+        "messagesReady": 2,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 0,
+          "deliver": 0,
+          "ack": 0,
+          "redeliver": 13
+        }
+      },
+      "final": {
+        "name": "dianping.ai.events.dlq",
+        "messages": 2,
+        "messagesReady": 2,
+        "messagesUnacknowledged": 0,
+        "consumers": 0,
+        "stats": {
+          "publish": 0,
+          "deliver": 0,
+          "ack": 0,
+          "redeliver": 13
+        }
+      },
+      "delta": {
+        "messages": 0,
+        "messagesReady": 0,
+        "messagesUnacknowledged": 0,
+        "publish": 0,
+        "deliver": 0,
+        "ack": 0,
+        "redeliver": 0
+      }
+    }
+  }
+}

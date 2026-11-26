@@ -1,0 +1,98 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  672.3kB
+Step 1/19 : FROM node:24-alpine
+ ---> 116b800c3754
+Step 2/19 : RUN npm install --global pnpm@12.3.4
+ ---> Using cache
+ ---> 9fed97d9eaa4
+Step 3/19 : WORKDIR /workspace
+ ---> Using cache
+ ---> 8af61b6d928e
+Step 4/19 : COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+ ---> Using cache
+ ---> bbbfe25afeb8
+Step 5/19 : COPY apps/web/package.json apps/web/package.json
+ ---> Using cache
+ ---> a761bc373ed8
+Step 6/19 : COPY apps/ai-service/package.json apps/ai-service/package.json
+ ---> Using cache
+ ---> 5ebf5ee480eb
+Step 7/19 : COPY packages/ai-core/package.json packages/ai-core/package.json
+ ---> Using cache
+ ---> 5d6dd82fedde
+Step 8/19 : COPY packages/contracts/package.json packages/contracts/package.json
+ ---> Using cache
+ ---> 9bdb11fdc77c
+Step 9/19 : RUN pnpm install --frozen-lockfile
+ ---> Using cache
+ ---> 908ef4ead1ee
+Step 10/19 : COPY apps/web apps/web
+ ---> c478d3781c86
+Step 11/19 : COPY apps/ai-service apps/ai-service
+ ---> ef3069beeaf6
+Step 12/19 : COPY packages/ai-core packages/ai-core
+ ---> e5d2c6be1a81
+Step 13/19 : COPY packages/contracts packages/contracts
+ ---> acd5faad6cef
+Step 14/19 : ENV NEXT_TELEMETRY_DISABLED=1
+ ---> Running in 00860ead5b4b
+ ---> Removed intermediate container 00860ead5b4b
+ ---> ce2deb82fda0
+Step 15/19 : RUN pnpm --filter @dianping/web build
+ ---> Running in fec64a3e9b2a
+[91m$ next build --webpack
+[0m▲ Next.js 16.4.6 (webpack)
+✓ Running next.config.ts took 13ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.9s
+  Running TypeScript ...
+  Finished TypeScript in 438ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/8) ...
+  Generating static pages using 3 workers (2/8) 
+  Generating static pages using 3 workers (4/8) 
+  Generating static pages using 3 workers (6/8) 
+✓ Generating static pages using 3 workers (8/8) in 209ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/consumer/[...path]
+├ ƒ /health
+├ ○ /icon.svg
+├ ○ /merchant
+├ ○ /mobile
+├ ƒ /notes/[id]
+├ ○ /xray
+└ ƒ /xray/api/[...path]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+ ---> Removed intermediate container fec64a3e9b2a
+ ---> 748b6beaf8f2
+Step 16/19 : ENV NODE_ENV=production
+ ---> Running in 9f38cfbd865f
+ ---> Removed intermediate container 9f38cfbd865f
+ ---> 116ab83aa78c
+Step 17/19 : EXPOSE 3000
+ ---> Running in 9720e6abc0ad
+ ---> Removed intermediate container 9720e6abc0ad
+ ---> a5787424027f
+Step 18/19 : CMD ["pnpm", "--filter", "@dianping/web", "exec", "next", "start", "--hostname", "0.0.0.0", "--port", "3000"]
+ ---> Running in f665f65b0b81
+ ---> Removed intermediate container f665f65b0b81
+ ---> 3a25c8fea0d0
+Step 19/19 : LABEL dev.dianping.source-sha256=9c5ded56aa3154c2d361e5959c24276f3fcd6c151c97f96fbccee022853ba51b
+ ---> Running in 4262cb7920b0
+ ---> Removed intermediate container 4262cb7920b0
+ ---> 391b81b85ca6
+Successfully built 391b81b85ca6
+Successfully tagged ai-native-dianping-verify-web:latest
