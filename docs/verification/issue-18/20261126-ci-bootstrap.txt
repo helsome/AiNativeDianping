@@ -1,0 +1,20 @@
+MySQL version and default SQL mode: 8.4.13	ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+Previous schema import: ERROR 1067 (42000) at line 89: Invalid default value for 'begin_time'
+Current schema import: exit 0
+Wave 0 seed import: exit 0
+Valid seeded time windows: 3. Voucher 202 stock: 5. Required time columns without defaults: 2.
+Temporary MySQL container stopped and auto-removed.
+
+PostgreSQL 16 and RabbitMQ 3.13 are healthy.
+Ledger schema import: exit 0.
+
+ RUN  v5.1.1 /Users/helson/AiNativeDianping/apps/ai-service
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:43:31
+   Duration  917ms (import 66%, transform 25%, tests 8%)
+
+
+Temporary PostgreSQL and RabbitMQ containers stopped and auto-removed.

@@ -28,9 +28,20 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U dianping_ai -d dianping_ai"
           --health-interval 5s --health-timeout 5s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:3.13-management
+        env:
+          RABBITMQ_DEFAULT_USER: ci-user
+          RABBITMQ_DEFAULT_PASS: ci-local-rabbit
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s --health-timeout 5s --health-retries 30
     env:
       AI_LEDGER_DATABASE_URL: postgresql://dianping_ai:ci-local-postgres@127.0.0.1:5432/dianping_ai
       EVAL_DATABASE_URL: postgresql://dianping_ai:ci-local-postgres@127.0.0.1:5432/dianping_ai
+      RABBITMQ_URL: amqp://ci-user:ci-local-rabbit@127.0.0.1:5672/%2F
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
