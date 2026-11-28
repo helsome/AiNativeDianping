@@ -21,7 +21,7 @@
 - `pnpm eval:deterministic`：49 条生产行为 Golden Cases 与 PostgreSQL 报告；`pnpm eval:self-test` 验证真实政策变异可被检出。
 - `pnpm bench:seckill-degrade <run-dir>`：专用 Docker 栈上的三轮秒杀一致性与五组自动降级对照。结果以实际报告为准，不从确定性零费用推断付费模型节省。
 
-本地开发与隔离栈端到端验收已收口：624 项工作区测试、173 项 Java 真实依赖测试、49 条持久化 Eval、桌面/Mobile/商家/X-Ray 浏览器旅程及三轮秒杀/五组自动降级检查通过。总证据见 [release-acceptance.json](docs/verification/runs/20261124-release-01/release-acceptance.json)，清理结果见 [cleanup.txt](docs/verification/runs/20261124-release-01/cleanup.txt)。性能比较仍为 inconclusive；代码未提交或推送，远端 CI 未触发。逐 Issue 状态以 [DEVELOP.md](DEVELOP.md) 为准。
+全栈发布已合入 `main`（`31414c9`、`c8b3789`）并通过远端 GitHub Actions CI（[Run #45831962169](https://github.com/helsome/AiNativeDianping/actions/runs/45831962169)：`java` ✅、`typescript` ✅），规划与缺陷 Issue `#1`–`#22` 已全部正式关闭收口。终局空卷实机验收通过：639 项工作区单测、173 项 Java 真实依赖测试、49 条持久化 Eval、12/12 桌面/Mobile/商家/X-Ray 浏览器旅程及三轮秒杀/五组自动降级检查；总证据见 `docs/verification/runs/20261125-080629-final-release/`（历史首轮证据保留在 [release-acceptance.json](docs/verification/runs/20261124-release-01/release-acceptance.json)）。诚实边界：以上实机验收均在确定性离线模型与本地同协议 Mem0/WeKnora Fallback 下完成，真实付费模型 `pnpm eval:live` 与付费 Token 节省尚未实测。逐 Issue 状态以 [DEVELOP.md](DEVELOP.md) 为准。
 
 ### 本地启动与权限
 
@@ -47,7 +47,7 @@ pnpm eval:self-test
 pnpm eval:live
 ```
 
-`.github/workflows/ci.yml` 包含 TypeScript 检查、真实 PostgreSQL 集成与 Eval 持久化、Web 生产构建、Java 真实依赖测试及验证技能结构检查。工作流文件已提供；远端 CI 结果需在代码提交并触发后确认。
+`.github/workflows/ci.yml` 包含 TypeScript 检查、真实 PostgreSQL 集成与 Eval 持久化、Web 生产构建、Java 真实依赖测试及验证技能结构检查；最新 `main`（`c8b3789`）远端 CI 已全绿通过（[Run #45831962169](https://github.com/helsome/AiNativeDianping/actions/runs/45831962169)）。
 
 ## 仓库结构
 

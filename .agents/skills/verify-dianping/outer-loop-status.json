@@ -1,18 +1,55 @@
 {
-  "wave": "Wave 4–5 release closure + UX/motion overhaul + distributed race hardening",
-  "date": "2026-11-25",
-  "outcome": "blocked",
+  "wave": "Wave 4–5 release closure + UX/motion overhaul + distributed race hardening + main CI & Issue #1–#22 closure",
+  "date": "2026-11-28",
+  "outcome": "changed",
   "localChangeOutcome": "changed",
   "localVerification": "passed",
+  "remoteCi": "passed",
+  "releaseCommits": ["31414c9", "c8b3789"],
+  "ciRunUrl": "https://github.com/helsome/AiNativeDianping/actions/runs/45831962169",
+  "closedIssues": "#1-#22",
   "sourceCoverage": "All 12 indexed feature maps remain current; web-and-xray.md updated for account-scoped session isolation, X-Ray replay past historical HITL pauses, and Apple-grade motion/CLS/responsive matrix invariants, while materialize-ai-context.mjs adds --java alongside --web and drive-feed-pagination.mjs adds SMS cooldown backoff.",
   "liveRun": "docs/verification/runs/20261125-080629-final-release/",
-  "liveStatus": "Fresh isolated empty volumes; Java/kernel/Fast/transaction-social/grounded-governance/response-loss/Feed/merchant journeys passed. Production Web + real-browser 12/12 UX/motion journeys and isolated automatic peak benchmark passed. Credential scan, final doctor and cleanup all exit 0.",
-  "localChecks": {"workspaceTests":639,"javaLiveTests":173,"goldenCases":49,"evalPersisted":true,"featureMaps":12,"productionWebBuild":"passed"},
-  "browser": {"journeys":12,"consoleErrors":0,"pageErrors":0,"httpFailures":0,"unexpectedRequestFailures":0,"expectedStreamOrNavigationCancellations":11,"clsMerchantAndXray":0,"clsConsumerDesktop":0.0041,"droppedFramesOver34ms":0,"viewportThemeMatrixPassed":"6/6","reducedMotionVerified":true},
-  "benchmark": {"transactionRounds":3,"highLoadWindows":5,"automaticFallbackCompletedPerWindow":9,"performanceVerdict":"inconclusive","paidModelSavings":"not_verified"},
-  "cleanup": {"containers":0,"volumes":0,"networks":0,"evidenceComplete":true,"evidenceFiles":68},
-  "blocker": "Host TSD transparent encryption (%TSD-Header-###% visible to /usr/bin/git across 109 workspace files) blocks safe git commit, merge to main, push, and remote GitHub Actions CI until the user decrypts or authorizes git/docker via TSD on the host.",
-  "priorBlockers": "Wave-3 #20 report preserved in outer-loop-status-wave3-blocked.json. Release pass on 2026-11-25 caught and fixed: (1) ugc-async-governance concurrent comment shop watermark race, (2) Java tb_domain_event_outbox MySQL TIMESTAMP rounding causing ~50% afterCommit claim stalls, and (3) login-form synchronous code-input autofocus after sending verification code.",
-  "remainingLimits": ["No live paid-model generation or semantic judging was run.","No production throughput, full-purchase P99 isolation or billed token savings claim.","Git commit, push to main, remote CI, and closing GitHub Issues remain blocked on host TSD encryption."],
-  "next": "After user unlocks/authorizes host TSD plaintext for git and docker, stage/commit cleanly (excluding agy-fast-io/ and .playwright-mcp/), merge into main, push origin main, and confirm remote GitHub Actions CI green."
+  "liveStatus": "Fresh isolated empty volumes; Java/kernel/Fast/transaction-social/grounded-governance/response-loss/Feed/merchant journeys passed. Production Web + real-browser 12/12 UX/motion journeys and isolated automatic peak benchmark passed. Credential scan, final doctor and cleanup all exit 0. Remote GitHub Actions CI passed (java + typescript) on c8b3789.",
+  "localChecks": {
+    "workspaceTests": 639,
+    "javaLiveTests": 173,
+    "goldenCases": 49,
+    "evalPersisted": true,
+    "featureMaps": 12,
+    "productionWebBuild": "passed"
+  },
+  "browser": {
+    "journeys": 12,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "httpFailures": 0,
+    "unexpectedRequestFailures": 0,
+    "expectedStreamOrNavigationCancellations": 11,
+    "clsMerchantAndXray": 0,
+    "clsConsumerDesktop": 0.0041,
+    "droppedFramesOver34ms": 0,
+    "viewportThemeMatrixPassed": "6/6",
+    "reducedMotionVerified": true
+  },
+  "benchmark": {
+    "transactionRounds": 3,
+    "highLoadWindows": 5,
+    "automaticFallbackCompletedPerWindow": 9,
+    "performanceVerdict": "inconclusive",
+    "paidModelSavings": "not_verified"
+  },
+  "cleanup": {
+    "containers": 0,
+    "volumes": 0,
+    "networks": 0,
+    "evidenceComplete": true,
+    "evidenceFiles": 68
+  },
+  "priorBlockers": "Host TSD push blocker was resolved on 2026-11-26 via clean main commits 31414c9 and c8b3789 (fixing MySQL 8.4 strict zero-date default and CI RabbitMQ service), achieving green GitHub Actions CI (#45831962169). Wave-3 #20 report preserved in outer-loop-status-wave3-blocked.json.",
+  "remainingLimits": [
+    "No live paid-model generation or semantic judging (pnpm eval:live) was run.",
+    "No production throughput, full-purchase P99 isolation or billed token savings claim."
+  ],
+  "next": "Optionally run pnpm eval:live with a real paid LLM provider/key or add new capabilities via the Wish-Driven Issue + pstack dual-loop workflow."
 }
