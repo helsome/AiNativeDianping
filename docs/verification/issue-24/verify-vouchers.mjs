@@ -261,7 +261,22 @@ async function main() {
   const offers = await check('customer lists regular voucher', '/voucher/list/101', { token: refunded.token }, 200);
   assert.equal(offers.find(voucher => voucher.id === regularId)?.title, update.body.title);
   assert.equal(mysql(`SELECT CONCAT(shop_id, ':', type, ':', pay_value, ':', actual_value) FROM tb_voucher WHERE id=${regularId};`), '101:0:5000:6500');
-  evidence.regular = { voucherId: regularId, authorizedShop: '101', customerListVisible: true };
+  const priceChanges = [{ payValue: 6000 }, { actualValue: 5500 }];
+  const competing = await Promise.all(priceChanges.map(async (price, index) => {
+    const result = await request('/voucher', { ...update, body: { id: regularId, ...price } });
+    evidence.http.push({ name: `parallel price update ${index + 1}`, method: 'PUT', route: '/voucher',
+      status: result.status, body: result.data });
+    return result;
+  }));
+  assert.deepEqual(competing.map(result => result.status).sort(), [200, 400]);
+  const amounts = mysql(`SELECT pay_value, actual_value FROM tb_voucher WHERE id=${regularId};`)
+    .split('\t').map(Number);
+  assert.ok(amounts[0] <= amounts[1]);
+  evidence.regular = {
+    voucherId: regularId, authorizedShop: '101', customerListVisible: true, competingPriceUpdates: {
+      statuses: competing.map(result => result.status), payValue: amounts[0], actualValue: amounts[1],
+    },
+  };
 
   const events = await poll('refund, redeem and voucher events', async () => {
     const observed = await auditEvents([refundOrderId, redeemOrderId], [voucherId, regularId]);
@@ -270,7 +285,7 @@ async function main() {
     const regularChanges = observed.filter(({ event }) => (
       event.aggregateId === regularId && event.eventType === 'voucher.changed'
     ));
-    return refunds.length && redemptions.length && regularChanges.length >= 2 && { refunds, redemptions, regularChanges };
+    return refunds.length && redemptions.length && regularChanges.length >= 3 && { refunds, redemptions, regularChanges };
   });
   assert.equal(events.refunds.length, 1);
   assert.equal(events.redemptions.length, 1);
@@ -278,7 +293,7 @@ async function main() {
   assert.equal(events.redemptions[0].routingKey, 'order.redeemed');
   assert.deepEqual(events.refunds[0].event.payload, { orderId: refundOrderId, voucherId, userId: refunded.userId });
   assert.deepEqual(events.redemptions[0].event.payload, { orderId: redeemOrderId, voucherId, userId: redeemed.userId });
-  assert.deepEqual(events.regularChanges.map(({ event }) => event.payload.changeType).sort(), ['created', 'updated']);
+  assert.deepEqual(events.regularChanges.map(({ event }) => event.payload.changeType).sort(), ['created', 'updated', 'updated']);
   evidence.rabbitmq = events;
   evidence.status = 'passed';
 }

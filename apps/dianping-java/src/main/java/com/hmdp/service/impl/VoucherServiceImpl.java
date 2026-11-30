@@ -97,7 +97,7 @@ public class VoucherServiceImpl extends ServiceImpl<VoucherMapper, Voucher> impl
         if (voucher == null || voucher.getId() == null) {
             return Result.fail("优惠券id不能为空");
         }
-        Voucher existing = getById(voucher.getId());
+        Voucher existing = getBaseMapper().lockById(voucher.getId());
         if (existing == null) {
             return Result.fail("优惠券不存在");
         }

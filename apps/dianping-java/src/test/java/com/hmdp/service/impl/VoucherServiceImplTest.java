@@ -206,7 +206,7 @@ class VoucherServiceImplTest {
                 .setStock(5)
                 .setBeginTime(begin)
                 .setEndTime(end);
-        when(mapper.selectById(9L)).thenReturn(existing);
+        when(mapper.lockById(9L)).thenReturn(existing);
         when(mapper.updateById(any(Voucher.class))).thenReturn(1);
         when(seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         TransactionSynchronizationManager.initSynchronization();
@@ -256,7 +256,7 @@ class VoucherServiceImplTest {
         Fixture fixture = new Fixture();
         Voucher existing = voucher().setId(9L);
         Voucher update = new Voucher().setId(9L).setTitle("新标题");
-        when(fixture.mapper.selectById(9L)).thenReturn(existing);
+        when(fixture.mapper.lockById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
         when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(null);
 
@@ -275,7 +275,7 @@ class VoucherServiceImplTest {
         Fixture fixture = new Fixture();
         Voucher existing = new Voucher().setId(9L);
         Voucher update = new Voucher().setId(9L).setTitle("无店铺");
-        when(fixture.mapper.selectById(9L)).thenReturn(existing);
+        when(fixture.mapper.lockById(9L)).thenReturn(existing);
 
         Result result = fixture.service.updateVoucher(update);
 
@@ -296,7 +296,7 @@ class VoucherServiceImplTest {
                 .setStock(5)
                 .setBeginTime(begin)
                 .setEndTime(end);
-        when(fixture.mapper.selectById(9L)).thenReturn(existing);
+        when(fixture.mapper.lockById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
         when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         when(fixture.seckillVoucherService.updateById(any(SeckillVoucher.class))).thenReturn(true);
@@ -325,7 +325,7 @@ class VoucherServiceImplTest {
                 .setStock(5)
                 .setBeginTime(begin)
                 .setEndTime(end);
-        when(fixture.mapper.selectById(9L)).thenReturn(existing);
+        when(fixture.mapper.lockById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
         when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         TransactionSynchronizationManager.initSynchronization();
@@ -358,7 +358,7 @@ class VoucherServiceImplTest {
                 .setStock(5)
                 .setBeginTime(begin)
                 .setEndTime(end);
-        when(fixture.mapper.selectById(9L)).thenReturn(existing);
+        when(fixture.mapper.lockById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
         when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         TransactionSynchronizationManager.initSynchronization();
@@ -378,7 +378,7 @@ class VoucherServiceImplTest {
         Fixture fixture = new Fixture();
         Voucher existing = voucher().setId(9L);
         Voucher update = new Voucher().setId(9L).setStatus(4);
-        when(fixture.mapper.selectById(9L)).thenReturn(existing);
+        when(fixture.mapper.lockById(9L)).thenReturn(existing);
 
         Result result = fixture.service.updateVoucher(update);
 
