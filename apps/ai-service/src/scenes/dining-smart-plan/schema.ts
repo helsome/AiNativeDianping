@@ -1,4 +1,8 @@
+import { clarificationChipsSchema } from '@dianping/contracts';
 import { z } from 'zod';
+
+import { diningLocationSchema } from './location.js';
+import { diningVoteOptionSchema } from './voting.js';
 
 export const DINING_SMART_PLAN_SCENE_ID = 'dining.smart_plan';
 
@@ -64,6 +68,7 @@ export const diningConstraintsSchema = z
     whenText: z.string().min(1).max(64).nullable(),
     budgetPerPersonCents: z.number().int().nonnegative().nullable(),
     parkingRequired: z.boolean(),
+    parkingPreference: z.boolean().optional(),
     avoidMarketingHype: z.boolean(),
     cuisineKeyword: z.string().min(1).max(32).nullable(),
     dietary: z.array(diningDietaryConstraintSchema).max(12),
@@ -361,6 +366,9 @@ export const diningPlanCardSchema = z
     kind: z.literal('dining_plan_card'),
     sceneId: z.literal(DINING_SMART_PLAN_SCENE_ID),
     constraints: diningConstraintsSchema,
+    location: diningLocationSchema.optional(),
+    clarificationChips: clarificationChipsSchema.optional(),
+    voteOptions: z.array(diningVoteOptionSchema).max(3).optional(),
     memory: z
       .object({
         status: z.enum(['ok', 'empty', 'unavailable', 'not_configured']),

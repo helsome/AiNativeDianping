@@ -82,6 +82,9 @@ export function createQuickFindSearchTool(
 function javaQueryOf(
   input: QuickFindSearchInput,
 ): Record<string, JavaQueryValue> {
+  // Named areas without a GPS fix must remain searchable outside the demo radius.
+  const useGeo = input.location.source !== 'default' ||
+    input.location.area === undefined || input.sortBy === 'distance';
   return {
     typeId: input.typeId,
     ...(input.keyword === undefined ? {} : { keyword: input.keyword }),
@@ -89,9 +92,7 @@ function javaQueryOf(
     ...(input.minPrice === undefined ? {} : { minPrice: input.minPrice }),
     ...(input.maxPrice === undefined ? {} : { maxPrice: input.maxPrice }),
     ...(input.minScore === undefined ? {} : { minScore: input.minScore }),
-    x: input.location.x,
-    y: input.location.y,
-    radiusMeters: input.radiusMeters,
+    ...(useGeo ? { x: input.location.x, y: input.location.y, radiusMeters: input.radiusMeters } : {}),
     sortBy: input.sortBy,
     current: input.current,
     size: input.size,
@@ -122,13 +123,15 @@ function buildCard(
   rows: readonly ShopRankingRow[],
   total: number,
 ): ShopRankingCard {
+  const areaOnly = input.location.source === 'default' && input.location.area !== undefined && input.sortBy !== 'distance';
   const defaultLocationNotice =
-    input.location.source === 'default'
-      ? `当前按默认演示商圈坐标（x=${input.location.x}, y=${input.location.y}）计算，可切换为实际定位。`
-      : null;
+    input.location.source !== 'default' ? null
+      : areaOnly ? '未提供真实定位，本次按指定商圈搜索，未按默认坐标限制距离。'
+      : `当前按默认演示商圈坐标（x=${input.location.x}, y=${input.location.y}）计算，可切换为实际定位。`;
+  const place = areaOnly ? input.location.area : `${input.location.label}半径 ${input.radiusMeters} 米内`;
   const emptyReason =
     rows.length === 0
-      ? `在${input.location.label}半径 ${input.radiusMeters} 米内没有找到满足条件的店铺（关键词：${input.keyword ?? '不限'}；人均：${input.minPrice ?? '不限'}-${input.maxPrice ?? '不限'}；评分≥${input.minScore ?? '不限'}）。`
+      ? `在${place}没有找到满足条件的店铺（关键词：${input.keyword ?? '不限'}；人均：${input.minPrice ?? '不限'}-${input.maxPrice ?? '不限'}；评分≥${input.minScore ?? '不限'}）。`
       : null;
 
   return shopRankingCardSchema.parse({

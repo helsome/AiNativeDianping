@@ -1,6 +1,8 @@
 import type { SessionTurnSummary } from '@dianping/ai-core';
 import { z } from 'zod';
 
+import { extractDiningArea } from '../lbs-quick-find/area.js';
+
 import {
   diningConstraintsSchema,
   diningDietaryConstraintSchema,
@@ -15,7 +17,6 @@ const PARTY_FRIENDS_PATTERN =
 const PARTY_PATTERN = /(\d{1,2})\s*(?:个人|人|位)(?!民)/;
 const BUDGET_PATTERN =
   /(?:人均|每人|每个人)\s*(\d{1,5})\s*(?:元|块|以内|内)?|(?:预算)\s*(?:人均)?\s*(\d{1,5})/;
-const AREA_PATTERN = /(?:在|去|到)\s*([^\s，,。；;]{2,16})/;
 const WHEN_PATTERN =
   /周[一二三四五六日天](?:晚上|晚|中午|下午|早上|早)?(?:\s*\d{1,2}\s*点)?|(?:晚上|晚|中午|下午|早上|早)\s*\d{1,2}\s*点/;
 const PARKING_PATTERN = /好停车|要停车|需要停车|有车位|停车方便|开车去|停车/;
@@ -121,7 +122,7 @@ export function parseDiningInput(
   rawInput: string,
   previousSlots?: SessionTurnSummary['slots'],
 ): ParsedDiningInput {
-  const input = rawInput.trim();
+  const input = rawInput.normalize('NFKC').trim();
   const inherited = diningSessionSlotSchema.parse(previousSlots ?? {});
   const currentParty = parsePartySize(input);
   const party = currentParty.assumed && inherited.partySize !== undefined
@@ -131,10 +132,10 @@ export function parseDiningInput(
   const area = parseArea(input) ?? inherited.area ?? null;
   const whenText = matchFirst(WHEN_PATTERN, input) ?? inherited.whenText ?? null;
   const cuisineKeyword = parseCuisineKeyword(input) ?? inherited.cuisineKeyword ?? null;
-  const wantsParking = PARKING_PATTERN.test(input);
-  const parkingRequired = previousSlots === undefined
-    ? wantsParking
-    : !/不(?:用|需要|考虑)停车/u.test(input) && (wantsParking || inherited.parkingRequired === true);
+  const parkingPreference = /不(?:用|需要|考虑)停车/u.test(input)
+    ? false
+    : PARKING_PATTERN.test(input) ? true : inherited.parkingRequired;
+  const parkingRequired = parkingPreference === true;
   const currentDietary = [...parseAllergies(input), ...parseTaboos(input)].filter(uniqueDietary);
   const priorDietary = (inherited.dietary ?? []).flatMap((slot) => {
     const [kind, source, term] = slot.split(':');
@@ -161,6 +162,7 @@ export function parseDiningInput(
   const unresolved: string[] = [];
   if (party.assumed) unresolved.push(party.reason);
   if (area === null) unresolved.push('未识别具体商圈，按关键词与人均筛选');
+  if (parkingPreference === undefined) unresolved.push('未确认是否需要停车');
   if (budgetPerPersonCents === null) {
     unresolved.push('未识别人均预算，未做预算上限排除');
   }
@@ -177,6 +179,7 @@ export function parseDiningInput(
     whenText,
     budgetPerPersonCents,
     parkingRequired,
+    ...(parkingPreference === undefined ? {} : { parkingPreference }),
     avoidMarketingHype: AVOID_MARKETING_PATTERN.test(input) || inherited.avoidMarketingHype === true,
     cuisineKeyword,
     dietary,
@@ -239,14 +242,7 @@ function parseCuisineKeyword(input: string): string | null {
 }
 
 function parseArea(input: string): string | null {
-  const known = matchFirstTerm(KNOWN_AREAS, input);
-  if (known !== null) return known;
-  const match = AREA_PATTERN.exec(input);
-  if (match === null) return null;
-  const candidate = (match[1] ?? '')
-    .replace(/(?:附近|周边|商圈|一带|吃饭|聚餐|吃|玩)$/u, '')
-    .trim();
-  return candidate.length >= 2 ? candidate.slice(0, 128) : null;
+  return extractDiningArea(input, KNOWN_AREAS) ?? null;
 }
 
 function parseAllergies(input: string): DiningDietaryConstraint[] {
