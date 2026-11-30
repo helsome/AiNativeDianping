@@ -253,10 +253,10 @@ export function createGatewayToolBridge(
           sceneId: context.scene.sceneId,
           turn: toolContext.turn,
           runInput: {
-          input: context.request.input,
-          metadata: context.request.metadata,
-          degraded: context.degraded ?? false,
-        },
+            input: context.request.input,
+            metadata: context.request.metadata,
+            degraded: context.degraded ?? false,
+          },
           ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
           ...(context.authToken === undefined
             ? {}

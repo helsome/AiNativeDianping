@@ -70,6 +70,8 @@ export const itineraryCardSchema = z
     listTotalPerPersonCents: z.number().int().nonnegative(),
     estimatedTotalPerPersonCents: z.number().int().nonnegative(),
     budgetPerPersonCents: z.number().int().nonnegative().nullable(),
+    groupBudgetCents: z.number().int().nonnegative().nullable(),
+    estimatedPartyTotalCents: z.number().int().nonnegative(),
     voteOptions: z
       .array(
         diningVoteOptionSchema.safeExtend({ stage: z.string().min(1).max(40) }),
@@ -111,6 +113,9 @@ export const itineraryCardSchema = z
       previous = stop;
     }
     if (
+      card.estimatedPartyTotalCents !== estimate * card.partySize ||
+      (card.groupBudgetCents !== null &&
+        list * card.partySize > card.groupBudgetCents) ||
       totalDistance !== card.totalDistanceMeters ||
       list !== card.listTotalPerPersonCents ||
       estimate !== card.estimatedTotalPerPersonCents ||
@@ -272,6 +277,23 @@ export function createDiningItineraryTool(
       const input = context.runInput?.input ?? '';
       const degraded = context.runInput?.degraded === true;
       const parsed = parseDiningInput(input).constraints;
+      const groupBudget = /(?:总预算|全桌预算|合计预算)\s*(\d{1,5})/u.exec(
+        input.normalize('NFKC'),
+      )?.[1];
+      const groupBudgetCents =
+        groupBudget === undefined ? null : Number(groupBudget) * 100;
+      const explicitPerPerson = /(?:人均|每人|每个人)\s*(\d{1,5})/u.exec(
+        input.normalize('NFKC'),
+      )?.[1];
+      const budgetPerPersonCents =
+        groupBudgetCents === null
+          ? parsed.budgetPerPersonCents
+          : Math.min(
+              Math.floor(groupBudgetCents / parsed.partySize),
+              explicitPerPerson === undefined
+                ? Infinity
+                : Number(explicitPerPerson) * 100,
+            );
       const location = diningLocation(context.runInput?.metadata, parsed.area);
       const requested = parseStages(input);
       const stages =
@@ -290,7 +312,7 @@ export function createDiningItineraryTool(
         gaps.add('高峰降级，仅校验首段附近门店，完整动线和后续路段未计算。');
       if (requested.length === 0)
         gaps.add('未识别明确阶段，先给出附近午餐备选。');
-      if (parsed.budgetPerPersonCents === null)
+      if (budgetPerPersonCents === null)
         gaps.add('未指定人均总预算，已列出已选门店的人均合计。');
       if (parsed.dietary.length > 0)
         gaps.add('动线未核验门店饮食禁忌，暂不推荐餐饮门店。');
@@ -340,7 +362,13 @@ export function createDiningItineraryTool(
             .slice(0, 4);
         }),
       );
-      const chosen = choosePath(groups, parsed.budgetPerPersonCents);
+      if (
+        groupBudgetCents !== null &&
+        parsed.unresolved.some((item) => item.startsWith('未识别人数'))
+      ) {
+        gaps.add('未确认聚餐人数，桌均预算暂按 2 人折算。');
+      }
+      const chosen = choosePath(groups, budgetPerPersonCents);
       for (const stage of activeStages) {
         if (!chosen.stops.some((stop) => stop.stage === stage)) {
           gaps.add(
@@ -352,9 +380,15 @@ export function createDiningItineraryTool(
       const voted = new Map(
         activeStages.map((stage, index) => {
           const primary = chosen.stops.find((option) => option.stage === stage);
-          const alternate = groups[index]?.find(
-            (option) => option.shop.id !== primary?.shop.id,
-          );
+          const alternate = groups[index]?.find((option) => {
+            const newTotal =
+              chosen.price - (primary?.price ?? 0) + option.price;
+            return (
+              !chosen.stops.some((stop) => stop.shop.id === option.shop.id) &&
+              (budgetPerPersonCents === null ||
+                newTotal <= budgetPerPersonCents)
+            );
+          });
           return [
             stage,
             [primary, alternate].filter((option) => option !== undefined),
@@ -446,6 +480,10 @@ export function createDiningItineraryTool(
           evidenceGaps,
         }),
       );
+      const estimatedTotalPerPersonCents = stops.reduce(
+        (sum, stop) => sum + stop.finalPricePerPersonCents,
+        0,
+      );
       const card = itineraryCardSchema.parse({
         kind: 'dining_itinerary_card',
         sceneId: ITINERARY_SCENE_ID,
@@ -456,11 +494,11 @@ export function createDiningItineraryTool(
         stops,
         totalDistanceMeters: chosen.distance,
         listTotalPerPersonCents: chosen.price,
-        estimatedTotalPerPersonCents: stops.reduce(
-          (sum, stop) => sum + stop.finalPricePerPersonCents,
-          0,
-        ),
-        budgetPerPersonCents: parsed.budgetPerPersonCents,
+        estimatedTotalPerPersonCents,
+        budgetPerPersonCents,
+        groupBudgetCents,
+        estimatedPartyTotalCents:
+          estimatedTotalPerPersonCents * parsed.partySize,
         voteOptions,
         evidenceGaps: [...gaps].slice(0, 20),
         summary:

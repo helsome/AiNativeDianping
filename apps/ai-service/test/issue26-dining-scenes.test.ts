@@ -323,6 +323,28 @@ describe('Issue #26 dining decisions', () => {
     );
   });
 
+  it('applies a whole-party budget to every candidate path', async () => {
+    const { runtime } = createFixture();
+    const result = await runScene(
+      runtime,
+      {
+        input: queryInput.replace('人均180以内', '总预算400'),
+        userId: TEST_USER_ID,
+        metadata: { location: actualLocation },
+      },
+      { authToken: 'owned-test-token' },
+    );
+    const card = itineraryCardSchema.parse(submittedOutput(result.events));
+    expect(card.groupBudgetCents).toBe(40_000);
+    expect(card.budgetPerPersonCents).toBe(10_000);
+    expect(card.listTotalPerPersonCents * card.partySize).toBeLessThanOrEqual(
+      60_000,
+    );
+    expect(card.estimatedPartyTotalCents).toBe(
+      card.estimatedTotalPerPersonCents * 4,
+    );
+    expect(card.stops.length).toBeLessThan(3);
+  });
   it('rejects model rewrites of the verified itinerary', async () => {
     const { runtime } = createFixture({ tamper: true });
     const result = await runScene(
