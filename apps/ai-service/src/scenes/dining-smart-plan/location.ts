@@ -3,17 +3,7 @@ import { z } from 'zod';
 import { QUICK_FIND_DEFAULT_LOCATION } from '../lbs-quick-find/parse.js';
 import { quickFindLocationInputSchema } from '../lbs-quick-find/schema.js';
 
-export const diningLocationSchema = z
-  .object({
-    x: z.number().finite().min(-180).max(180),
-    y: z.number().finite().min(-90).max(90),
-    source: z.enum(['provided', 'default']),
-    area: z.string().max(128).nullable(),
-    notice: z.string().max(160).nullable(),
-  })
-  .strict();
-
-export type DiningLocation = z.output<typeof diningLocationSchema>;
+import type { DiningLocation } from './schema.js';
 
 const locationMetadata = z.object({
   location: quickFindLocationInputSchema.optional(),

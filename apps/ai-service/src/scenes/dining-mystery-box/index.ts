@@ -6,10 +6,8 @@ import {
 } from '@dianping/ai-core';
 import { z } from 'zod';
 
-import {
-  diningLocation,
-  diningLocationSchema,
-} from '../dining-smart-plan/location.js';
+import { diningLocation } from '../dining-smart-plan/location.js';
+import { diningLocationSchema } from '../dining-smart-plan/schema.js';
 import { parseDiningInput } from '../dining-smart-plan/parse.js';
 import {
   bestVoucher,

@@ -20,7 +20,7 @@ import {
 import { z } from 'zod';
 
 import { parseDiningInput } from './parse.js';
-import { diningLocation, type DiningLocation } from './location.js';
+import { diningLocation } from './location.js';
 import {
   DINING_SMART_PLAN_SCENE_ID,
   DINING_SMART_PLAN_TOOL_NAMES,
@@ -43,6 +43,7 @@ import {
   type DiningEvidenceCitation,
   type DiningEvidenceShopResult,
   type DiningExclusion,
+  type DiningLocation,
   type DiningPlanCard,
   type DiningRecommendation,
   type DiningShopCandidate,

@@ -1,8 +1,5 @@
-import { clarificationChipsSchema } from '@dianping/contracts';
+import { clarificationChipsSchema, javaIdSchema } from '@dianping/contracts';
 import { z } from 'zod';
-
-import { diningLocationSchema } from './location.js';
-import { diningVoteOptionSchema } from './voting.js';
 
 export const DINING_SMART_PLAN_SCENE_ID = 'dining.smart_plan';
 
@@ -360,6 +357,37 @@ const diningStagedMemorySchema = z
     created: z.boolean(),
   })
   .strict();
+
+export const diningLocationSchema = z
+  .object({
+    x: z.number().finite().min(-180).max(180),
+    y: z.number().finite().min(-90).max(90),
+    source: z.enum(['provided', 'default']),
+    area: z.string().max(128).nullable(),
+    notice: z.string().max(160).nullable(),
+  })
+  .strict();
+
+export type DiningLocation = z.output<typeof diningLocationSchema>;
+
+export const diningVoteOptionSchema = z
+  .object({
+    shopId: javaIdSchema,
+    label: z.string().min(1).max(128),
+    listPricePerPersonCents: z.number().int().nonnegative(),
+    finalPricePerPersonCents: z.number().int().nonnegative(),
+    savingsPerPersonCents: z.number().int().nonnegative(),
+    pros: z.array(z.string().min(1).max(800)).min(1).max(3),
+    cons: z.array(z.string().min(1).max(300)).max(3),
+    evidenceGaps: z.array(z.string().min(1).max(300)).max(16),
+  })
+  .strict()
+  .refine(
+    (option) =>
+      option.listPricePerPersonCents - option.finalPricePerPersonCents ===
+      option.savingsPerPersonCents,
+    { message: 'Vote savings must equal list price minus final price' },
+  );
 
 export const diningPlanCardSchema = z
   .object({

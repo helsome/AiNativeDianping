@@ -16,7 +16,7 @@ import {
 } from '@dianping/ai-core';
 import { z } from 'zod';
 
-import type { DiningLocation } from '../dining-smart-plan/location.js';
+import type { DiningLocation } from '../dining-smart-plan/schema.js';
 import { quoteVoucher } from '../dining-smart-plan/tool.js';
 
 export interface DiningReadDeps {
