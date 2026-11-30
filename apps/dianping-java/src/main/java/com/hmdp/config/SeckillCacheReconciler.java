@@ -4,6 +4,7 @@ import com.hmdp.entity.SeckillVoucher;
 import com.hmdp.entity.Voucher;
 import com.hmdp.service.ISeckillVoucherService;
 import com.hmdp.service.IVoucherService;
+import com.hmdp.service.SeckillStockCache;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -16,14 +17,15 @@ import java.util.Arrays;
 import static com.hmdp.utils.RedisConstants.SECKILL_BEGIN_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_END_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_STOCK_KEY;
+import static com.hmdp.utils.RedisConstants.SECKILL_REFUND_VERSION_KEY;
 
 /**
  * Reconciles the purchasable Redis state with authoritative MySQL voucher status.
  *
  * <p>A post-commit Redis failure must not leave an off-shelf/expired voucher purchasable forever.
  * Startup and a fixed-delay pass re-derive the desired state from MySQL; per-voucher failures are
- * logged and retried on the next pass. Active vouchers use {@code setIfAbsent} for stock so a
- * consumed counter is never reset.</p>
+ * logged and retried on the next pass. The stock cache applies committed refunds without
+ * resetting reservations made by the purchase path.</p>
  */
 @Slf4j
 @Component
@@ -32,15 +34,18 @@ public class SeckillCacheReconciler {
     private final ISeckillVoucherService seckillVoucherService;
     private final IVoucherService voucherService;
     private final StringRedisTemplate stringRedisTemplate;
+    private final SeckillStockCache stockCache;
 
     public SeckillCacheReconciler(
             ISeckillVoucherService seckillVoucherService,
             IVoucherService voucherService,
-            StringRedisTemplate stringRedisTemplate
+            StringRedisTemplate stringRedisTemplate,
+            SeckillStockCache stockCache
     ) {
         this.seckillVoucherService = seckillVoucherService;
         this.voucherService = voucherService;
         this.stringRedisTemplate = stringRedisTemplate;
+        this.stockCache = stockCache;
     }
 
     /**
@@ -80,10 +85,7 @@ public class SeckillCacheReconciler {
             return false;
         }
         String id = voucherId.toString();
-        stringRedisTemplate.opsForValue().setIfAbsent(
-                SECKILL_STOCK_KEY + id,
-                seckill.getStock().toString()
-        );
+        stockCache.reconcile(seckill);
         stringRedisTemplate.opsForValue().set(
                 SECKILL_BEGIN_KEY + id,
                 String.valueOf(seckill.getBeginTime().toInstant(ZoneOffset.UTC).toEpochMilli())
@@ -98,6 +100,7 @@ public class SeckillCacheReconciler {
     private void deleteKeys(Long voucherId) {
         stringRedisTemplate.delete(Arrays.asList(
                 SECKILL_STOCK_KEY + voucherId,
+                SECKILL_REFUND_VERSION_KEY + voucherId,
                 SECKILL_BEGIN_KEY + voucherId,
                 SECKILL_END_KEY + voucherId
         ));

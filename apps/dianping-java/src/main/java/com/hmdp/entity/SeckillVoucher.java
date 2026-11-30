@@ -40,6 +40,8 @@ public class SeckillVoucher implements Serializable {
      */
     private Integer stock;
 
+    private Long refundStockVersion;
+
     /**
      * 创建时间
      */

@@ -36,6 +36,8 @@ public class DomainEventPublisher {
     public static final String SHOP_UPDATED = "shop.updated";
     public static final String VOUCHER_CHANGED = "voucher.changed";
     public static final String ORDER_CREATED = "order.created";
+    public static final String ORDER_REDEEMED = "order.redeemed";
+    public static final String ORDER_REFUNDED = "order.refunded";
 
     private final DomainEventOutboxService outboxService;
     private final ObjectMapper objectMapper;
@@ -91,22 +93,34 @@ public class DomainEventPublisher {
         publishAfterCommit(VOUCHER_CHANGED, "voucher", String.valueOf(voucher.getId()), payload);
     }
 
+    public void orderRedeemed(VoucherOrder order) {
+        orderEvent(ORDER_REDEEMED, order);
+    }
+
+    public void orderRefunded(VoucherOrder order) {
+        orderEvent(ORDER_REFUNDED, order);
+    }
+
     public void orderCreated(VoucherOrder order) {
+        orderEvent(ORDER_CREATED, order);
+    }
+
+    private void orderEvent(String eventType, VoucherOrder order) {
         if (order == null || order.getId() == null || order.getVoucherId() == null || order.getUserId() == null) {
-            log.warn("Skipping order.created event because required ids are missing");
+            log.warn("Skipping {} event because required ids are missing", eventType);
             return;
         }
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("orderId", String.valueOf(order.getId()));
         payload.put("voucherId", String.valueOf(order.getVoucherId()));
         payload.put("userId", String.valueOf(order.getUserId()));
-        // The MQ consumer has no HTTP MDC; the producer carries the original request id explicitly.
+        // The order-created MQ message carries the producer's request ID explicitly.
         publishAfterCommit(
-                ORDER_CREATED,
+                eventType,
                 "voucher_order",
                 String.valueOf(order.getId()),
                 payload,
-                order.getRequestId()
+                ORDER_CREATED.equals(eventType) ? order.getRequestId() : MDC.get(RequestIdFilter.MDC_KEY)
         );
     }
 

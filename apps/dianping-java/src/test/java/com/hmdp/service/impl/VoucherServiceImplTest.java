@@ -6,13 +6,16 @@ import com.hmdp.entity.Voucher;
 import com.hmdp.event.DomainEventOutboxService;
 import com.hmdp.event.DomainEventPublisher;
 import com.hmdp.mapper.VoucherMapper;
+import com.hmdp.mapper.SeckillVoucherMapper;
 import com.hmdp.service.ISeckillVoucherService;
+import com.hmdp.service.SeckillStockCache;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -24,12 +27,14 @@ import java.util.Arrays;
 import static com.hmdp.utils.RedisConstants.SECKILL_BEGIN_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_END_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_STOCK_KEY;
+import static com.hmdp.utils.RedisConstants.SECKILL_REFUND_VERSION_KEY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -89,7 +94,7 @@ class VoucherServiceImplTest {
         assertTrue(result.getSuccess());
         assertEquals("202", result.getData());
         verify(fixture.publisher).voucherChanged(voucher, "seckill_configured");
-        verifyCache(fixture, 202L, 5, voucher.getBeginTime(), voucher.getEndTime());
+        verifyCache(fixture, 202L, 5, voucher.getBeginTime(), voucher.getEndTime(), "reconcile");
     }
 
     @Test
@@ -108,7 +113,7 @@ class VoucherServiceImplTest {
 
         verify(fixture.values, never()).set(anyString(), anyString());
         TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
-        verifyCache(fixture, 202L, 5, voucher.getBeginTime(), voucher.getEndTime());
+        verifyCache(fixture, 202L, 5, voucher.getBeginTime(), voucher.getEndTime(), "reconcile");
     }
 
     @Test
@@ -130,6 +135,7 @@ class VoucherServiceImplTest {
         TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
         verify(fixture.redis).delete(Arrays.asList(
                 SECKILL_STOCK_KEY + 202L,
+                SECKILL_REFUND_VERSION_KEY + 202L,
                 SECKILL_BEGIN_KEY + 202L,
                 SECKILL_END_KEY + 202L
         ));
@@ -153,6 +159,7 @@ class VoucherServiceImplTest {
         verify(fixture.values, never()).set(anyString(), anyString());
         verify(fixture.redis).delete(Arrays.asList(
                 SECKILL_STOCK_KEY + 202L,
+                SECKILL_REFUND_VERSION_KEY + 202L,
                 SECKILL_BEGIN_KEY + 202L,
                 SECKILL_END_KEY + 202L
         ));
@@ -175,6 +182,7 @@ class VoucherServiceImplTest {
     void registersTheCacheDeletionBeforePublishingVoucherChanged() {
         VoucherMapper mapper = mock(VoucherMapper.class);
         ISeckillVoucherService seckillVoucherService = mock(ISeckillVoucherService.class);
+        SeckillVoucherMapper seckillVoucherMapper = mock(SeckillVoucherMapper.class);
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         @SuppressWarnings("unchecked")
         ValueOperations<String, String> values = mock(ValueOperations.class);
@@ -184,7 +192,9 @@ class VoucherServiceImplTest {
         VoucherServiceImpl service = new VoucherServiceImpl();
         ReflectionTestUtils.setField(service, "baseMapper", mapper);
         ReflectionTestUtils.setField(service, "seckillVoucherService", seckillVoucherService);
+        ReflectionTestUtils.setField(service, "seckillVoucherMapper", seckillVoucherMapper);
         ReflectionTestUtils.setField(service, "stringRedisTemplate", redis);
+        ReflectionTestUtils.setField(service, "stockCache", new SeckillStockCache(redis));
         ReflectionTestUtils.setField(service, "domainEventPublisher", publisher);
 
         LocalDateTime begin = LocalDateTime.of(2026, 1, 1, 0, 0);
@@ -198,7 +208,7 @@ class VoucherServiceImplTest {
                 .setEndTime(end);
         when(mapper.selectById(9L)).thenReturn(existing);
         when(mapper.updateById(any(Voucher.class))).thenReturn(1);
-        when(seckillVoucherService.getById(9L)).thenReturn(seckill);
+        when(seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         TransactionSynchronizationManager.initSynchronization();
 
         Result result = service.updateVoucher(update);
@@ -208,6 +218,7 @@ class VoucherServiceImplTest {
         InOrder order = inOrder(redis, outbox);
         order.verify(redis).delete(Arrays.asList(
                 SECKILL_STOCK_KEY + 9L,
+                SECKILL_REFUND_VERSION_KEY + 9L,
                 SECKILL_BEGIN_KEY + 9L,
                 SECKILL_END_KEY + 9L
         ));
@@ -247,7 +258,7 @@ class VoucherServiceImplTest {
         Voucher update = new Voucher().setId(9L).setTitle("新标题");
         when(fixture.mapper.selectById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
-        when(fixture.seckillVoucherService.getById(9L)).thenReturn(null);
+        when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(null);
 
         Result result = fixture.service.updateVoucher(update);
 
@@ -287,7 +298,7 @@ class VoucherServiceImplTest {
                 .setEndTime(end);
         when(fixture.mapper.selectById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
-        when(fixture.seckillVoucherService.getById(9L)).thenReturn(seckill);
+        when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         when(fixture.seckillVoucherService.updateById(any(SeckillVoucher.class))).thenReturn(true);
         TransactionSynchronizationManager.initSynchronization();
 
@@ -299,7 +310,7 @@ class VoucherServiceImplTest {
         ));
         verify(fixture.values, never()).set(anyString(), anyString());
         TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
-        verifyCache(fixture, 9L, 8, begin, end);
+        verifyCache(fixture, 9L, 8, begin, end, "replace");
     }
 
     @Test
@@ -316,7 +327,7 @@ class VoucherServiceImplTest {
                 .setEndTime(end);
         when(fixture.mapper.selectById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
-        when(fixture.seckillVoucherService.getById(9L)).thenReturn(seckill);
+        when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         TransactionSynchronizationManager.initSynchronization();
 
         Result result = fixture.service.updateVoucher(update);
@@ -328,6 +339,7 @@ class VoucherServiceImplTest {
         TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
         verify(fixture.redis).delete(Arrays.asList(
                 SECKILL_STOCK_KEY + 9L,
+                SECKILL_REFUND_VERSION_KEY + 9L,
                 SECKILL_BEGIN_KEY + 9L,
                 SECKILL_END_KEY + 9L
         ));
@@ -348,7 +360,7 @@ class VoucherServiceImplTest {
                 .setEndTime(end);
         when(fixture.mapper.selectById(9L)).thenReturn(existing);
         when(fixture.mapper.updateById(any(Voucher.class))).thenReturn(1);
-        when(fixture.seckillVoucherService.getById(9L)).thenReturn(seckill);
+        when(fixture.seckillVoucherMapper.lockById(9L)).thenReturn(seckill);
         TransactionSynchronizationManager.initSynchronization();
 
         Result result = fixture.service.updateVoucher(update);
@@ -357,7 +369,7 @@ class VoucherServiceImplTest {
         verify(fixture.seckillVoucherService, never()).updateById(any(SeckillVoucher.class));
         verify(fixture.values, never()).set(anyString(), anyString());
         TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
-        verifyCache(fixture, 9L, 5, begin, end);
+        verifyCache(fixture, 9L, 5, begin, end, "reconcile");
         verify(fixture.redis, never()).delete(anyCollection());
     }
 
@@ -373,12 +385,14 @@ class VoucherServiceImplTest {
         assertFalse(result.getSuccess());
         assertEquals("status 仅支持 1|2|3", result.getErrorMsg());
         verify(fixture.mapper, never()).updateById(any(Voucher.class));
-        verify(fixture.seckillVoucherService, never()).getById(9L);
+        verify(fixture.seckillVoucherMapper, never()).lockById(9L);
     }
 
     private static void verifyCache(Fixture fixture, long voucherId, int stock,
-                                    LocalDateTime begin, LocalDateTime end) {
-        verify(fixture.values).set(SECKILL_STOCK_KEY + voucherId, String.valueOf(stock));
+                                    LocalDateTime begin, LocalDateTime end, String mode) {
+        verify(fixture.redis).execute(any(DefaultRedisScript.class),
+                eq(Arrays.asList(SECKILL_STOCK_KEY + voucherId, SECKILL_REFUND_VERSION_KEY + voucherId)),
+                eq("0"), eq(String.valueOf(stock)), eq(mode));
         verify(fixture.values).set(
                 SECKILL_BEGIN_KEY + voucherId,
                 String.valueOf(begin.toInstant(ZoneOffset.UTC).toEpochMilli())
@@ -411,6 +425,7 @@ class VoucherServiceImplTest {
     private static final class Fixture {
         private final VoucherMapper mapper = mock(VoucherMapper.class);
         private final ISeckillVoucherService seckillVoucherService = mock(ISeckillVoucherService.class);
+        private final SeckillVoucherMapper seckillVoucherMapper = mock(SeckillVoucherMapper.class);
         private final StringRedisTemplate redis = mock(StringRedisTemplate.class);
         private final DomainEventPublisher publisher = mock(DomainEventPublisher.class);
         private final VoucherServiceImpl service = new VoucherServiceImpl();
@@ -422,7 +437,9 @@ class VoucherServiceImplTest {
             when(redis.opsForValue()).thenReturn(values);
             ReflectionTestUtils.setField(service, "baseMapper", mapper);
             ReflectionTestUtils.setField(service, "seckillVoucherService", seckillVoucherService);
+            ReflectionTestUtils.setField(service, "seckillVoucherMapper", seckillVoucherMapper);
             ReflectionTestUtils.setField(service, "stringRedisTemplate", redis);
+            ReflectionTestUtils.setField(service, "stockCache", new SeckillStockCache(redis));
             ReflectionTestUtils.setField(service, "domainEventPublisher", publisher);
         }
     }

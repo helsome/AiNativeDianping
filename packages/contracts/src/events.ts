@@ -93,10 +93,10 @@ export const kernelSelfCheckEventSchema = z
   })
   .strict();
 
-export const orderCreatedEventSchema = z
+const voucherOrderEvent = <T extends 'order.created' | 'order.redeemed' | 'order.refunded'>(eventType: T) => z
   .object({
     ...eventEnvelopeShape,
-    eventType: z.literal('order.created'),
+    eventType: z.literal(eventType),
     aggregateType: z.literal('voucher_order'),
     payload: z
       .object({
@@ -112,6 +112,10 @@ export const orderCreatedEventSchema = z
     path: ['payload', 'orderId'],
   });
 
+export const orderCreatedEventSchema = voucherOrderEvent('order.created');
+export const orderRedeemedEventSchema = voucherOrderEvent('order.redeemed');
+export const orderRefundedEventSchema = voucherOrderEvent('order.refunded');
+
 export const dianpingDomainEventSchema = z.discriminatedUnion('eventType', [
   blogCreatedEventSchema,
   commentCreatedEventSchema,
@@ -119,6 +123,8 @@ export const dianpingDomainEventSchema = z.discriminatedUnion('eventType', [
   shopUpdatedEventSchema,
   kernelSelfCheckEventSchema,
   orderCreatedEventSchema,
+  orderRedeemedEventSchema,
+  orderRefundedEventSchema,
 ]);
 
 export type BlogCreatedEvent = z.output<typeof blogCreatedEventSchema>;
@@ -127,4 +133,6 @@ export type VoucherChangedEvent = z.output<typeof voucherChangedEventSchema>;
 export type ShopUpdatedEvent = z.output<typeof shopUpdatedEventSchema>;
 export type KernelSelfCheckEvent = z.output<typeof kernelSelfCheckEventSchema>;
 export type OrderCreatedEvent = z.output<typeof orderCreatedEventSchema>;
+export type OrderRedeemedEvent = z.output<typeof orderRedeemedEventSchema>;
+export type OrderRefundedEvent = z.output<typeof orderRefundedEventSchema>;
 export type DianpingDomainEvent = z.output<typeof dianpingDomainEventSchema>;
