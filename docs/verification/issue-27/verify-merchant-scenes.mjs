@@ -103,7 +103,7 @@ assert.equal(proposedReply.run.status, 'awaiting_confirmation', proposedReply.ru
 assert.equal(proposedReply.proposals.length, 1);
 assert.equal(replies(), initialReplies);
 const reply = await approve(proposedReply.proposals[0]);
-assert.equal(reply.proposal.status, 'executed');
+assert.equal(reply.proposalStatus, 'executed');
 assert.equal(replies(), initialReplies + 1);
 const row = mysql('SELECT blog_id,parent_id,answer_id,user_id FROM tb_blog_comments WHERE blog_id=101 AND parent_id=101 AND merchant_reply=1 ORDER BY id DESC LIMIT 1');
 assert.equal(row, '101\t101\t101\t2003');
@@ -153,7 +153,7 @@ assert.equal(ordinary.run.status, 'awaiting_confirmation', ordinary.run.errorCod
 assert.equal(ordinary.proposals.length, 1);
 assert.equal(mysql("SELECT COUNT(*) FROM tb_voucher WHERE title='Wave 7 verification ordinary voucher'"), '0');
 const published = await approve(ordinary.proposals[0]);
-assert.equal(published.proposal.status, 'executed');
+assert.equal(published.proposalStatus, 'executed');
 const vouchers = javaData(await fetchResult(java, '/voucher/list/101', { identity: customer }));
 const available = vouchers.find(({ title }) => title === campaign.campaign.title);
 assert.ok(available);
