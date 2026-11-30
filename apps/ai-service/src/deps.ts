@@ -80,6 +80,8 @@ import {
   createQuickFindSearchTool,
 } from './scenes/lbs-quick-find/index.js';
 import {
+  createOrderActionScene,
+  createOrderActionTools,
   createSeckillGuardedBuyScene,
   createSeckillGuardedBuyTools,
 } from './scenes/seckill-guarded-buy/index.js';
@@ -88,6 +90,8 @@ import {
   createSocialFeedDigestTools,
 } from './scenes/social-feed-digest/index.js';
 import {
+  createOrderActionReconcileScene,
+  createOrderActionReconcileTool,
   createSupportTroubleshootScene,
   createSupportTroubleshootTools,
 } from './scenes/support-troubleshoot/index.js';
@@ -334,6 +338,9 @@ export async function createDefaultAiServiceDeps(
       }),
     );
 
+    tools.registerAll(createOrderActionTools(bridge, clock));
+    tools.register(createOrderActionReconcileTool(bridge));
+
     const baseResolver = new JavaUserIdentityResolver(bridge);
     identityResolver =
       memoryUserDirectory === undefined
@@ -393,6 +400,11 @@ export async function createDefaultAiServiceDeps(
   }
   if (tools.has('support_order_diagnosis')) {
     registerScene(createSupportTroubleshootScene());
+  }
+  if (tools.has('voucher_order_action_precheck')) {
+    registerScene(createOrderActionScene('refund'));
+    registerScene(createOrderActionScene('redeem'));
+    registerScene(createOrderActionReconcileScene());
   }
   const ugc = (() => {
     if (bridge === undefined || knowledgeStack === undefined) return undefined;
