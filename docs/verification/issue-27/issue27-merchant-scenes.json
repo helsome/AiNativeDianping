@@ -1,0 +1,90 @@
+{
+  "status": "passed",
+  "authorization": {
+    "reply": "merchant_authorization_denied",
+    "retro": "merchant_authorization_denied",
+    "prohibitedRequest": "merchant_reply_compliance_blocked"
+  },
+  "reply": {
+    "proposalId": "4a8e68ef-ae62-444c-a98c-4246991fbc73",
+    "before": 1,
+    "after": 2,
+    "persisted": "101\t101\t101\t2003"
+  },
+  "retro": {
+    "kind": "merchant_campaign_retro_card",
+    "shopId": "101",
+    "caveats": [
+      "售出按订单创建时间归入各时段。核销和退款取该批订单当前状态，两项比例以同批售出为分母。",
+      "笔记和评论按创建时间比较已读取样本。门店目录累计销量不进入活动计算。"
+    ],
+    "reviews": {
+      "baseline": {
+        "to": "2026-11-16T04:00:17",
+        "from": "2026-11-02T04:00:17",
+        "blogs": 0,
+        "comments": 0,
+        "sourceHashes": []
+      },
+      "campaign": {
+        "to": "2026-11-30T04:00:17",
+        "from": "2026-11-16T04:00:17",
+        "blogs": 2,
+        "comments": 4,
+        "sourceHashes": [
+          "1886473aa2fb23932d7cde6173d1352fa58d31f82b8daf003c5dd897b4782364",
+          "81b35d523a46561a0339e0457038cd1e9bf55680a9501bacc1c4b09ccd965835",
+          "9ec4fafff3c2014d4ff5c6746373553c4a26abdf20344fd58f80569ae9ba96b1",
+          "11324f158a399353e4bb079218f6ac5918443c24881e70e4bca4668d9b3c1854",
+          "d6d1091eab00f57d5997ad8f390ae8861c8a088d9fe2401dddbb704a2d2b0857",
+          "63e0f9adc5755beb52acf70adadd046c818db955f663ce4a683a6b0f966fb83e"
+        ]
+      },
+      "currentWikiHash": "81dddb2c5d24c43208a61c326dab83036d53e3ce1a1aa017ff299940fd1bb345"
+    },
+    "baseline": {
+      "refundRate": null,
+      "statsWindow": {
+        "to": "2026-11-16T04:00:17",
+        "from": "2026-11-02T04:00:17"
+      },
+      "voucherSold": 0,
+      "redeemedCount": 0,
+      "refundedCount": 0,
+      "redemptionRate": null
+    },
+    "evidence": [
+      "323dc1aa1edc1066cb96adaa1d7d8a5e2a8e5b25302f5849d27fdd616764655d",
+      "5d550f98a844e6c261b82137bf0ead67d56ca4de8835e3f9de3798cf682581f4",
+      "1886473aa2fb23932d7cde6173d1352fa58d31f82b8daf003c5dd897b4782364",
+      "81b35d523a46561a0339e0457038cd1e9bf55680a9501bacc1c4b09ccd965835",
+      "9ec4fafff3c2014d4ff5c6746373553c4a26abdf20344fd58f80569ae9ba96b1",
+      "11324f158a399353e4bb079218f6ac5918443c24881e70e4bca4668d9b3c1854",
+      "d6d1091eab00f57d5997ad8f390ae8861c8a088d9fe2401dddbb704a2d2b0857",
+      "63e0f9adc5755beb52acf70adadd046c818db955f663ce4a683a6b0f966fb83e",
+      "81dddb2c5d24c43208a61c326dab83036d53e3ce1a1aa017ff299940fd1bb345"
+    ],
+    "voucherId": "26102012",
+    "refundRate": 0.5,
+    "statsWindow": {
+      "to": "2026-11-30T04:00:17",
+      "from": "2026-11-16T04:00:17"
+    },
+    "voucherSold": 2,
+    "evidenceGaps": [
+      "缺少优惠券核销与后续评论的一一关联，也缺少历史 Wiki 快照，不能据此归因。",
+      "近30天覆盖不完整：Java 未提供按门店和时间范围完整分页的博文接口；本次仅检查热门第一页及 Wiki 引用的有限来源。"
+    ],
+    "redeemedCount": 1,
+    "refundedCount": 1,
+    "redemptionRate": 0.5
+  },
+  "ordinaryVoucher": {
+    "id": "26102013",
+    "type": 0,
+    "payValue": 7500,
+    "beforeApproval": 0,
+    "afterApproval": 1,
+    "lowDiscountProposals": 0
+  }
+}

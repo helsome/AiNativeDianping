@@ -162,10 +162,10 @@ flowchart TD
 | **W5** | [#18 pstack 外环收口：maintain-verification-skill 全量巡检 + CI](https://github.com/helsome/AiNativeDianping/issues/18) | 🟣 终局门禁 | Verify / CI | `#14–#17` | — | `/maintain-verification-skill` 判定 `clean/changed`、全 10 场景留证、CI 全绿 | ✅ Closed ([main CI #45831962169](https://github.com/helsome/AiNativeDianping/actions/runs/45831962169) 全绿) |
 | **W6** | [#23 会话、语义路由与记忆管理](https://github.com/helsome/AiNativeDianping/issues/23) | 并行 A | AI Core | #18 | #24 | 同会话续问、跨账号 403、确定性语义路由、记忆确认与删除 | Docker 实机验收通过，待合入 |
 | **W6** | [#24 Java 核销退款、常规券与社区契约](https://github.com/helsome/AiNativeDianping/issues/24) | 并行 B | Java / Contracts | #18 | #23 | 核销退款、并发库存回补、券统计、商家回复和权限 | Docker 实机验收通过，待合入 |
-| **W7** | [#25 多模态探店与菜单](https://github.com/helsome/AiNativeDianping/issues/25) | 并行 A | AI Gateway / S6 / S11 | #23 | #26–#28 | 真实图片上传、受控识图、算券和过敏提示 | 已认领 |
-| **W7** | [#26 澄清、盲盒与聚餐动线](https://github.com/helsome/AiNativeDianping/issues/26) | 并行 B | S1 / S2 / S12 / S13 | #23 | #25、#27、#28 | 动态商圈、同会话澄清、三类盲盒和动线 | 已认领 |
-| **W7** | [#27 商家回复、复盘与常规券](https://github.com/helsome/AiNativeDianping/issues/27) | 并行 C | 商家场景 | #23、#24 | #25、#26、#28 | 授权与人工审批、真实券统计、常规券发布 | 已认领 |
-| **W7** | [#28 核销与退款审批](https://github.com/helsome/AiNativeDianping/issues/28) | 并行 D | S3 / S9 | #23、#24 | #25–#27 | 仅本人审批写入、退款不确定态对账、核销后联动 S6 | 已认领 |
+| **W7** | [#25 多模态探店与菜单](https://github.com/helsome/AiNativeDianping/issues/25) | 并行 A | AI Gateway / S6 / S11 | #23 | #26–#28 | 真实图片上传、受控识图、算券和过敏提示 | 联合 Docker 实机验收通过，待合入 |
+| **W7** | [#26 澄清、盲盒与聚餐动线](https://github.com/helsome/AiNativeDianping/issues/26) | 并行 B | S1 / S2 / S12 / S13 | #23 | #25、#27、#28 | 动态商圈、同会话澄清、三类盲盒和动线 | 联合 Docker 实机验收通过，待合入 |
+| **W7** | [#27 商家回复、复盘与常规券](https://github.com/helsome/AiNativeDianping/issues/27) | 并行 C | 商家场景 | #23、#24 | #25、#26、#28 | 授权与人工审批、真实券统计、常规券发布 | 联合 Docker 实机验收通过，待合入 |
+| **W7** | [#28 核销与退款审批](https://github.com/helsome/AiNativeDianping/issues/28) | 并行 D | S3 / S9 | #23、#24 | #25–#27 | 仅本人审批写入、退款不确定态对账、核销后联动 S6 | 联合 Docker 实机验收通过，待合入 |
 
 ### 外环巡检独立发现并根治的缺陷 Issue（`#19`–`#22`）
 
@@ -239,3 +239,4 @@ flowchart TD
 | **2026-11-28** | Release 台账与 Issue 收口 | 本次提交 | 基于已合入 `main` 的 `31414c9` + `c8b3789` 及全绿 CI（`#45831962169`），批量补充结项说明并正式关闭 GitHub `#1`–`#22` 全部 22 个 Issue，同步刷新 `DEVELOP.md`、`README.md` 与 `outer-loop-status.json`（明确保留“尚未运行付费真实模型 `pnpm eval:live`”的诚实边界）。 | ✅ Done（v1.0 收口） |
 | **2026-11-30** | Wave 6 #23、#24 | 前置集成 | #23 完成同会话续问、跨账号隔离、确定性语义分类和 Mem0 自管理。#24 完成核销退款、HMAC 与门店授权、券统计和商家回复。真实 Docker 栈及 Java 179 项测试通过。在线模型验收待有可用凭据后运行。证据见 [#23](docs/verification/issue-23/) 和 [#24](docs/verification/issue-24/) | 本地已验收 |
 | **2026-11-30** | Wave 7 #25–#28 | 四个独立 worktree | #23、#24 对应实机验收通过后，GitHub #25–#28 分配给 helsome 并开始并行开发 | 开发中 |
+| **2026-11-30** | Wave 7 #25–#28 | 四路开发与联合验收 | 真实 Java 图片上传、S6 审批发布与 S11 过敏算券。S2 同会话澄清、S12 历史排重、S13 动线。商家授权和审批写入、券复盘。退款中断对账和核销探店联动。证据见 [#25](docs/verification/issue-25/) 、[#26](docs/verification/issue-26/) 、[#27](docs/verification/issue-27/) 和 [#28](docs/verification/issue-28/) | 本地已验收 |

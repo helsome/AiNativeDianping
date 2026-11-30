@@ -1,0 +1,272 @@
+{
+  "status": "passed",
+  "mode": "self-check with deterministic image fixtures, real Java upload and Java/MySQL/PostgreSQL side effects",
+  "runs": [
+    {
+      "runId": "232c0ea5-a6c5-409c-b066-37bca51eddcd",
+      "sceneId": "ugc.review_copilot",
+      "label": "image-only review without a redeem",
+      "status": "awaiting_confirmation",
+      "errorCode": null,
+      "eventTypes": [
+        "route_decided",
+        "run.status",
+        "turn_started",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "proposal.created",
+        "proposal_created",
+        "result_submitted",
+        "run.status"
+      ]
+    },
+    {
+      "runId": "0f1290f3-c693-4b4c-9a41-0fe475b1b652",
+      "sceneId": "ugc.review_copilot",
+      "label": "image review with owned redeemed order",
+      "status": "awaiting_confirmation",
+      "errorCode": null,
+      "eventTypes": [
+        "route_decided",
+        "run.status",
+        "turn_started",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "proposal.created",
+        "proposal_created",
+        "result_submitted",
+        "run.status"
+      ]
+    },
+    {
+      "runId": "ed644d95-6c98-4a19-af2d-0509ae85a0b9",
+      "sceneId": "dining.smart_plan",
+      "label": "stage allergy through S2",
+      "status": "completed",
+      "errorCode": null,
+      "eventTypes": [
+        "route_decided",
+        "run.status",
+        "turn_started",
+        "memory_recalled",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "result_submitted",
+        "run.status",
+        "run.completed",
+        "run_finished"
+      ]
+    },
+    {
+      "runId": "51e5427d-0597-4e53-b15f-f193bdbdc34e",
+      "sceneId": "dining.menu_copilot",
+      "label": "menu through grounded strategy",
+      "status": "completed",
+      "errorCode": null,
+      "eventTypes": [
+        "route_decided",
+        "run.status",
+        "turn_started",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "result_submitted",
+        "run.status",
+        "run.completed",
+        "run_finished"
+      ]
+    },
+    {
+      "runId": "0066900d-c6e4-4dfb-a6be-43400f2e2521",
+      "sceneId": "dining.menu_copilot",
+      "label": "menu overload drill",
+      "status": "completed",
+      "errorCode": null,
+      "eventTypes": [
+        "route_decided",
+        "degraded",
+        "run.status",
+        "turn_started",
+        "tool.started",
+        "tool_called",
+        "tool.completed",
+        "assistant.delta",
+        "result_submitted",
+        "run.status",
+        "run.completed",
+        "run_finished"
+      ]
+    }
+  ],
+  "invalidAttachments": [
+    {
+      "label": "private IPv4 origin rejected",
+      "http": 400,
+      "code": "image_attachment_invalid",
+      "runCreated": false
+    },
+    {
+      "label": "link-local origin rejected",
+      "http": 400,
+      "code": "image_attachment_invalid",
+      "runCreated": false
+    },
+    {
+      "label": "too many images",
+      "http": 400,
+      "code": "image_attachment_invalid",
+      "runCreated": false
+    },
+    {
+      "label": "invalid declared MIME",
+      "http": 400,
+      "code": "image_attachment_invalid",
+      "runCreated": false
+    }
+  ],
+  "uploads": [
+    {
+      "file": "review-fixture.png",
+      "outputPath": "/blogs/15/8/e2718834-fae1-4a52-bff5-afd37bad595f.png",
+      "countBytes": 28329,
+      "sha256": "df4766c5faff5292cfb0ff53d6c728275e8b628602bc44b90bb91436a84ce6dc"
+    },
+    {
+      "file": "menu-fixture.png",
+      "outputPath": "/blogs/8/8/b313b1bc-2489-4430-98f1-19cdd3863266.png",
+      "countBytes": 59226,
+      "sha256": "9c2e207d53bfb067c3976f014c958858a01ca45d7b9eb7479433bbb7a3f23088"
+    }
+  ],
+  "review": {
+    "unverifiedProposal": "55a2065f-b8a1-4b54-8823-756489df2671",
+    "unverifiedPurchase": false,
+    "verifiedProposal": "ae34cdbc-ef1f-40dd-aa78-d1c408c56cc8",
+    "verifiedPurchase": true,
+    "ownedRedeemedFixtureOrder": "900001",
+    "visibleObservation": "【真实核销·到店消费】\n运河里杭帮菜的门店资料与图片记录：\n商圈：运河上街；地址：台州路18号；参考人均：96 元；评分：4.8 分；营业时间：10:30-21:30\n图片可见：白盘里摆着几块金黄色方形食物和绿色点缀；白色圆盘放在棕色桌面上\n图片无法核实口味、服务体验、菜价或到店核销。",
+    "blogId": "104",
+    "mysqlBeforeApproval": 2,
+    "mysqlAfterApproval": 3
+  },
+  "menu": {
+    "kind": "menu_plan_card",
+    "shopId": "101",
+    "status": "planned",
+    "sceneId": "dining.menu_copilot",
+    "estimate": {
+      "coupon": {
+        "title": "100元杭帮菜代金券",
+        "voucherId": "201",
+        "savingsCents": 1200,
+        "minimumSpendCents": 10000
+      },
+      "portions": [
+        {
+          "name": "菌菇豆腐",
+          "quantity": 2,
+          "priceCents": 6000
+        }
+      ],
+      "subtotalCents": 12000,
+      "estimatedPayableCents": 10800
+    },
+    "shopName": "运河里杭帮菜",
+    "partySize": 2,
+    "budgetCents": 12000,
+    "dietaryTerms": [
+      "辣",
+      "海鲜"
+    ],
+    "evidenceGaps": [
+      "仅估算规则可核验的在售常规券。秒杀券或资格不明的券请以门店当前信息为准。",
+      "菜单与优惠券只能估算账单。请向店员确认完整配料和交叉接触情况。",
+      "当日小菜未标明食材，请点单前向店员确认。"
+    ],
+    "excludedItems": [
+      {
+        "name": "海鲜虾盘",
+        "reason": "dietary_conflict"
+      },
+      {
+        "name": "辣椒鸡丁",
+        "reason": "dietary_conflict"
+      },
+      {
+        "name": "当日小菜",
+        "reason": "missing_ingredients"
+      }
+    ],
+    "couponReference": [
+      {
+        "title": "100元杭帮菜代金券",
+        "voucherId": "201",
+        "savingsCents": 1200,
+        "minimumSpendCents": 10000
+      }
+    ],
+    "recognizedItems": [
+      {
+        "name": "菌菇豆腐",
+        "priceCents": 6000,
+        "printedIngredients": [
+          "豆腐",
+          "香菇"
+        ]
+      },
+      {
+        "name": "海鲜虾盘",
+        "priceCents": 4500,
+        "printedIngredients": [
+          "虾",
+          "鱿鱼"
+        ]
+      },
+      {
+        "name": "辣椒鸡丁",
+        "priceCents": 5200,
+        "printedIngredients": [
+          "辣椒",
+          "鸡肉"
+        ]
+      },
+      {
+        "name": "当日小菜",
+        "priceCents": 2000,
+        "printedIngredients": null
+      }
+    ],
+    "lockedMemoryId": "8079b65e-5749-4689-943a-2fe610fbf6a5",
+    "couponAgreesWithJava": true
+  },
+  "degradation": {
+    "runId": "0066900d-c6e4-4dfb-a6be-43400f2e2521",
+    "mode": "degraded",
+    "coupons": 1,
+    "noImageRead": true
+  }
+}
