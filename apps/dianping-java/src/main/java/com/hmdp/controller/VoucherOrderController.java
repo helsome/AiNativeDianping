@@ -3,6 +3,8 @@ package com.hmdp.controller;
 
 import com.hmdp.dto.Result;
 import com.hmdp.service.IVoucherOrderService;
+import com.hmdp.service.VoucherOrderActionService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,12 +28,31 @@ public class VoucherOrderController {
     @Autowired
     private IVoucherOrderService voucherOrderService;
 
+    @Autowired
+    private VoucherOrderActionService orderActions;
+
     @PostMapping("seckill/{id}")
     public Result seckillVoucher(
             @PathVariable("id") Long voucherId,
             @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey
     ) {
         return voucherOrderService.seckillVoucher(voucherId, idempotencyKey);
+    }
+
+    @PostMapping("/{orderId}/redeem")
+    public ResponseEntity<Result> redeem(
+            @PathVariable("orderId") Long orderId,
+            @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey
+    ) {
+        return orderActions.apply(orderId, idempotencyKey, VoucherOrderActionService.Action.REDEEM);
+    }
+
+    @PostMapping("/{orderId}/refund")
+    public ResponseEntity<Result> refund(
+            @PathVariable("orderId") Long orderId,
+            @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey
+    ) {
+        return orderActions.apply(orderId, idempotencyKey, VoucherOrderActionService.Action.REFUND);
     }
 
     @GetMapping("/{orderId}")

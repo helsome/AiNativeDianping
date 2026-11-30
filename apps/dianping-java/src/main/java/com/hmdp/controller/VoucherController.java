@@ -3,8 +3,13 @@ package com.hmdp.controller;
 
 import com.hmdp.dto.Result;
 import com.hmdp.entity.Voucher;
+import com.hmdp.dto.UserDTO;
+import com.hmdp.internal.MerchantShopGrants;
+import com.hmdp.utils.UserHolder;
 import com.hmdp.service.IVoucherService;
 import com.hmdp.service.SeckillPrecheckService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -27,6 +32,9 @@ public class VoucherController {
     @Resource
     private SeckillPrecheckService seckillPrecheckService;
 
+    @Resource
+    private MerchantShopGrants merchantShopGrants;
+
     /**
      * 秒杀资格只读预检：库存、时间窗、是否已购买与令牌桶余量。
      */
@@ -41,8 +49,15 @@ public class VoucherController {
      * @return 优惠券id
      */
     @PostMapping
-    public Result addVoucher(@RequestBody Voucher voucher) {
-        return voucherService.addVoucher(voucher);
+    public ResponseEntity<Result> addVoucher(@RequestBody Voucher voucher) {
+        if (voucher.getShopId() == null || voucher.getShopId() <= 0) {
+            return ResponseEntity.badRequest().body(Result.fail("店铺id不合法"));
+        }
+        if (!canManage(voucher.getShopId())) {
+            return forbidden();
+        }
+        Result result = voucherService.addVoucher(voucher);
+        return voucherWriteResponse(result);
     }
 
     /**
@@ -51,8 +66,30 @@ public class VoucherController {
      * @return 无
      */
     @PutMapping
-    public Result updateVoucher(@RequestBody Voucher voucher) {
-        return voucherService.updateVoucher(voucher);
+    public ResponseEntity<Result> updateVoucher(@RequestBody Voucher voucher) {
+        if (voucher.getId() == null || voucher.getId() <= 0) {
+            return ResponseEntity.badRequest().body(Result.fail("优惠券id不合法"));
+        }
+        Voucher existing = voucherService.getById(voucher.getId());
+        if (existing == null || !canManage(existing.getShopId())) {
+            return forbidden();
+        }
+        return voucherWriteResponse(voucherService.updateVoucher(voucher));
+    }
+
+    private boolean canManage(Long shopId) {
+        UserDTO user = UserHolder.getUser();
+        return user != null && merchantShopGrants.permits(user.getId(), shopId);
+    }
+
+    private static ResponseEntity<Result> forbidden() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Result.fail("没有此店铺的管理权限"));
+    }
+
+    private static ResponseEntity<Result> voucherWriteResponse(Result result) {
+        return Boolean.TRUE.equals(result.getSuccess())
+                ? ResponseEntity.ok(result)
+                : ResponseEntity.badRequest().body(result);
     }
 
     /**

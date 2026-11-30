@@ -53,7 +53,7 @@ public class BlogController {
     }
 
     @GetMapping("/likes/{id}")
-    public Result queryBlogLikes(@PathVariable Integer id){
+    public Result queryBlogLikes(@PathVariable Long id){
         return blogService.queryBlogLikes(id);
     }
 
@@ -93,7 +93,7 @@ public class BlogController {
     }
 
     @GetMapping("/{id}")
-    public Result queryById(@PathVariable Integer id){
+    public Result queryById(@PathVariable Long id){
         return blogService.queryById(id);
     }
 }

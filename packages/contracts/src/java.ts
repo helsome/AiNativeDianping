@@ -67,6 +67,45 @@ export const voucherSchema = z
   })
   .strict();
 
+export const regularVoucherCreateRequestSchema = z
+  .object({
+    shopId: javaIdSchema,
+    title: z.string().min(1).max(255).refine((title) => title.trim().length > 0),
+    subTitle: z.string().max(255).optional(),
+    rules: z.string().max(1024).optional(),
+    payValue: z.number().int().nonnegative(),
+    actualValue: z.number().int().positive(),
+    type: z.literal(0).optional(),
+    status: z.number().int().min(1).max(3).optional(),
+  })
+  .strict()
+  .refine((voucher) => voucher.payValue <= voucher.actualValue, {
+    message: 'payValue must not exceed actualValue',
+    path: ['payValue'],
+  });
+
+export const merchantVoucherStatsSchema = z
+  .object({
+    shopId: javaIdSchema,
+    statsWindow: z
+      .object({
+        from: javaLocalDateTimeSchema.nullish(),
+        to: javaLocalDateTimeSchema.nullish(),
+      })
+      .strict(),
+    vouchers: z.array(
+      z
+        .object({
+          voucherId: javaIdSchema,
+          voucherSold: z.number().int().nonnegative(),
+          redeemedCount: z.number().int().nonnegative(),
+          refundedCount: z.number().int().nonnegative(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 export const voucherOrderSchema = z
   .object({
     id: javaIdSchema,
@@ -90,6 +129,7 @@ export const blogSchema = z
     icon: z.string().max(255).nullish(),
     name: z.string().max(64).nullish(),
     isLike: z.boolean().nullish(),
+    isFollow: z.boolean().nullish(),
     title: z.string().min(1).max(255),
     images: z.string().max(2048),
     content: z.string().min(1).max(4096),
@@ -110,6 +150,7 @@ export const blogCommentSchema = z
     content: z.string().min(1).max(255),
     liked: z.number().int().nonnegative().nullish(),
     status: blogCommentStatusSchema.nullish(),
+    merchantReply: z.boolean().optional(),
     createTime: javaLocalDateTimeSchema,
     updateTime: javaLocalDateTimeSchema,
   })
@@ -261,9 +302,19 @@ export const blogCommentCreateRequestSchema = z
   })
   .strict();
 
+export const merchantReplyCreateRequestSchema = z
+  .object({
+    shopId: javaIdSchema,
+    blogId: javaIdSchema,
+    parentId: javaIdSchema,
+    content: z.string().trim().min(1).max(255),
+  })
+  .strict();
+
 export const blogCreateResponseSchema = javaResultSchema(javaIdSchema);
 export const blogCommentCreateResponseSchema = javaResultSchema(javaIdSchema);
 export const voucherCreateResponseSchema = javaResultSchema(javaIdSchema);
+export const merchantVoucherStatsResponseSchema = javaResultSchema(merchantVoucherStatsSchema);
 
 export const blogCommentStatusUpdateSchema = z
   .object({
@@ -320,6 +371,8 @@ export const internalSignatureCanonicalPayload = (input: {
 
 export type Shop = z.output<typeof shopSchema>;
 export type Voucher = z.output<typeof voucherSchema>;
+export type RegularVoucherCreateRequest = z.output<typeof regularVoucherCreateRequestSchema>;
+export type MerchantVoucherStats = z.output<typeof merchantVoucherStatsSchema>;
 export type VoucherOrder = z.output<typeof voucherOrderSchema>;
 export type Blog = z.output<typeof blogSchema>;
 export type BlogComment = z.output<typeof blogCommentSchema>;
