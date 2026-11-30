@@ -16,6 +16,7 @@ import {
   RunNotAcceptingProposalsError,
   RunNotFoundError,
   RunOwnershipConflictError,
+  SessionOwnershipError,
   UnknownEventCursorError,
   UsageLedgerConflictError,
 } from './errors.js';
@@ -58,6 +59,7 @@ import type {
   RunRecord,
   RunStatus,
   RunStatusUpdate,
+  SessionHistoryQuery,
   RuntimeMessage,
   SettleProposalOptions,
   TerminalRunEvent,
@@ -184,6 +186,15 @@ export class DurableRunLedger {
          WHERE status IN ('queued', 'running')`,
     );
     await this.db.query(`
+      CREATE TABLE IF NOT EXISTS ai_sessions (
+        id uuid PRIMARY KEY,
+        user_scope_hash char(64) NOT NULL CHECK (user_scope_hash ~ '^[0-9a-f]{64}$')
+      );
+      CREATE INDEX IF NOT EXISTS ai_runs_session_history_idx
+        ON ai_runs ((lower(request->>'sessionId')), created_at, id)
+        WHERE request->>'sessionId' IS NOT NULL;
+    `);
+    await this.db.query(`
       CREATE TABLE IF NOT EXISTS ai_agent_tasks (
         run_id uuid NOT NULL REFERENCES ai_runs (id) ON DELETE CASCADE,
         task_key varchar(128) NOT NULL,
@@ -220,6 +231,38 @@ export class DurableRunLedger {
         ON ai_agent_tasks (status, lease_expires_at)
         WHERE status = 'running';
     `);
+  }
+
+  async loadSessionHistory(input: SessionHistoryQuery): Promise<RunRecord[]> {
+    // The insert serializes first use across runtimes. Older runs already
+    // carry session ids in the request, so preserve the first existing owner.
+    await this.db.query(
+      `INSERT INTO ai_sessions (id, user_scope_hash)
+       SELECT $1::uuid, COALESCE((
+         SELECT user_scope_hash FROM ai_runs
+         WHERE lower(request->>'sessionId') = ($1::uuid)::text
+           AND request->>'sessionId' IS NOT NULL
+         ORDER BY created_at, id LIMIT 1
+       ), $2)
+       WHERE NOT EXISTS (SELECT 1 FROM ai_sessions WHERE id = $1::uuid)
+       ON CONFLICT (id) DO NOTHING`,
+      [input.sessionId, input.userScopeHash],
+    );
+    const session = await this.db.query<{ owned: boolean }>(
+      `SELECT user_scope_hash = $2 AS owned FROM ai_sessions WHERE id = $1::uuid`,
+      [input.sessionId, input.userScopeHash],
+    );
+    if (session.rows[0]?.owned !== true) throw new SessionOwnershipError();
+
+    const history = await this.db.query<unknown>(
+      `SELECT * FROM ai_runs
+       WHERE lower(request->>'sessionId') = $1
+         AND request->>'sessionId' IS NOT NULL
+         AND user_scope_hash = $2 AND status = 'completed'
+       ORDER BY completed_at DESC NULLS LAST, created_at DESC, id DESC LIMIT $3`,
+      [input.sessionId, input.userScopeHash, input.limit],
+    );
+    return history.rows.map(parseRunRow);
   }
 
   async claimRun(

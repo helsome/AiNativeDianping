@@ -27,6 +27,12 @@ export interface RunRecord {
   completedAt: string | null;
 }
 
+export interface SessionHistoryQuery {
+  sessionId: string;
+  userScopeHash: string;
+  limit: number;
+}
+
 export interface RunExecutionClaim {
   runId: string;
   owner: string;

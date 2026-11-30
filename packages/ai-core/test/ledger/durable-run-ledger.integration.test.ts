@@ -27,6 +27,7 @@ describeIf('DurableRunLedger against real Postgres', () => {
   let pool: Pool | undefined;
   let ledger!: DurableRunLedger;
   const createdRuns: string[] = [];
+  const createdSessions: string[] = [];
 
   beforeAll(async () => {
     if (databaseUrl === undefined) {
@@ -51,6 +52,9 @@ describeIf('DurableRunLedger against real Postgres', () => {
     if (pool !== undefined) {
       for (const runId of createdRuns) {
         await pool.query(`DELETE FROM ai_runs WHERE id = $1`, [runId]);
+      }
+      for (const sessionId of createdSessions) {
+        await pool.query('DELETE FROM ai_sessions WHERE id = $1::uuid', [sessionId]);
       }
       await pool.end();
     }
@@ -88,6 +92,53 @@ describeIf('DurableRunLedger against real Postgres', () => {
       ...overrides,
     });
   }
+
+  it('establishes one durable owner under concurrent first use', async () => {
+    const sessionId = randomUUID();
+    createdSessions.push(sessionId);
+    const results = await Promise.allSettled(
+      ['1', '2'].map((userId) =>
+        ledger.loadSessionHistory({ sessionId, userScopeHash: scopeHash(userId), limit: 5 }),
+      ),
+    );
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter((result) => result.status === 'rejected')).toEqual([
+      { status: 'rejected', reason: expect.objectContaining({ code: 'session_forbidden', status: 403 }) },
+    ]);
+  });
+
+  it('honors a preexisting owner and bounds completed history newest first', async () => {
+    const sessionId = randomUUID();
+    createdSessions.push(sessionId);
+    for (const [offset, status, userId] of [
+      [0, 'completed', '1'],
+      [1, 'completed', '1'],
+      [2, 'running', '1'],
+      [3, 'completed', '2'],
+    ] as const) {
+      const run = await ledger.createRun({
+        userScopeHash: scopeHash(userId),
+        sceneId: 'dining.smart_plan',
+        strategy: 'grounded_agent_loop',
+        request: { sessionId: sessionId.toUpperCase(), input: String(offset) },
+        status,
+      });
+      createdRuns.push(run.id);
+      await pool?.query(
+        `UPDATE ai_runs SET created_at = now() + ($2::int * interval '1 second'),
+          completed_at = CASE WHEN status = 'completed' THEN now() + ($2::int * interval '1 second') END
+          WHERE id = $1::uuid`,
+        [run.id, offset],
+      );
+    }
+
+    await expect(ledger.loadSessionHistory({ sessionId, userScopeHash: scopeHash('2'), limit: 5 }))
+      .rejects.toMatchObject({ status: 403 });
+    const history = await ledger.loadSessionHistory({ sessionId, userScopeHash: scopeHash('1'), limit: 1 });
+    expect(history.map((run) => run.request)).toEqual([
+      { sessionId: sessionId.toUpperCase(), input: '1' },
+    ]);
+  });
 
   it('rolls back proposal failure when its atomic run settlement cannot serialize', async () => {
     const run = await newRun('awaiting_confirmation');

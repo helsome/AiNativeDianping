@@ -43,6 +43,27 @@ export class IntentRouter {
     this.fallbackSceneId = options.fallbackSceneId;
   }
 
+  fallback(): RouteDecision {
+    if (this.fallbackSceneId !== undefined) {
+      const scene = this.registry.get(this.fallbackSceneId);
+      if (scene.strategy !== 'async_event_pipeline') {
+        return this.select(scene, `fallback:${scene.sceneId}`);
+      }
+    }
+    throw new NoRouteError('No scene matched input and no fallback scene is configured');
+  }
+
+  select(scene: SceneManifest, reason: string, candidates = [candidateOf(scene, 0, [])]): RouteDecision {
+    return {
+      scene,
+      strategy: scene.strategy,
+      reason,
+      matchedKeywords: [],
+      estimatedCostUsd: scene.routing.estimatedCostUsd,
+      candidates,
+    };
+  }
+
   route(request: AiRunRequest): RouteDecision {
     if (request.sceneId !== undefined) {
       const scene = this.registry.get(request.sceneId);
@@ -76,29 +97,8 @@ export class IntentRouter {
           left.scene.sceneId.localeCompare(right.scene.sceneId),
       );
 
-    if (scored.length === 0) {
-      if (this.fallbackSceneId !== undefined) {
-        const scene = this.registry.get(this.fallbackSceneId);
-        if (scene.strategy !== 'async_event_pipeline') {
-          return {
-            scene,
-            strategy: scene.strategy,
-            reason: `fallback:${scene.sceneId}`,
-            matchedKeywords: [],
-            estimatedCostUsd: scene.routing.estimatedCostUsd,
-            candidates: [candidateOf(scene, 0, [])],
-          };
-        }
-      }
-      throw new NoRouteError(
-        `No scene matched input and no fallback scene is configured`,
-      );
-    }
-
     const best = scored[0];
-    if (best === undefined) {
-      throw new NoRouteError('No scene matched input');
-    }
+    if (best === undefined) return this.fallback();
     const mostExpensive = scored.reduce(
       (highest, entry) =>
         entry.scene.routing.estimatedCostUsd >

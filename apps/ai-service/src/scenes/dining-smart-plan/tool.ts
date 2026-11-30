@@ -1,5 +1,6 @@
 import {
   javaResultSchema,
+  shopSchema,
   shopSearchResponseSchema,
   voucherSchema,
   type Voucher,
@@ -49,6 +50,7 @@ import {
   type DiningVoucherShopResult,
 } from './schema.js';
 
+const shopResponseSchema = javaResultSchema(shopSchema);
 const voucherListResponseSchema = javaResultSchema(z.array(voucherSchema));
 type VoucherApplicabilityReason = z.output<
   typeof diningVoucherApplicabilityReasonSchema
@@ -193,7 +195,7 @@ export function createDiningPlanConstraintsTool(
     permission: 'read',
     inputSchema: diningPlanConstraintsToolInputSchema,
     async execute(input, context) {
-      const parsed = parseDiningInput(input.rawInput);
+      const parsed = parseDiningInput(input.rawInput, context.sessionHistory?.[0]?.slots);
       const state = store.get(context.runId);
       state.rawInput = input.rawInput;
       state.constraints = parsed.constraints;
@@ -274,6 +276,37 @@ export function createDiningPlanSearchTool(
           : Math.ceil(constraints.budgetPerPersonCents / 100);
 
       try {
+        const referencedShop = /第([一二三123])家/u.exec(state.rawInput ?? '')?.[1];
+        if (referencedShop !== undefined && context.sessionHistory?.[0] !== undefined) {
+          const ordinals = ['一', '二', '三'];
+          const index = /^[123]$/u.test(referencedShop)
+            ? Number(referencedShop) - 1
+            : ordinals.indexOf(referencedShop);
+          const shopId = context.sessionHistory[0].shopIds?.[index];
+          if (shopId === undefined) {
+            state.candidates = [];
+            state.searchStatus = 'unavailable';
+            state.searchReason = '上一轮没有对应序号的门店';
+            return searchResult(state);
+          }
+          const detail = await deps.bridge.request({
+            method: 'GET',
+            path: `/shop/${shopId}`,
+            ...(context.authToken === undefined ? {} : { userToken: context.authToken }),
+            ...(context.signal === undefined ? {} : { signal: context.signal }),
+          });
+          const parsed = shopResponseSchema.safeParse(detail.body);
+          if (!parsed.success || parsed.data.success !== true || parsed.data.data == null || parsed.data.data.id !== shopId) {
+            state.candidates = [];
+            state.searchStatus = 'unavailable';
+            state.searchReason = '上一轮门店的 Java 详情无法核验';
+            return searchResult(state);
+          }
+          state.candidates = [toCandidate(parsed.data.data)];
+          state.searchStatus = 'ok';
+          state.searchReason = null;
+          return searchResult(state);
+        }
         const response = await deps.bridge.request({
           method: 'GET',
           path: '/shop/search',

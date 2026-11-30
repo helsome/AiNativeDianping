@@ -1,5 +1,9 @@
+import type { SessionTurnSummary } from '@dianping/ai-core';
+import { z } from 'zod';
+
 import {
   diningConstraintsSchema,
+  diningDietaryConstraintSchema,
   type DiningConstraints,
   type DiningDietaryConstraint,
   type DiningStagedStatement,
@@ -97,29 +101,59 @@ const DIMENSION_PATTERNS: ReadonlyArray<{
 const FIRST_PERSON_PATTERN = /(?:我|我们|本人|自己)[^，,。；;]{0,6}$/;
 const COMPANION_PATTERN = /(?:朋友|同事|同学|有人|家人|对象)[^，,。；;]{0,6}$/;
 
+const diningSessionSlotSchema = z.object({
+  partySize: z.number().int().min(1).max(20).optional(),
+  area: z.string().min(1).max(128).optional(),
+  whenText: z.string().min(1).max(64).optional(),
+  budgetPerPersonCents: z.number().int().nonnegative().optional(),
+  cuisineKeyword: z.string().min(1).max(32).optional(),
+  parkingRequired: z.boolean().optional(),
+  avoidMarketingHype: z.boolean().optional(),
+  dietary: z.array(z.string()).max(12).optional(),
+});
+
 /**
  * Deterministically extracts the constraints this scene is allowed to enforce
  * without a model. Anything the parser cannot establish is surfaced as an
  * unresolved assumption instead of being invented later.
  */
-export function parseDiningInput(rawInput: string): ParsedDiningInput {
+export function parseDiningInput(
+  rawInput: string,
+  previousSlots?: SessionTurnSummary['slots'],
+): ParsedDiningInput {
   const input = rawInput.trim();
-  const party = parsePartySize(input);
-  const budgetPerPersonCents = parseBudget(input);
-  const area = parseArea(input);
-  const whenText = matchFirst(WHEN_PATTERN, input);
-  const cuisineKeyword = parseCuisineKeyword(input);
-  const allDietary = [...parseAllergies(input), ...parseTaboos(input)].filter(
-    uniqueDietary,
-  );
+  const inherited = diningSessionSlotSchema.parse(previousSlots ?? {});
+  const currentParty = parsePartySize(input);
+  const party = currentParty.assumed && inherited.partySize !== undefined
+    ? { size: inherited.partySize, assumed: false, reason: '' }
+    : currentParty;
+  const budgetPerPersonCents = parseBudget(input) ?? inherited.budgetPerPersonCents ?? null;
+  const area = parseArea(input) ?? inherited.area ?? null;
+  const whenText = matchFirst(WHEN_PATTERN, input) ?? inherited.whenText ?? null;
+  const cuisineKeyword = parseCuisineKeyword(input) ?? inherited.cuisineKeyword ?? null;
+  const wantsParking = PARKING_PATTERN.test(input);
+  const parkingRequired = previousSlots === undefined
+    ? wantsParking
+    : !/不(?:用|需要|考虑)停车/u.test(input) && (wantsParking || inherited.parkingRequired === true);
+  const currentDietary = [...parseAllergies(input), ...parseTaboos(input)].filter(uniqueDietary);
+  const priorDietary = (inherited.dietary ?? []).flatMap((slot) => {
+    const [kind, source, term] = slot.split(':');
+    const parsed = diningDietaryConstraintSchema.safeParse({
+      kind, source, term,
+      verification: source === 'user' ? 'explicit_user' : 'explicit_companion',
+    });
+    return parsed.success && parsed.data.source !== 'memory' ? [parsed.data] : [];
+  });
+  const allDietary = [...currentDietary, ...priorDietary].filter(uniqueDietary);
   const dietary = allDietary.slice(0, 12);
-  const explicitSelfStatements = buildSelfStatements(dietary, input);
+  const explicitSelfStatements = buildSelfStatements(currentDietary.slice(0, 12), input);
 
   const requestedDimensions = new Set<string>();
   for (const rule of DIMENSION_PATTERNS) {
     if (rule.pattern.test(input)) requestedDimensions.add(rule.dimension);
   }
   if (cuisineKeyword !== null) requestedDimensions.add('taste');
+  if (parkingRequired) requestedDimensions.add('parking');
   if (dietary.some((item) => item.kind === 'allergy')) {
     requestedDimensions.add('allergy');
   }
@@ -142,8 +176,8 @@ export function parseDiningInput(rawInput: string): ParsedDiningInput {
     area,
     whenText,
     budgetPerPersonCents,
-    parkingRequired: PARKING_PATTERN.test(input),
-    avoidMarketingHype: AVOID_MARKETING_PATTERN.test(input),
+    parkingRequired,
+    avoidMarketingHype: AVOID_MARKETING_PATTERN.test(input) || inherited.avoidMarketingHype === true,
     cuisineKeyword,
     dietary,
     requestedDimensions: [...requestedDimensions].sort().slice(0, 12),

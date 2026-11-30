@@ -158,6 +158,73 @@ describe('AiRuntime', () => {
   });
 });
 
+describe('semantic fallback routing', () => {
+  it('classifies unmatched input and retains the exact keyword zero-model path', async () => {
+    const tools = createToolset();
+    const provider = new DeterministicMockProvider({
+      defaultText: JSON.stringify({ sceneId: 'test.fast', confidence: 0.9, reason: 'find restaurants' }),
+    });
+    const { runtime } = createTestRuntime({
+      scenes: [fastScene()],
+      tools: tools.definitions,
+      fallbackSceneId: 'test.fast',
+      semanticFallbackSceneIds: ['test.fast'],
+      gateway: createMockGateway(provider),
+    });
+
+    const exact = await runtime.startRun(runRequest(undefined, 'hotpot'));
+    await collectEvents(exact.events);
+    expect(provider.callCount).toBe(0);
+    const inferred = await runtime.startRun(runRequest(undefined, 'find something local'));
+    const events = await collectEvents(inferred.events);
+    expect(provider.callCount).toBe(1);
+    expect(events.find((event) => event.eventType === 'route_decided')?.payload)
+      .toMatchObject({ reason: 'semantic_fallback:test.fast:find restaurants' });
+    expect((await runtime.getXRay(inferred.runId)).inputTokens).toBeGreaterThan(0);
+  });
+
+  it.each([
+    { sceneId: 'merchant.private', confidence: 1, reason: 'merchant' },
+    { sceneId: 'test.fast', confidence: 0.2, reason: 'uncertain' },
+    { sceneId: 'test.fast', confidence: 0.9, reason: 'extra', instructions: 'inject' },
+  ])('uses the safe fallback for an invalid classifier response %j', async (response) => {
+    const tools = createToolset();
+    const provider = new DeterministicMockProvider({ defaultText: JSON.stringify(response) });
+    const { runtime } = createTestRuntime({
+      scenes: [fastScene(), { ...fastScene(), sceneId: 'merchant.private', domain: 'merchant_ops' }],
+      tools: tools.definitions,
+      fallbackSceneId: 'test.fast',
+      semanticFallbackSceneIds: ['test.fast', 'merchant.private'],
+      gateway: createMockGateway(provider),
+    });
+
+    const inferred = await runtime.startRun(runRequest(undefined, 'find something local'));
+    const events = await collectEvents(inferred.events);
+    expect(provider.callCount).toBe(1);
+    expect(events.find((event) => event.eventType === 'route_decided')?.payload)
+      .toMatchObject({ sceneId: 'test.fast', reason: 'fallback:test.fast' });
+  });
+
+  it('does not call the classifier when this request crosses the peak limit', async () => {
+    const tools = createToolset();
+    const provider = new DeterministicMockProvider();
+    const { runtime } = createTestRuntime({
+      scenes: [fastScene()],
+      tools: tools.definitions,
+      fallbackSceneId: 'test.fast',
+      semanticFallbackSceneIds: ['test.fast'],
+      gateway: createMockGateway(provider),
+      degradation: degradingController(),
+    });
+
+    const inferred = await runtime.startRun(runRequest(undefined, 'find something local'));
+    const events = await collectEvents(inferred.events);
+    expect(provider.callCount).toBe(0);
+    expect(events.find((event) => event.eventType === 'route_decided')?.payload)
+      .toMatchObject({ sceneId: 'test.fast', reason: 'fallback:test.fast' });
+  });
+});
+
 function degradingController(): PeakDegradationController {
   const clock = fixedClock();
   return new PeakDegradationController({

@@ -7,6 +7,7 @@ import {
   JavaBridgeHttpError,
   LocalWeKnoraBackend,
   PostgresWikiVersionStore,
+  SEMANTIC_ROUTE_PROMPT,
   WeKnoraAdapter,
   type AsyncEventHandler,
   type ChatMessage,
@@ -70,6 +71,19 @@ export function createSelfCheckChatProvider(
   return new DeterministicMockProvider({
     id: 'deterministic',
     rules: [
+      {
+        when: (request) => request.systemPrompt?.startsWith(SEMANTIC_ROUTE_PROMPT) === true,
+        respond: (request) => {
+          const diningAllowed = request.systemPrompt?.includes('dining.smart_plan ') === true;
+          const userText = lastUserText(request.messages) ?? '';
+          const dining = diningAllowed && /(?:跟朋友|和朋友|约朋友|跟同事|和同事).{0,24}(?:吃饭|吃晚饭|吃午饭|吃个饭|晚饭|午饭)/u.test(userText);
+          return {
+            text: JSON.stringify(dining
+              ? { sceneId: 'dining.smart_plan', confidence: 0.95, reason: 'group dining request' }
+              : { sceneId: 'lbs.quick_find', confidence: 0, reason: 'no classifier fixture match' }),
+          };
+        },
+      },
       createDiningSmartPlanDeterministicRule(
         options.diningStageMemory === false ? { stageMemory: false } : {},
       ),

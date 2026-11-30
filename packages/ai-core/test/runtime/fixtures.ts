@@ -220,6 +220,7 @@ export interface TestRuntimeOptions {
   knowledge?: KnowledgeEvidencePort;
   observer?: RuntimeObserver;
   fallbackSceneId?: string;
+  semanticFallbackSceneIds?: readonly string[];
   followPollMs?: number;
   hitlLeaseTtlMs?: number;
   clock?: () => Date;
@@ -267,6 +268,7 @@ export function createTestRuntime(options: TestRuntimeOptions): TestRuntime {
       ? {}
       : { knowledge: options.knowledge }),
     ...(options.observer === undefined ? {} : { observer: options.observer }),
+    ...(options.semanticFallbackSceneIds === undefined ? {} : { semanticFallbackSceneIds: options.semanticFallbackSceneIds }),
     ...(options.fallbackSceneId === undefined
       ? {}
       : { fallbackSceneId: options.fallbackSceneId }),
