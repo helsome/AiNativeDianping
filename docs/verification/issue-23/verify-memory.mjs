@@ -99,6 +99,7 @@ async function dining(identity, input, label) {
     body: {
       sceneId: 'dining.smart_plan',
       input,
+      userId: identity.userId,
       metadata: { shopId: '101' },
     },
   });
