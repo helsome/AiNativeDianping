@@ -18,6 +18,7 @@ import { REVIEW_VISION_PROMPT, type SceneVision } from '../../scene-vision.js';
 
 import {
   UGC_REVIEW_FRAGMENTS_REQUIRED_CODE,
+  reviewFragmentCount,
   UgcReviewInputError,
 } from './parse.js';
 import { composeReviewDraft, reviewDraftHash } from './draft.js';
@@ -141,10 +142,7 @@ export function createUgcReviewContextTool(
         }
       }
 
-      const fragmentCount = Object.values(input.fragments).reduce(
-        (count, fragments) => count + fragments.length,
-        0,
-      );
+      const fragmentCount = reviewFragmentCount(input.fragments);
       const attachments = input.imageAttachments ?? [];
       let observations: z.output<
         typeof visualObservationsSchema

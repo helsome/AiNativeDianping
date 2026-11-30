@@ -1,4 +1,4 @@
-import type { ImageAttachment } from '@dianping/ai-core';
+import { MAX_IMAGE_ATTACHMENTS, type ImageAttachment } from '@dianping/ai-core';
 
 import { sha256Hex } from './draft.js';
 import {
@@ -63,9 +63,16 @@ export function parseReviewRequest(
           images: metadata.draft.images ?? metadata.images ?? [],
         };
 
+  const mayUseVision =
+    draft?.content == null && reviewFragmentCount(fragments) < 2;
+  const uploadPaths = draft?.images.length
+    ? draft.images
+    : (metadata.images ?? []);
   const visionAttachments =
     metadata.imageAttachments ??
-    automaticUploadAttachments(metadata.images ?? []);
+    (mayUseVision
+      ? automaticUploadAttachments(uploadPaths).slice(0, MAX_IMAGE_ATTACHMENTS)
+      : []);
   const images =
     metadata.images ??
     visionAttachments
@@ -73,7 +80,7 @@ export function parseReviewRequest(
       .filter((url) => url.length <= 255 && !url.includes(','));
   if (
     draft?.content == null &&
-    !hasFragments(fragments) &&
+    reviewFragmentCount(fragments) === 0 &&
     visionAttachments.length === 0
   ) {
     throw new UgcReviewInputError(
@@ -126,12 +133,10 @@ function inferStyle(input: string): ReviewStyle {
   return /吐槽|踩雷|难吃|不爽|避雷/.test(text) ? 'complaint' : 'guide';
 }
 
-function hasFragments(fragments: ReviewFragments): boolean {
-  return (
-    fragments.dishes.length > 0 ||
-    fragments.highlights.length > 0 ||
-    fragments.complaints.length > 0 ||
-    fragments.extras.length > 0
+export function reviewFragmentCount(fragments: ReviewFragments): number {
+  return Object.values(fragments).reduce(
+    (count, items) => count + items.length,
+    0,
   );
 }
 

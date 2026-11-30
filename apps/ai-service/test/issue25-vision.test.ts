@@ -1,3 +1,7 @@
+import {
+  parseReviewRequest,
+  reviewContextToolInputSchema,
+} from '../src/scenes/ugc-review-copilot/index.js';
 import { createAiServiceApp } from '../src/app.js';
 import {
   calculateMenu,
@@ -40,6 +44,29 @@ describe('Wave 7 image inputs and menu arithmetic', () => {
         error: { code: 'image_attachment_invalid' },
       });
     }
+  });
+
+  it('keeps legacy review images for publication while capping vision input', () => {
+    const images = Array.from(
+      { length: 9 },
+      (_value, index) => `/blogs/1/2/photo-${index}.png`,
+    );
+    const withText = reviewContextToolInputSchema.parse(
+      parseReviewRequest('看图写探店', {
+        shopId: '101',
+        fragments: { dishes: ['豆腐', '青菜'] },
+        images,
+      }),
+    );
+    expect(withText.images).toEqual(images);
+    expect(withText.imageAttachments).toBeUndefined();
+    const photoOnly = reviewContextToolInputSchema.parse(
+      parseReviewRequest('看图写探店', { shopId: '101', images }),
+    );
+    expect(photoOnly.images).toEqual(images);
+    expect(photoOnly.imageAttachments?.map(({ url }) => url)).toEqual(
+      images.slice(0, 4),
+    );
   });
 
   it('minimizes the payable total using verified voucher arithmetic and excludes unknown or conflicting items', () => {
