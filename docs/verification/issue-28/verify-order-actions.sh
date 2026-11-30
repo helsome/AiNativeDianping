@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERIFY_DIR="$SCRIPT_DIR/../../../.agents/skills/verify-dianping/scripts"
+ISSUE28_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERIFY_DIR="$ISSUE28_DIR/../../../.agents/skills/verify-dianping/scripts"
 source "$VERIFY_DIR/lib.sh"
 resolve_run_dir "${1:-}"
 load_metadata
@@ -39,7 +39,7 @@ docker --context "$DOCKER_CONTEXT" run -d --name "$proxy_name" \
   --label "com.docker.compose.project=$COMPOSE_PROJECT" \
   --label 'com.docker.compose.service=verification-order-action-proxy' \
   --network "$network" --network-alias verification-bridge-proxy \
-  --entrypoint node "$image" --input-type=module --eval "$(cat "$SCRIPT_DIR/refund-fault-proxy.mjs")" \
+  --entrypoint node "$image" --input-type=module --eval "$(cat "$ISSUE28_DIR/refund-fault-proxy.mjs")" \
   > "$RUN_DIR/issue28-proxy-container.txt"
 proxy_created=true
 for _ in {1..30}; do
@@ -50,4 +50,4 @@ docker --context "$DOCKER_CONTEXT" logs "$proxy_name" 2>&1 | rg -q '^fault_proxy
 bridge_changed=true
 compose -f "$VERIFY_DIR/bridge-fault.override.yml" up -d --no-build --force-recreate ai-service > "$RUN_DIR/issue28-bridge-start.txt" 2>&1
 wait_for_health ai-service >> "$RUN_DIR/issue28-bridge-start.txt" 2>&1
-node "$SCRIPT_DIR/verify-order-actions.mjs" "$RUN_DIR"
+node "$ISSUE28_DIR/verify-order-actions.mjs" "$RUN_DIR"
