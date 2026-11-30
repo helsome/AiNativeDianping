@@ -7,6 +7,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static com.hmdp.utils.RedisConstants.SECKILL_REFUND_VERSION_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_STOCK_KEY;
@@ -24,6 +25,11 @@ public class SeckillStockCache {
 
     public SeckillStockCache(StringRedisTemplate redis) {
         this.redis = redis;
+    }
+
+    public List<String> read(Long voucherId) {
+        return redis.opsForValue().multiGet(Arrays.asList(
+                SECKILL_STOCK_KEY + voucherId, SECKILL_REFUND_VERSION_KEY + voucherId));
     }
 
     public void applyRefund(SeckillVoucher voucher) {
