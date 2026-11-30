@@ -14,13 +14,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IBlogService extends IService<Blog> {
 
-    Result queryById(Integer id);
+    Result queryById(Long id);
 
     Result queryHotBlog(Integer current);
 
     Result likeBlog(Long id);
 
-    Result queryBlogLikes(Integer id);
+    Result queryBlogLikes(Long id);
 
     Result saveBlog(Blog blog);
 

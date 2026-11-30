@@ -74,6 +74,8 @@ public class BlogComments implements Serializable {
      */
     private Integer status;
 
+    private Boolean merchantReply;
+
     /**
      * 创建时间
      */

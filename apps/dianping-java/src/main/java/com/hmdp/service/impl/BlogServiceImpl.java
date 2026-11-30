@@ -60,32 +60,47 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
     private DomainEventPublisher domainEventPublisher;
 
     @Override
-    public Result queryById(Integer id) {
+    public Result queryById(Long id) {
         Blog blog = getById(id);
         if (blog == null) {
             return Result.fail("博客不存在或已被删除");
         }
-        queryBlogUser(blog);
-        //追加判断blog是否被当前用户点赞，逻辑封装到isBlogLiked方法中
-        isBlogLiked(blog);
+        enrichBlogInteractions(Collections.singletonList(blog));
         return Result.ok(blog);
     }
 
     @Override
     public Result queryHotBlog(Integer current) {
-        // 根据用户查询
         Page<Blog> page = query()
-                .orderByDesc("liked")
+                .orderByDesc("liked", "id")
                 .page(new Page<>(current, SystemConstants.MAX_PAGE_SIZE));
-        // 获取当前页数据
         List<Blog> records = page.getRecords();
-        // 查询用户
-        records.forEach(blog -> {
-            queryBlogUser(blog);
-            //追加判断blog是否被当前用户点赞，逻辑封装到isBlogLiked方法中
-            isBlogLiked(blog);
-        });
+        enrichBlogInteractions(records);
         return Result.ok(records);
+    }
+
+    private void enrichBlogInteractions(List<Blog> blogs) {
+        if (blogs.isEmpty()) {
+            return;
+        }
+        UserDTO viewer = UserHolder.getUser();
+        Set<Long> followedAuthors = Collections.emptySet();
+        if (viewer != null) {
+            Set<Long> authorIds = blogs.stream().map(Blog::getUserId).collect(Collectors.toSet());
+            followedAuthors = followService.lambdaQuery()
+                    .select(Follow::getFollowUserId)
+                    .eq(Follow::getUserId, viewer.getId())
+                    .in(Follow::getFollowUserId, authorIds)
+                    .list().stream().map(Follow::getFollowUserId).collect(Collectors.toSet());
+        }
+        for (Blog blog : blogs) {
+            queryBlogUser(blog);
+            isBlogLiked(blog);
+            blog.setIsFollow(followedAuthors.contains(blog.getUserId()));
+            if (blog.getComments() == null) {
+                blog.setComments(0);
+            }
+        }
     }
 
     private void isBlogLiked(Blog blog) {
@@ -93,6 +108,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         UserDTO userDTO = UserHolder.getUser();
         //当用户未登录时，就不判断了，直接return结束逻辑
         if (userDTO == null) {
+            blog.setIsLike(false);
             return;
         }
 
@@ -105,8 +121,10 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
     private void queryBlogUser(Blog blog) {
         Long userId = blog.getUserId();
         User user = userService.getById(userId);
-        blog.setName(user.getNickName());
-        blog.setIcon(user.getIcon());
+        if (user != null) {
+            blog.setName(user.getNickName());
+            blog.setIcon(user.getIcon());
+        }
     }
 
     @Override
@@ -138,7 +156,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
     }
 
     @Override
-    public Result queryBlogLikes(Integer id) {
+    public Result queryBlogLikes(Long id) {
         String key = BLOG_LIKED_KEY + id;
         //zrange key 0 4  查询zset中前5个元素
         Set<String> top5 = stringRedisTemplate.opsForZSet().range(key, 0, 4);
