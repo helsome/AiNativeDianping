@@ -129,6 +129,35 @@ describe('default ai-service dependencies', () => {
     await deps.close?.();
   });
 
+  it('routes a self-check phrase semantically under the default zero-dollar budget', async () => {
+    const deps = await createDefaultAiServiceDeps({
+      env: {
+        ...SELF_CHECK_ENV,
+        INTERNAL_SERVICE_HMAC_SECRET: 'test-only-internal-secret-32-characters',
+        JAVA_SERVICE_BASE_URL: 'http://127.0.0.1:1',
+      },
+    });
+    try {
+      expect(deps.configuration?.budget).toMatchObject({ perUserUsd: 0, globalUsd: 0 });
+      const run = await deps.runtime.startRun({
+        userId: '2003',
+        input: '下班想跟朋友随便找个清淡不贵的地方吃晚饭',
+      });
+      const routes = [];
+      for await (const event of run.events) {
+        if (event.eventType === 'route_decided') routes.push(event.payload);
+      }
+      expect(routes).toEqual([
+        expect.objectContaining({
+          sceneId: 'dining.smart_plan',
+          reason: 'semantic_fallback:dining.smart_plan:group dining request',
+        }),
+      ]);
+    } finally {
+      await deps.close?.();
+    }
+  });
+
   it('serves the registered tool catalog over stateless MCP HTTP', async () => {
     const deps = await createDefaultAiServiceDeps({
       env: {

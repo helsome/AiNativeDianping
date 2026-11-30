@@ -97,6 +97,7 @@ export interface AiRuntimeOptions {
   fallbackSceneId?: string;
   sessionHistoryLimit?: number;
   semanticFallbackSceneIds?: readonly string[];
+  semanticClassificationCostUsd?: number;
 }
 
 export interface StartRunOptions {
@@ -163,6 +164,7 @@ export class AiRuntime {
   private readonly fallbackSceneId: string | undefined;
   private readonly sessionHistoryLimit: number;
   private readonly semanticFallbackSceneIds: ReadonlySet<string>;
+  private readonly semanticClassificationCostUsd: number;
   private readonly engines = new Map<ExecutionStrategy, StrategyEngine>();
   private readonly hub: RuntimeEventHub;
   private readonly hitl: HitlCoordinator;
@@ -187,6 +189,7 @@ export class AiRuntime {
       throw new RangeError('sessionHistoryLimit must be an integer between 1 and 20');
     }
     this.semanticFallbackSceneIds = new Set(options.semanticFallbackSceneIds);
+    this.semanticClassificationCostUsd = options.semanticClassificationCostUsd ?? 0.001;
     this.hub = options.hub ?? new RuntimeEventHub();
     this.clock = options.clock ?? (() => new Date());
     this.uuid = options.uuid ?? randomUUID;
@@ -573,7 +576,14 @@ export class AiRuntime {
 
     let classified: Awaited<ReturnType<typeof classifyScene>> | undefined;
     try {
-      classified = await classifyScene({ gateway: this.gateway, request, runId, allowedScenes, signal });
+      classified = await classifyScene({
+        gateway: this.gateway,
+        request,
+        runId,
+        allowedScenes,
+        estimatedCostUsd: this.semanticClassificationCostUsd,
+        signal,
+      });
     } catch {
       signal?.throwIfAborted();
     }

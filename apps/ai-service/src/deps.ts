@@ -442,6 +442,7 @@ export async function createDefaultAiServiceDeps(
     sessionHistoryLimit: operational.sessionHistoryLimit,
     ...(operational.semanticRouting ? {
       semanticFallbackSceneIds: ['lbs.quick_find', 'dining.smart_plan', 'social.feed_digest', 'support.troubleshoot'],
+      ...(config.provider.kind === 'deterministic' ? { semanticClassificationCostUsd: 0 } : {}),
     } : {}),
     ...(tools.has('lbs_quick_find_search') ? { fallbackSceneId: 'lbs.quick_find' } : {}),
     ...(memory === undefined ? {} : { memory }),
