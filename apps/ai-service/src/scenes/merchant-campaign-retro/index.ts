@@ -232,6 +232,7 @@ export function createMerchantRetroScene(
     strategy: 'grounded_agent_loop',
     modelTier: 'balanced',
     allowedTools: [TOOL],
+    groundedOutputTool: TOOL,
     authorizeStart: async (request) => {
       const { shopId } = requested(request);
       if (!(await deps.authorizeMerchant(request.userId, shopId))) {
