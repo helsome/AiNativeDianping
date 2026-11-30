@@ -20,6 +20,7 @@ export const merchantShopInputSchema = z
 export const campaignSchema = z
   .object({
     shopId: javaIdSchema,
+    type: z.union([z.literal(0), z.literal(1)]).optional(),
     title: z.string().min(1).max(255),
     subTitle: z.string().max(255),
     rules: z.string().min(1).max(1024),
@@ -139,7 +140,7 @@ export const merchantPublicationReceiptSchema = z
     shopId: javaIdSchema,
     draftHash: evidenceHashSchema,
     campaign: campaignSchema,
-    source: z.literal('java:/voucher/seckill'),
+    source: z.enum(['java:/voucher/seckill', 'java:/voucher']),
     idempotency: z
       .object({
         mode: z.literal('explicit_uncertainty_guard'),

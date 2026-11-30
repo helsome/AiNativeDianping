@@ -244,6 +244,7 @@ export class AiRuntime {
     this.degradation?.recordRequest();
     const snapshot = this.degradation?.snapshot();
     const { route: routed, usage: routingUsage } = await this.routeRun(request, session, runId, snapshot, options.signal);
+    await routed.scene.authorizeStart?.(request);
     const decision = this.decideStrategy(routed.scene, this.degradation?.snapshot());
     const sessionHistory = session.filter((turn) => turn.sceneId === (decision.degradedScene ?? routed.scene).sceneId);
     const strategy = decision.strategy;

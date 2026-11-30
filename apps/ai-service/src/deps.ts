@@ -71,6 +71,8 @@ import {
   ITINERARY_TOOL,
 } from './scenes/dining-itinerary-plan/index.js';
 import { createMerchantOpsWorkbenchScene, createMerchantOpsWorkbenchTools } from './scenes/merchant-ops-workbench/index.js';
+import { createMerchantReplyScene, createMerchantReplyTools } from './scenes/merchant-review-reply/index.js';
+import { createMerchantRetroScene, createMerchantRetroTool } from './scenes/merchant-campaign-retro/index.js';
 import {
   createGrowthDailyCheckinScene,
   createGrowthDailyCheckinTool,
@@ -139,6 +141,8 @@ export async function createDefaultAiServiceDeps(
   const clock = options.clock ?? (() => new Date());
   const config = parseAiServiceConfig(env);
   const merchantGrants = readMerchantGrants(env);
+  const authorizeMerchant = (userId: string, shopId: string) =>
+    merchantGrants.some((grant) => grant.userId === userId && grant.shopId === shopId);
   const operational = {
     defaultMaxTurns: readPositiveInt(env, 'AI_DEFAULT_MAX_TURNS', 8),
     peakQps: readPositiveInt(env, 'AI_PEAK_QPS', 100),
@@ -301,11 +305,15 @@ export async function createDefaultAiServiceDeps(
       vision,
       ...(memory === undefined ? {} : { memory }),
     }));
-    tools.registerAll(createMerchantOpsWorkbenchTools({
+    const merchant = {
       bridge,
       ...(knowledge === undefined ? {} : { knowledge }),
-      authorizeMerchant: (userId, shopId) => merchantGrants.some(grant => grant.userId === userId && grant.shopId === shopId),
-    }));
+      authorizeMerchant,
+      clock,
+    };
+    tools.registerAll(createMerchantOpsWorkbenchTools(merchant));
+    tools.registerAll(createMerchantReplyTools(merchant));
+    tools.register(createMerchantRetroTool(merchant));
     const diningReadDeps = {
       bridge,
       ...(knowledge === undefined ? {} : { knowledge }),
@@ -397,6 +405,8 @@ export async function createDefaultAiServiceDeps(
   }
   if (tools.has('merchant_review_evidence')) {
     registerScene(createMerchantOpsWorkbenchScene({ selfCheck: config.mode === 'self-check' }));
+    registerScene(createMerchantReplyScene({ authorizeMerchant }));
+    registerScene(createMerchantRetroScene({ authorizeMerchant }));
   }
   if (tools.has('support_order_diagnosis')) {
     registerScene(createSupportTroubleshootScene());

@@ -179,6 +179,7 @@ export interface SceneManifest<TOutput = unknown> {
   systemPrompt: string;
   summarizeSessionTurn?(output: unknown): SessionTurnSummary | undefined;
   groundedOutputTool?: string;
+  authorizeStart?(request: AiRunRequest): void | Promise<void>;
   fastPath?: FastPathPlan;
   hitl?: HitlProposalPlan;
   knowledgeFallback?: KnowledgeFallbackPlan;
