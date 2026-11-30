@@ -60,8 +60,12 @@ function installFixtures() {
       "VALUES (26002,26002,'验证代金券','验收专用','每人限用一张',6500,10000,0,1,UTC_TIMESTAMP(),UTC_TIMESTAMP());",
     ].join('\n'),
   );
+  const redisDatabase = docker('dianping-java', ['printenv', 'REDIS_DATABASE']);
+  assert.match(redisDatabase, /^\d{1,2}$/u);
   docker('redis', [
     'redis-cli',
+    '-n',
+    redisDatabase,
     'GEOADD',
     'shop:geo:1',
     '120.150800',
@@ -81,26 +85,54 @@ function installFixtures() {
     'SELECT id,area,avg_price,open_hours FROM tb_shop WHERE id BETWEEN 26001 AND 26004 ORDER BY id;',
   );
   assert.equal(evidence.fixtures.split('\n').length, 4);
+  const geoShopIds = ['26001', '26002', '26003', '26004'];
+  const positions = JSON.parse(
+    docker('redis', [
+      'redis-cli',
+      '-n',
+      redisDatabase,
+      '--json',
+      'GEOPOS',
+      'shop:geo:1',
+      ...geoShopIds,
+    ]),
+  );
+  assert.equal(positions.length, geoShopIds.length);
+  assert.ok(
+    positions.every((point) => Array.isArray(point) && point.length === 2),
+  );
+  evidence.fixtureGeo = {
+    redisDatabase: Number(redisDatabase),
+    shopIds: geoShopIds,
+  };
 }
 
-function installHistoricalOrder(userId) {
+function installHistoricalOrder(userId, shopId) {
   assert.match(userId, /^[1-9][0-9]{0,16}$/u);
+  assert.match(shopId, /^[1-9][0-9]{0,18}$/u);
   const orderId = String(26_000_000n + BigInt(userId));
+  const voucherId = String(26_100_000n + BigInt(userId));
   mysql(
     [
       'INSERT IGNORE INTO tb_voucher',
       '(id, shop_id, title, sub_title, rules, pay_value, actual_value, type, status, create_time, update_time)',
-      "VALUES (26007,26004,'已下架的验收专用券','验收专用','每人限一张',6500,10000,0,2,UTC_TIMESTAMP(),UTC_TIMESTAMP());",
+      'VALUES (' +
+        voucherId +
+        ',' +
+        shopId +
+        ",'已下架的验收专用券','验收专用','每人限一张',6500,10000,0,2,UTC_TIMESTAMP(),UTC_TIMESTAMP());",
       'INSERT IGNORE INTO tb_voucher_order',
       '(id,user_id,voucher_id,pay_type,status,create_time,use_time,update_time)',
       'VALUES (' +
         orderId +
         ',' +
         userId +
-        ',26007,1,3,DATE_SUB(UTC_TIMESTAMP(),INTERVAL 2 DAY),UTC_TIMESTAMP(),UTC_TIMESTAMP());',
+        ',' +
+        voucherId +
+        ',1,3,DATE_SUB(UTC_TIMESTAMP(),INTERVAL 2 DAY),UTC_TIMESTAMP(),UTC_TIMESTAMP());',
     ].join('\n'),
   );
-  return orderId;
+  return { orderId, voucherId };
 }
 
 async function http(base, target, { method = 'GET', body, token } = {}) {
@@ -281,8 +313,11 @@ try {
     ),
   );
 
-  assert.ok(cards.some(({ shopId }) => shopId === '26004'));
-  const pastOrderId = installHistoricalOrder(identity.userId);
+  const selectedShopId = (
+    cards.find(({ style }) => style === '换换口味') ?? cards[0]
+  ).shopId;
+  const { orderId: pastOrderId, voucherId: retiredVoucherId } =
+    installHistoricalOrder(identity.userId, selectedShopId);
   const historical = await http(
     java,
     '/voucher-order/' + pastOrderId + '/voucher',
@@ -290,11 +325,13 @@ try {
   );
   assert.equal(historical.status, 200);
   const facts = JSON.parse(historical.text).data;
-  assert.equal(String(facts.voucher.shopId), '26004');
+  assert.equal(String(facts.voucher.shopId), selectedShopId);
+  assert.equal(String(facts.voucher.id), retiredVoucherId);
   assert.equal(facts.voucher.status, 2);
   evidence.historicalOrder = {
     status: historical.status,
     orderId: pastOrderId,
+    voucherId: retiredVoucherId,
     voucherStatus: facts.voucher.status,
     shopId: String(facts.voucher.shopId),
   };
@@ -307,7 +344,7 @@ try {
   );
   const unseen = deduped.submitted.output.result.cards;
   assert.equal(unseen.length, 3);
-  assert.ok(unseen.every(({ shopId }) => shopId !== '26004'));
+  assert.ok(unseen.every(({ shopId }) => shopId !== selectedShopId));
   assert.ok(
     !deduped.submitted.output.result.evidenceGaps.some((gap) =>
       /近期订单无法核验/.test(gap),
