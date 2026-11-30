@@ -14,6 +14,8 @@ import type {
   MemoryTag,
 } from './types.js';
 
+const MEM0_REQUEST_TIMEOUT_MS = 20_000;
+
 /**
  * Offline Mem0 protocol backed by the staging store. Confirmed records already
  * live in `ai_memory_staging`, so `add` has no second copy to write.
@@ -125,13 +127,19 @@ export class HttpMem0Backend implements Mem0Backend {
           : {}),
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(MEM0_REQUEST_TIMEOUT_MS),
+    }).catch(() => {
+      throw new Mem0ProtocolError('Mem0 transport failed');
     });
     if (!response.ok) {
       throw new Mem0ProtocolError(
         `Mem0 request failed with status ${response.status}`,
       );
     }
-    return response.json();
+    if (response.status === 204 && operationId !== undefined) return undefined;
+    return response.json().catch(() => {
+      throw new Mem0ProtocolError('Mem0 returned an invalid response');
+    });
   }
 }
 
@@ -148,6 +156,7 @@ function parseMem0SearchResponse(payload: unknown): readonly Mem0BackendHit[] {
     const metadata = isRecord(raw['metadata']) ? raw['metadata'] : {};
     const factKey =
       readString(metadata['fact_key']) ?? readString(raw['id']) ?? content;
+    const stagedMemoryId = readString(metadata['memory_id']);
     const provenanceRunId = readString(metadata['provenance_run_id']);
     const score =
       typeof raw['score'] === 'number' && Number.isFinite(raw['score'])
@@ -160,6 +169,7 @@ function parseMem0SearchResponse(payload: unknown): readonly Mem0BackendHit[] {
 
     hits.push({
       id: readString(raw['id']) ?? factKey,
+      ...(stagedMemoryId === undefined ? {} : { stagedMemoryId }),
       factKey,
       content,
       tags: parseMemoryTags(metadata['tags']),
