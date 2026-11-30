@@ -65,7 +65,7 @@ assert.equal(merchant.userId, '2003');
 
 async function run(identity, sceneId, input, metadata, expected = 200) {
   const response = await fetchResult(ai, '/api/v1/ai/runs', {
-    method: 'POST', identity, payload: { sceneId, input, userId: identity.userId, metadata },
+    method: 'POST', identity, payload: { sceneId, input, userId: identity.userId, sessionId: randomUUID(), metadata },
   });
   assert.equal(response.status, expected);
   if (expected !== 200) return JSON.parse(response.text).error;
