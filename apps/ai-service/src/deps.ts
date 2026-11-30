@@ -572,6 +572,7 @@ export async function createDefaultAiServiceDeps(
     now: clock,
     ...(identityResolver === undefined ? {} : { identityResolver }),
     ...(healthCheck === undefined ? {} : { healthCheck }),
+    ...(memory === undefined ? {} : { memoryManagement: memory }),
     ...(tools.list().length === 0
       ? {}
       : {
