@@ -24,6 +24,7 @@ import {
 } from '../src/scenes/dining-mystery-box/index.js';
 import {
   openAt,
+  recentOrderShops,
   type DiningReadDeps,
 } from '../src/scenes/dining-mystery-box/reads.js';
 import { TEST_USER_ID } from './fixtures.js';
@@ -89,8 +90,22 @@ function voucher(shopId: string) {
   };
 }
 
+const recentOrder = {
+  id: '201',
+  userId: TEST_USER_ID,
+  voucherId: '9105',
+  payType: 1,
+  status: 3,
+  createTime: '2026-11-28T11:12:13',
+  updateTime: '2026-11-28T11:12:13',
+};
+
 function createFixture(
-  options: { degradation?: PeakDegradationController; tamper?: boolean } = {},
+  options: {
+    degradation?: PeakDegradationController;
+    tamper?: boolean;
+    retiredLookup?: 'found' | 'missing';
+  } = {},
 ) {
   const java = createFakeJavaBridge(({ path, query }) => {
     if (path === '/shop/search') {
@@ -105,25 +120,36 @@ function createFixture(
       return {
         body: {
           success: true,
-          data: [
-            {
-              id: '201',
-              userId: TEST_USER_ID,
-              voucherId: '9105',
-              payType: 1,
-              status: 3,
-              createTime: '2026-11-28T11:12:13',
-              updateTime: '2026-11-28T11:12:13',
-            },
-          ],
+          data: [recentOrder],
         },
       };
+    }
+    if (path === '/voucher-order/201/voucher') {
+      return options.retiredLookup === 'found'
+        ? {
+            body: {
+              success: true,
+              data: {
+                order: recentOrder,
+                voucher: { ...voucher('105'), status: 2 },
+                inventory: null,
+              },
+            },
+          }
+        : {
+            status: 404,
+            body: { success: false, errorMsg: 'order facts missing' },
+          };
     }
     const shopId = /^\/voucher\/list\/(\d+)$/u.exec(path)?.[1];
     return {
       body: {
         success: true,
-        data: shopId === undefined ? [] : [voucher(shopId)],
+        data:
+          shopId === undefined ||
+          (shopId === '105' && options.retiredLookup !== undefined)
+            ? []
+            : [voucher(shopId)],
       },
     };
   });
@@ -275,6 +301,102 @@ describe('Issue #26 dining decisions', () => {
     );
     expect(java.requests[0]?.query).toMatchObject({ x: '120.15', y: '30.33' });
     expect(java.requests.every(({ method }) => method === 'GET')).toBe(true);
+    expect(
+      java.requests.some(({ path }) => path === '/voucher-order/201/voucher'),
+    ).toBe(false);
+  });
+
+  it.each(['found', 'missing'] as const)(
+    'looks up an owner-scoped order whose coupon is retired (%s)',
+    async (retiredLookup) => {
+      const { java, runtime } = createFixture({ retiredLookup });
+      const result = await runScene(
+        runtime,
+        {
+          input: '今天吃什么盲盒',
+          userId: TEST_USER_ID,
+          metadata: {
+            location: actualLocation,
+            excludedShopIds: ['102', '106'],
+          },
+        },
+        { authToken: 'owned-test-token' },
+      );
+      const output = submittedOutput(result.events);
+      if (
+        typeof output !== 'object' ||
+        output === null ||
+        !('result' in output)
+      )
+        throw new Error('missing card');
+      const card = mysteryBoxCardSchema.parse(output.result);
+      expect(
+        java.requests.filter(
+          ({ path }) => path === '/voucher-order/201/voucher',
+        ),
+      ).toEqual([
+        expect.objectContaining({
+          method: 'GET',
+          authorization: 'owned-test-token',
+        }),
+      ]);
+      if (retiredLookup === 'found') {
+        expect(card.cards.map(({ shopId }) => shopId)).toEqual(['101', '103']);
+        expect(card.evidenceGaps).not.toContain(
+          '部分近期订单无法核验对应门店，排重只覆盖已查到的门店。',
+        );
+      } else {
+        expect(card.cards.map(({ shopId }) => shopId)).toContain('105');
+        expect(card.evidenceGaps).toContain(
+          '部分近期订单无法核验对应门店，排重只覆盖已查到的门店。',
+        );
+      }
+    },
+  );
+
+  it('caps unmapped order reads and resolves a voucher only once', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const java = createFakeJavaBridge(async ({ path }) => {
+      const id = path.split('/')[2];
+      if (id === undefined) throw new Error('missing order id');
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise<void>((resolve) => queueMicrotask(resolve));
+      inFlight -= 1;
+      return {
+        body: {
+          success: true,
+          data: {
+            order: { ...recentOrder, id, voucherId: id },
+            voucher: { ...voucher('105'), id, status: 2 },
+            inventory: null,
+          },
+        },
+      };
+    });
+    const orders = Array.from({ length: 12 }, (_item, index) => ({
+      id: String(index + 201),
+      voucherId: String(index + 201),
+    }));
+    const history = await recentOrderShops(
+      java.bridge,
+      {
+        runId: 'run',
+        userId: TEST_USER_ID,
+        sceneId: 'dining.mystery_box',
+        turn: 1,
+        authToken: 'owned-test-token',
+      },
+      [...orders.slice(0, 1), ...orders],
+      new Map([['201', '111']]),
+    );
+    expect(peak).toBeLessThanOrEqual(4);
+    expect(java.requests).toHaveLength(8);
+    expect(history).toEqual({
+      shopIds: new Set(['105', '111']),
+      unresolved: 3,
+    });
   });
 
   it('verifies stop times, Haversine distances, budget, evidence and vote estimates via the grounded loop', async () => {

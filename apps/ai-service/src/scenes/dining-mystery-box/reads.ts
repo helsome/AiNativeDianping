@@ -2,9 +2,11 @@ import {
   javaResultSchema,
   shopSearchResponseSchema,
   voucherOrderListResponseSchema,
+  voucherOrderSchema,
   voucherSchema,
   type Shop,
   type Voucher,
+  type VoucherOrder,
 } from '@dianping/contracts';
 import {
   type JavaBridgeClient,
@@ -99,11 +101,23 @@ export async function shopVouchers(
   }
 }
 
-export async function recentVoucherIds(
+type RecentOrder = Pick<VoucherOrder, 'id' | 'voucherId'>;
+const recentOrderShopSchema = javaResultSchema(
+  z.object({
+    order: voucherOrderSchema
+      .pick({ id: true, userId: true, voucherId: true })
+      .strip(),
+    voucher: voucherSchema.pick({ id: true, shopId: true }).strip(),
+  }),
+);
+const ORDER_LOOKUP_LIMIT = 8;
+const ORDER_LOOKUP_PARALLELISM = 4;
+
+export async function recentOrders(
   bridge: JavaBridgeClient,
   context: ToolExecutionContext,
   clock: Date,
-): Promise<Set<string> | null> {
+): Promise<RecentOrder[] | null> {
   try {
     const response = await bridge.request({
       method: 'GET',
@@ -114,21 +128,82 @@ export async function recentVoucherIds(
     const result = voucherOrderListResponseSchema.safeParse(response.body);
     if (!result.success || !result.data.success) return null;
     const cutoff = clock.getTime() - 30 * 24 * 60 * 60 * 1_000;
-    return new Set(
-      (result.data.data ?? [])
-        .filter((order) => {
-          const created = Date.parse(order.createTime);
-          return (
-            order.userId === context.userId &&
-            order.status <= 3 &&
-            created >= cutoff &&
-            created <= clock.getTime()
-          );
-        })
-        .map(({ voucherId }) => voucherId),
-    );
+    return (result.data.data ?? [])
+      .filter((order) => {
+        const created = Date.parse(order.createTime);
+        return (
+          order.userId === context.userId &&
+          order.status <= 3 &&
+          created >= cutoff &&
+          created <= clock.getTime()
+        );
+      })
+      .map(({ id, voucherId }) => ({ id, voucherId }));
   } catch {
     return null;
+  }
+}
+
+export async function recentOrderShops(
+  bridge: JavaBridgeClient,
+  context: ToolExecutionContext,
+  orders: readonly RecentOrder[],
+  activeVoucherShops: ReadonlyMap<string, string>,
+): Promise<{ shopIds: Set<string>; unresolved: number }> {
+  const seen = new Set<string>();
+  const shopIds = new Set<string>();
+  const unmapped: RecentOrder[] = [];
+  for (const order of orders) {
+    if (seen.has(order.voucherId)) continue;
+    seen.add(order.voucherId);
+    const shopId = activeVoucherShops.get(order.voucherId);
+    if (shopId === undefined) unmapped.push(order);
+    else shopIds.add(shopId);
+  }
+  const requested = unmapped.slice(0, ORDER_LOOKUP_LIMIT);
+  let unresolved = unmapped.length - requested.length;
+  for (
+    let index = 0;
+    index < requested.length;
+    index += ORDER_LOOKUP_PARALLELISM
+  ) {
+    const lookups = await Promise.all(
+      requested
+        .slice(index, index + ORDER_LOOKUP_PARALLELISM)
+        .map((order) => readOrderShop(bridge, context, order)),
+    );
+    for (const shopId of lookups) {
+      if (shopId === undefined) unresolved += 1;
+      else shopIds.add(shopId);
+    }
+  }
+  return { shopIds, unresolved };
+}
+
+async function readOrderShop(
+  bridge: JavaBridgeClient,
+  context: ToolExecutionContext,
+  order: RecentOrder,
+): Promise<string | undefined> {
+  try {
+    const response = await bridge.request({
+      method: 'GET',
+      path: '/voucher-order/' + encodeURIComponent(order.id) + '/voucher',
+      timeoutMs: 1_500,
+      ...readContext(context),
+    });
+    const result = recentOrderShopSchema.safeParse(response.body);
+    if (!result.success || !result.data.success || result.data.data == null)
+      return undefined;
+    const fact = result.data.data;
+    return fact.order.id === order.id &&
+      fact.order.userId === context.userId &&
+      fact.order.voucherId === order.voucherId &&
+      fact.voucher.id === order.voucherId
+      ? (fact.voucher.shopId ?? undefined)
+      : undefined;
+  } catch {
+    return undefined;
   }
 }
 

@@ -16,7 +16,8 @@ import {
   diningMinutes,
   distanceMeters,
   openAt,
-  recentVoucherIds,
+  recentOrders,
+  recentOrderShops,
   searchShops,
   shopEvidence,
   shopVouchers,
@@ -189,7 +190,7 @@ export function createDiningMysteryBoxTool(
       const gaps = new Set<string>();
       const [shops, recent, memory] = await Promise.all([
         searchShops(deps.bridge, context, location, { typeId: '1', size: 12 }),
-        recentVoucherIds(deps.bridge, context, now),
+        recentOrders(deps.bridge, context, now),
         loadDietaryMemory(deps.memory, context.userId),
       ]);
       if (shops === null) gaps.add('Java 门店搜索暂不可用。');
@@ -205,7 +206,7 @@ export function createDiningMysteryBoxTool(
           term,
         })),
       ];
-      const rows = await Promise.all(
+      const hydrated = await Promise.all(
         (memory === null ? [] : (shops ?? []))
           .filter(
             (shop) =>
@@ -214,7 +215,7 @@ export function createDiningMysteryBoxTool(
                 (shop.avgPrice != null &&
                   shop.avgPrice * 100 <= constraints.budgetPerPersonCents)),
           )
-          .map(async (shop): Promise<Candidate | null> => {
+          .map(async (shop) => {
             const [vouchers, evidence] = await Promise.all([
               shopVouchers(deps.bridge, context, shop.id),
               dietary.length === 0
@@ -225,17 +226,42 @@ export function createDiningMysteryBoxTool(
                     dietary.map(({ term }) => term + ' 饮食过敏忌口').join(' '),
                   ),
             ]);
-            if (vouchers === null)
-              gaps.add('部分门店优惠券与近期购券记录关联无法核验。');
-            if (vouchers?.some(({ id }) => recent?.has(id))) return null;
-            if (!isEligible(shop.name, dietary, evidence)) {
-              gaps.add('已排除过敏风险或饮食约束缺乏可靠证据的门店。');
-              return null;
-            }
-            const hours = openAt(shop.openHours, minutes);
-            if (hours !== 'open')
-              gaps.add('部分门店当前营业状态需在出发前再确认。');
-            return {
+            return { shop, vouchers, evidence };
+          }),
+      );
+      const activeVoucherShops = new Map<string, string>();
+      for (const { shop, vouchers } of hydrated) {
+        if (vouchers === null) gaps.add('部分门店在售优惠券无法核验。');
+        for (const voucher of vouchers ?? []) {
+          if (voucher.shopId == null || voucher.shopId === shop.id) {
+            activeVoucherShops.set(voucher.id, shop.id);
+          }
+        }
+      }
+      const history =
+        hydrated.length === 0 || recent === null
+          ? undefined
+          : await recentOrderShops(
+              deps.bridge,
+              context,
+              recent,
+              activeVoucherShops,
+            );
+      if (history !== undefined && history.unresolved > 0) {
+        gaps.add('部分近期订单无法核验对应门店，排重只覆盖已查到的门店。');
+      }
+      const rows = hydrated.flatMap(
+        ({ shop, vouchers, evidence }): Candidate[] => {
+          if (history?.shopIds.has(shop.id) === true) return [];
+          if (!isEligible(shop.name, dietary, evidence)) {
+            gaps.add('已排除过敏风险或饮食约束缺乏可靠证据的门店。');
+            return [];
+          }
+          const hours = openAt(shop.openHours, minutes);
+          if (hours !== 'open')
+            gaps.add('部分门店当前营业状态需在出发前再确认。');
+          return [
+            {
               shop,
               distance:
                 validCoordinates(shop) &&
@@ -244,13 +270,11 @@ export function createDiningMysteryBoxTool(
                   : null,
               available: hours === 'open',
               offer: bestVoucher(shop, vouchers ?? [], now),
-            };
-          }),
+            },
+          ];
+        },
       );
-      const cards = pickCards(
-        rows.filter((row) => row !== null),
-        meal,
-      );
+      const cards = pickCards(rows, meal);
       if (cards.length < styles.length)
         gaps.add('可验证且未重复的门店不足三家。');
       const card = mysteryBoxCardSchema.parse({

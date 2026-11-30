@@ -83,6 +83,26 @@ function installFixtures() {
   assert.equal(evidence.fixtures.split('\n').length, 4);
 }
 
+function installHistoricalOrder(userId) {
+  assert.match(userId, /^[1-9][0-9]{0,16}$/u);
+  const orderId = String(26_000_000n + BigInt(userId));
+  mysql(
+    [
+      'INSERT IGNORE INTO tb_voucher',
+      '(id, shop_id, title, sub_title, rules, pay_value, actual_value, type, status, create_time, update_time)',
+      "VALUES (26007,26004,'已下架的验收专用券','验收专用','每人限一张',6500,10000,0,2,UTC_TIMESTAMP(),UTC_TIMESTAMP());",
+      'INSERT IGNORE INTO tb_voucher_order',
+      '(id,user_id,voucher_id,pay_type,status,create_time,use_time,update_time)',
+      'VALUES (' +
+        orderId +
+        ',' +
+        userId +
+        ',26007,1,3,DATE_SUB(UTC_TIMESTAMP(),INTERVAL 2 DAY),UTC_TIMESTAMP(),UTC_TIMESTAMP());',
+    ].join('\n'),
+  );
+  return orderId;
+}
+
 async function http(base, target, { method = 'GET', body, token } = {}) {
   const response = await fetch(base + target, {
     method,
@@ -258,6 +278,39 @@ try {
     cards.some(
       ({ action, voucherSavingsCents }) =>
         action.kind === 'voucher' && voucherSavingsCents > 0,
+    ),
+  );
+
+  assert.ok(cards.some(({ shopId }) => shopId === '26004'));
+  const pastOrderId = installHistoricalOrder(identity.userId);
+  const historical = await http(
+    java,
+    '/voucher-order/' + pastOrderId + '/voucher',
+    { token: identity.token },
+  );
+  assert.equal(historical.status, 200);
+  const facts = JSON.parse(historical.text).data;
+  assert.equal(String(facts.voucher.shopId), '26004');
+  assert.equal(facts.voucher.status, 2);
+  evidence.historicalOrder = {
+    status: historical.status,
+    orderId: pastOrderId,
+    voucherStatus: facts.voucher.status,
+    shopId: String(facts.voucher.shopId),
+  };
+
+  const deduped = await run(
+    identity,
+    'retired-voucher order filter',
+    '今天不知道吃什么，给我抽三个盲盒',
+    { metadata: position },
+  );
+  const unseen = deduped.submitted.output.result.cards;
+  assert.equal(unseen.length, 3);
+  assert.ok(unseen.every(({ shopId }) => shopId !== '26004'));
+  assert.ok(
+    !deduped.submitted.output.result.evidenceGaps.some((gap) =>
+      /近期订单无法核验/.test(gap),
     ),
   );
 
