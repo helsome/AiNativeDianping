@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "launch": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-30T03:48:07Z"
+    },
+    "doctor": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-30T03:51:32Z"
+    },
+    "driveIssue28": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-30T03:49:37Z"
+    },
+    "driveJavaBaseline": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-30T03:49:51Z"
+    },
+    "driveAiKernel": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-30T03:51:30Z"
+    },
+    "cleanup": {
+      "exitCode": 0,
+      "finishedAt": "2026-11-30T03:51:45Z"
+    }
+  }
+}
