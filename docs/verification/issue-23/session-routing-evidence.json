@@ -1,0 +1,150 @@
+{
+  "status": "passed",
+  "sessionId": "85eaaf54-c112-49d1-aacb-7eae1ed904f0",
+  "runs": [
+    {
+      "input": "4个人在运河上街聚餐，人均150以内，找一家好停车的店。",
+      "runId": "8bea95ed-e24c-42a3-8d86-ed1cfa7f8f6d",
+      "status": 200,
+      "route": {
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "reason": "keyword_match:聚餐,人均,停车,好停车",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "xray": {
+        "runId": "8bea95ed-e24c-42a3-8d86-ed1cfa7f8f6d",
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "status": "completed",
+        "routeReason": "keyword_match:聚餐,人均,停车,好停车",
+        "turnCount": 6,
+        "toolCallCount": 6,
+        "inputTokens": 6,
+        "outputTokens": 6,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:39:58.811Z",
+        "completedAt": "2026-11-30T03:39:58.910Z"
+      },
+      "constraints": {
+        "partySize": 4,
+        "area": "运河上街",
+        "whenText": null,
+        "budgetPerPersonCents": 15000,
+        "parkingRequired": true,
+        "avoidMarketingHype": false,
+        "cuisineKeyword": null,
+        "dietary": [],
+        "requestedDimensions": [
+          "parking"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "input": "换成日料呢",
+      "runId": "81e71fb3-6def-41fc-9a96-5102cd155511",
+      "status": 200,
+      "route": {
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "reason": "session_continuation:dining.smart_plan",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "xray": {
+        "runId": "81e71fb3-6def-41fc-9a96-5102cd155511",
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "status": "completed",
+        "routeReason": "session_continuation:dining.smart_plan",
+        "turnCount": 6,
+        "toolCallCount": 6,
+        "inputTokens": 6,
+        "outputTokens": 6,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "sessionContext": {
+          "inheritedTurnCount": 1
+        },
+        "startedAt": "2026-11-30T03:39:58.924Z",
+        "completedAt": "2026-11-30T03:39:58.963Z"
+      },
+      "constraints": {
+        "partySize": 4,
+        "area": "运河上街",
+        "whenText": null,
+        "budgetPerPersonCents": 15000,
+        "parkingRequired": true,
+        "avoidMarketingHype": false,
+        "cuisineKeyword": "日料",
+        "dietary": [],
+        "requestedDimensions": [
+          "parking",
+          "taste"
+        ],
+        "unresolved": []
+      }
+    },
+    {
+      "input": "下班想跟朋友随便找个清淡不贵的地方吃晚饭",
+      "runId": "1b44c902-0303-4a9b-ad94-6d7ec56a7e70",
+      "status": 200,
+      "route": {
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "reason": "semantic_fallback:dining.smart_plan:group dining request",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "xray": {
+        "runId": "1b44c902-0303-4a9b-ad94-6d7ec56a7e70",
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "status": "completed",
+        "routeReason": "semantic_fallback:dining.smart_plan:group dining request",
+        "turnCount": 6,
+        "toolCallCount": 6,
+        "inputTokens": 11,
+        "outputTokens": 27,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:39:58.987Z",
+        "completedAt": "2026-11-30T03:39:59.042Z"
+      },
+      "constraints": {
+        "partySize": 2,
+        "area": null,
+        "whenText": null,
+        "budgetPerPersonCents": null,
+        "parkingRequired": false,
+        "avoidMarketingHype": false,
+        "cuisineKeyword": null,
+        "dietary": [],
+        "requestedDimensions": [],
+        "unresolved": [
+          "未识别人数，按 2 人估算",
+          "未识别具体商圈，按关键词与人均筛选",
+          "未识别人均预算，未做预算上限排除"
+        ]
+      }
+    }
+  ],
+  "mode": "deterministic",
+  "crossUser": {
+    "status": 403,
+    "error": "session_forbidden"
+  },
+  "postgres": "t|2|2"
+}

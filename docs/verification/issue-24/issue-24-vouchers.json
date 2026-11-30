@@ -1,0 +1,672 @@
+{
+  "status": "passed",
+  "http": [
+    {
+      "name": "create trade fixture",
+      "method": "POST",
+      "route": "/voucher/seckill",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": "205"
+      }
+    },
+    {
+      "name": "purchase",
+      "method": "POST",
+      "route": "/voucher-order/seckill/205",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": "665782663172325377"
+      }
+    },
+    {
+      "name": "query order before after-sale action",
+      "method": "GET",
+      "route": "/voucher-order/665782663172325377",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 1,
+          "createTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "purchase",
+      "method": "POST",
+      "route": "/voucher-order/seckill/205",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": "665782663172325378"
+      }
+    },
+    {
+      "name": "query order before after-sale action",
+      "method": "GET",
+      "route": "/voucher-order/665782663172325378",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325378",
+          "userId": "2004",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 1,
+          "createTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "other owner cannot refund",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 404,
+      "body": {
+        "success": false,
+        "errorMsg": "订单不存在"
+      }
+    },
+    {
+      "name": "parallel refund 9",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 3",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 2",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 8",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 7",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 6",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 4",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 10",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 5",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "parallel refund 1",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325377/refund",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325377",
+          "userId": "2005",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 6,
+          "createTime": "2026-11-30T03:36:46",
+          "refundTime": "2026-11-30T03:36:46",
+          "updateTime": "2026-11-30T03:36:46"
+        }
+      }
+    },
+    {
+      "name": "one order per voucher after refund",
+      "method": "POST",
+      "route": "/voucher-order/seckill/205",
+      "status": 200,
+      "body": {
+        "success": false,
+        "errorMsg": "该用户重复下单"
+      }
+    },
+    {
+      "name": "redeem owned order",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325378/redeem",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325378",
+          "userId": "2004",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 3,
+          "createTime": "2026-11-30T03:36:46",
+          "useTime": "2026-11-30T03:36:47",
+          "updateTime": "2026-11-30T03:36:47"
+        }
+      }
+    },
+    {
+      "name": "redeem same order again",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325378/redeem",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "665782663172325378",
+          "userId": "2004",
+          "voucherId": "205",
+          "payType": 1,
+          "status": 3,
+          "createTime": "2026-11-30T03:36:46",
+          "useTime": "2026-11-30T03:36:47",
+          "updateTime": "2026-11-30T03:36:47"
+        }
+      }
+    },
+    {
+      "name": "redeemed order cannot be refunded",
+      "method": "POST",
+      "route": "/voucher-order/665782663172325378/refund",
+      "status": 409,
+      "body": {
+        "success": false,
+        "errorMsg": "当前订单状态不允许此操作"
+      }
+    },
+    {
+      "name": "stats requires HMAC",
+      "method": "GET",
+      "route": "/internal/voucher/stats?shopId=101",
+      "status": 401
+    },
+    {
+      "name": "shop voucher stats",
+      "method": "GET",
+      "route": "/internal/voucher/stats?shopId=101",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "shopId": "101",
+          "statsWindow": {},
+          "vouchers": [
+            {
+              "voucherId": "201",
+              "voucherSold": 1,
+              "redeemedCount": 1,
+              "refundedCount": 0
+            },
+            {
+              "voucherId": "202",
+              "voucherSold": 0,
+              "redeemedCount": 0,
+              "refundedCount": 0
+            },
+            {
+              "voucherId": "205",
+              "voucherSold": 2,
+              "redeemedCount": 1,
+              "refundedCount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "statistics exclude orders outside window",
+      "method": "GET",
+      "route": "/internal/voucher/stats?shopId=101&from=2026-11-30T03:34:46&to=2026-11-30T03:35:46",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "shopId": "101",
+          "statsWindow": {
+            "from": "2026-11-30T03:34:46",
+            "to": "2026-11-30T03:35:46"
+          },
+          "vouchers": [
+            {
+              "voucherId": "201",
+              "voucherSold": 0,
+              "redeemedCount": 0,
+              "refundedCount": 0
+            },
+            {
+              "voucherId": "202",
+              "voucherSold": 0,
+              "redeemedCount": 0,
+              "refundedCount": 0
+            },
+            {
+              "voucherId": "205",
+              "voucherSold": 0,
+              "redeemedCount": 0,
+              "refundedCount": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "signed unauthorized create blocked",
+      "method": "POST",
+      "route": "/voucher",
+      "status": 403,
+      "body": {
+        "success": false,
+        "errorMsg": "没有此店铺的管理权限"
+      }
+    },
+    {
+      "name": "ordinary voucher values validated",
+      "method": "POST",
+      "route": "/voucher",
+      "status": 400,
+      "body": {
+        "success": false,
+        "errorMsg": "优惠券金额不合法"
+      }
+    },
+    {
+      "name": "authorized regular voucher created",
+      "method": "POST",
+      "route": "/voucher",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": "206"
+      }
+    },
+    {
+      "name": "signed unauthorized update blocked",
+      "method": "PUT",
+      "route": "/voucher",
+      "status": 403,
+      "body": {
+        "success": false,
+        "errorMsg": "没有此店铺的管理权限"
+      }
+    },
+    {
+      "name": "voucher cannot move to a different shop",
+      "method": "PUT",
+      "route": "/voucher",
+      "status": 400,
+      "body": {
+        "success": false,
+        "errorMsg": "优惠券不能变更归属店铺"
+      }
+    },
+    {
+      "name": "authorized regular voucher updated",
+      "method": "PUT",
+      "route": "/voucher",
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    },
+    {
+      "name": "customer lists regular voucher",
+      "method": "GET",
+      "route": "/voucher/list/101",
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": "201",
+            "shopId": "101",
+            "title": "100元杭帮菜代金券",
+            "subTitle": "全时段可用",
+            "rules": "每桌限用一张；不可兑换现金",
+            "payValue": 8800,
+            "actualValue": 10000,
+            "type": 0
+          },
+          {
+            "id": "202",
+            "shopId": "101",
+            "title": "限时秒杀50元券",
+            "subTitle": "演示环境有效秒杀券",
+            "rules": "每人限购一张；不可兑换现金",
+            "payValue": 2990,
+            "actualValue": 5000,
+            "type": 1,
+            "stock": 5,
+            "beginTime": "2026-11-29T03:36:25",
+            "endTime": "2026-12-30T03:36:25"
+          },
+          {
+            "id": "205",
+            "shopId": "101",
+            "title": "After-sale verification 1796009806595",
+            "payValue": 8000,
+            "actualValue": 10000,
+            "type": 1,
+            "stock": 2,
+            "beginTime": "2026-11-30T03:35:46",
+            "endTime": "2026-11-30T04:36:46"
+          },
+          {
+            "id": "206",
+            "shopId": "101",
+            "title": "Updated regular voucher",
+            "payValue": 5000,
+            "actualValue": 6500,
+            "type": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "parallel price update 2",
+      "method": "PUT",
+      "route": "/voucher",
+      "status": 400,
+      "body": {
+        "success": false,
+        "errorMsg": "优惠券金额不合法"
+      }
+    },
+    {
+      "name": "parallel price update 1",
+      "method": "PUT",
+      "route": "/voucher",
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  ],
+  "before": {
+    "mysqlStock": 1,
+    "version": 0,
+    "redisStock": 1,
+    "redisVersion": 0
+  },
+  "refund": {
+    "orderId": "665782663172325377",
+    "replies": 10,
+    "after": {
+      "mysqlStock": 2,
+      "version": 1,
+      "redisStock": 2,
+      "redisVersion": 1
+    },
+    "markerRetained": true
+  },
+  "redeem": {
+    "orderId": "665782663172325378",
+    "status": 3,
+    "useTime": "2026-11-30T03:36:47"
+  },
+  "stats": {
+    "shopId": "101",
+    "observed": {
+      "voucherId": "205",
+      "voucherSold": 2,
+      "redeemedCount": 1,
+      "refundedCount": 1
+    }
+  },
+  "regular": {
+    "voucherId": "206",
+    "authorizedShop": "101",
+    "customerListVisible": true,
+    "competingPriceUpdates": {
+      "statuses": [
+        200,
+        400
+      ],
+      "payValue": 6000,
+      "actualValue": 6500
+    }
+  },
+  "rabbitmq": {
+    "refunds": [
+      {
+        "routingKey": "order.refunded",
+        "event": {
+          "schemaVersion": 1,
+          "eventId": "d3eeb204-8b62-45d9-8a91-5184f180a116",
+          "eventType": "order.refunded",
+          "aggregateType": "voucher_order",
+          "aggregateId": "665782663172325377",
+          "occurredAt": "2026-11-30T03:36:46.956Z",
+          "requestId": "3454d017-8ab4-4169-b138-7f671f159c84",
+          "payload": {
+            "orderId": "665782663172325377",
+            "voucherId": "205",
+            "userId": "2005"
+          }
+        }
+      }
+    ],
+    "redemptions": [
+      {
+        "routingKey": "order.redeemed",
+        "event": {
+          "schemaVersion": 1,
+          "eventId": "2c21a049-b2bc-4460-ae8e-102303db25d9",
+          "eventType": "order.redeemed",
+          "aggregateType": "voucher_order",
+          "aggregateId": "665782663172325378",
+          "occurredAt": "2026-11-30T03:36:47.116Z",
+          "requestId": "53468c34-3426-45c6-bbf0-d562a2b39152",
+          "payload": {
+            "orderId": "665782663172325378",
+            "voucherId": "205",
+            "userId": "2004"
+          }
+        }
+      }
+    ],
+    "regularChanges": [
+      {
+        "routingKey": "voucher.changed",
+        "event": {
+          "schemaVersion": 1,
+          "eventId": "fb5c24e7-c815-4067-952f-6dd6ff25148f",
+          "eventType": "voucher.changed",
+          "aggregateType": "voucher",
+          "aggregateId": "206",
+          "occurredAt": "2026-11-30T03:36:47.476Z",
+          "requestId": "1b5fb8ca-7418-4ae9-8ed9-b697da02eef4",
+          "payload": {
+            "voucherId": "206",
+            "shopId": "101",
+            "changeType": "created"
+          }
+        }
+      },
+      {
+        "routingKey": "voucher.changed",
+        "event": {
+          "schemaVersion": 1,
+          "eventId": "f1bf9555-9715-4dc1-bd10-3970ea256db4",
+          "eventType": "voucher.changed",
+          "aggregateType": "voucher",
+          "aggregateId": "206",
+          "occurredAt": "2026-11-30T03:36:47.586Z",
+          "requestId": "fc9816a0-0adb-40cb-ba29-55fa694e2fd8",
+          "payload": {
+            "voucherId": "206",
+            "shopId": "101",
+            "changeType": "updated"
+          }
+        }
+      },
+      {
+        "routingKey": "voucher.changed",
+        "event": {
+          "schemaVersion": 1,
+          "eventId": "861a95b4-7b71-48f0-b7fc-d00f287ffaae",
+          "eventType": "voucher.changed",
+          "aggregateType": "voucher",
+          "aggregateId": "206",
+          "occurredAt": "2026-11-30T03:36:47.703Z",
+          "requestId": "d106a14a-4c2c-4235-8fe8-64ddb11485a0",
+          "payload": {
+            "voucherId": "206",
+            "shopId": "101",
+            "changeType": "updated"
+          }
+        }
+      }
+    ]
+  }
+}

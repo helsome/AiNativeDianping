@@ -96,6 +96,20 @@ flowchart TD
     I16 --> I18
     I17 --> I18
 
+    subgraph W6["Wave 6 · 会话与 Java 交易契约"]
+        I23["#23 会话上下文、语义路由、记忆管理"]
+        I24["#24 Java 核销退款、商家与社区契约"]
+    end
+    subgraph W7["Wave 7 · 四路并行"]
+        I25["#25 多模态探店与菜单"]
+        I26["#26 澄清、盲盒与聚餐动线"]
+        I27["#27 商家回复、复盘与常规券"]
+        I28["#28 核销与退款审批"]
+    end
+    I18 --> I23 & I24
+    I23 --> I25 & I26 & I27 & I28
+    I24 --> I27 & I28
+
     %% Styling
     classDef serial fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d,stroke-width:2px;
     classDef parallel fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px;
@@ -103,6 +117,7 @@ flowchart TD
 
     class I1,I2,I7 serial;
     class I4,I5,I6,I8,I9,I10,I11,I12,I13,I14,I15,I16,I17 parallel;
+    class I23,I24,I25,I26,I27,I28 parallel;
     class I3,I18 verify;
 ```
 
@@ -116,6 +131,8 @@ flowchart TD
 | **Wave 3** | **`5` 路并行** | **`#8` ∥ `#9` ∥ `#10` ∥ `#11` ∥ `#12`**（5 个完全独立的 `scenes/` 目录，零合并冲突） | 全部依赖 `#7`；其中 `#12` 完成后立即解锁 `#13` |
 | **Wave 4** | **`3` 路并行** | **`#13` ∥ `#14` ∥ `#15`**（B 端场景 / C 端前端 / B 端&X-Ray 前端路由彻底隔离） | `#14` 需等 C 端场景 `#8-#11`；`#15` 骨架随 `#7` 启动，联调等 `#13` |
 | **Wave 5** | **`2` 路并行 → `1` 收口** | **`#16` ∥ `#17`** → 汇合至 **`#18`** | `#18` 是终局 `/maintain-verification-skill` 全量实机巡检与 CI 收口 |
+| **Wave 6** | **2 路并行** | **#23 ∥ #24** | 依赖 #18。#23 解锁全部 Wave 7 场景，#27 和 #28 另需 #24 |
+| **Wave 7** | **4 路并行** | **#25 ∥ #26 ∥ #27 ∥ #28** | 四条分支独占各自场景目录，在集成分支合并场景注册 |
 
 ---
 
@@ -143,6 +160,12 @@ flowchart TD
 | **W5** | [#16 全场景 35+ Golden Cases 自动化 Eval 回归门禁](https://github.com/helsome/AiNativeDianping/issues/16) | ⚡ 并行 A | Eval | `#8–#13` | `#17` | `pnpm eval:deterministic` 35+ 用例全过 + 反向注入破坏确认尺子能检出红灯 | ✅ Closed (`c8b3789` · 49/49 通过) |
 | **W5** | [#17 秒杀高并发压测与 AI 网关动态降级实测](https://github.com/helsome/AiNativeDianping/issues/17) | ⚡ 并行 B | Perf / Chaos | `#9,#15` | `#16` | 3 轮压测 0 超卖 0 多单；高峰降级切 Fast Path 且符合 `benchmark-checklist` | ✅ Closed (`c8b3789` · 性能对比 inconclusive) |
 | **W5** | [#18 pstack 外环收口：maintain-verification-skill 全量巡检 + CI](https://github.com/helsome/AiNativeDianping/issues/18) | 🟣 终局门禁 | Verify / CI | `#14–#17` | — | `/maintain-verification-skill` 判定 `clean/changed`、全 10 场景留证、CI 全绿 | ✅ Closed ([main CI #45831962169](https://github.com/helsome/AiNativeDianping/actions/runs/45831962169) 全绿) |
+| **W6** | [#23 会话、语义路由与记忆管理](https://github.com/helsome/AiNativeDianping/issues/23) | 并行 A | AI Core | #18 | #24 | 同会话续问、跨账号 403、确定性语义路由、记忆确认与删除 | Docker 实机验收通过，待合入 |
+| **W6** | [#24 Java 核销退款、常规券与社区契约](https://github.com/helsome/AiNativeDianping/issues/24) | 并行 B | Java / Contracts | #18 | #23 | 核销退款、并发库存回补、券统计、商家回复和权限 | Docker 实机验收通过，待合入 |
+| **W7** | [#25 多模态探店与菜单](https://github.com/helsome/AiNativeDianping/issues/25) | 并行 A | AI Gateway / S6 / S11 | #23 | #26–#28 | 真实图片上传、受控识图、算券和过敏提示 | 已认领 |
+| **W7** | [#26 澄清、盲盒与聚餐动线](https://github.com/helsome/AiNativeDianping/issues/26) | 并行 B | S1 / S2 / S12 / S13 | #23 | #25、#27、#28 | 动态商圈、同会话澄清、三类盲盒和动线 | 已认领 |
+| **W7** | [#27 商家回复、复盘与常规券](https://github.com/helsome/AiNativeDianping/issues/27) | 并行 C | 商家场景 | #23、#24 | #25、#26、#28 | 授权与人工审批、真实券统计、常规券发布 | 已认领 |
+| **W7** | [#28 核销与退款审批](https://github.com/helsome/AiNativeDianping/issues/28) | 并行 D | S3 / S9 | #23、#24 | #25–#27 | 仅本人审批写入、退款不确定态对账、核销后联动 S6 | 已认领 |
 
 ### 外环巡检独立发现并根治的缺陷 Issue（`#19`–`#22`）
 
@@ -214,3 +237,5 @@ flowchart TD
 | **2026-11-26** | 首次全栈交付 | `main` | 使用获授权的 Python 读取源码，逐项核对 Git 对象。沿用 11 月 25 日空卷实机验收证据。远端结果见 [main CI](https://github.com/helsome/AiNativeDianping/actions?query=branch%3Amain)。 | 本地已验收 |
 | **2026-11-26** | #18 首轮远端 CI 修复 | `c8b3789` | MySQL 8.4 严格模式拒绝秒杀券的零日期默认值。移除默认值，保留开始和结束时间必填。为 TypeScript 的 PostgreSQL 集成测试配置 RabbitMQ。远端 GitHub Actions CI（[Run #45831962169](https://github.com/helsome/AiNativeDianping/actions/runs/45831962169)）`java` 与 `typescript` 全部转绿；证据见 `docs/verification/issue-18/20261126-ci-bootstrap.txt`。 | ✅ Done（远端 CI 全绿） |
 | **2026-11-28** | Release 台账与 Issue 收口 | 本次提交 | 基于已合入 `main` 的 `31414c9` + `c8b3789` 及全绿 CI（`#45831962169`），批量补充结项说明并正式关闭 GitHub `#1`–`#22` 全部 22 个 Issue，同步刷新 `DEVELOP.md`、`README.md` 与 `outer-loop-status.json`（明确保留“尚未运行付费真实模型 `pnpm eval:live`”的诚实边界）。 | ✅ Done（v1.0 收口） |
+| **2026-11-30** | Wave 6 #23、#24 | 前置集成 | #23 完成同会话续问、跨账号隔离、确定性语义分类和 Mem0 自管理。#24 完成核销退款、HMAC 与门店授权、券统计和商家回复。真实 Docker 栈及 Java 179 项测试通过。在线模型验收待有可用凭据后运行。证据见 [#23](docs/verification/issue-23/) 和 [#24](docs/verification/issue-24/) | 本地已验收 |
+| **2026-11-30** | Wave 7 #25–#28 | 四个独立 worktree | #23、#24 对应实机验收通过后，GitHub #25–#28 分配给 helsome 并开始并行开发 | 开发中 |

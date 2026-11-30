@@ -1,0 +1,31 @@
+{
+  "unsignedRequestStatus": 401,
+  "missingGrantStatus": 403,
+  "crossBlogTargetStatus": 404,
+  "publishStatus": 200,
+  "reply": {
+    "id": "105",
+    "blogId": "101",
+    "parentId": "101",
+    "answerId": "101",
+    "userId": "2003",
+    "merchantReply": true
+  },
+  "mysqlMerchantReplyCount": {
+    "before": 0,
+    "after": 1
+  },
+  "blogCommentCount": {
+    "before": 2,
+    "after": 3
+  },
+  "viewer": {
+    "isFollow": true,
+    "isLike": false
+  },
+  "rabbitEvent": {
+    "eventId": "5643471b-a463-46a8-b690-06261528f417",
+    "eventType": "comment.created",
+    "commentId": "105"
+  }
+}
