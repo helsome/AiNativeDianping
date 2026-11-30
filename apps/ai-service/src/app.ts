@@ -1,3 +1,5 @@
+import { MENU_SCENE_ID, menuRequestSchema } from './scenes/menu-order-copilot/menu.js';
+
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import {
@@ -13,6 +15,7 @@ import { z } from 'zod';
 
 import {
   AiRuntime,
+  ImageAttachmentLoader,
   PeakDegradationController,
   SceneRegistry,
   TypedToolRegistry,
@@ -59,6 +62,7 @@ export interface OpsHandlerResponse {
 
 export interface AiServiceDeps {
   runtime: AiRuntime;
+  imageAttachments?: ImageAttachmentLoader;
   scenes: SceneRegistry;
   tools: TypedToolRegistry;
   degradation?: PeakDegradationController;
@@ -134,6 +138,7 @@ export function createAiServiceApp(deps: AiServiceDeps): Hono {
   const mode = deps.mode ?? 'deterministic';
   const now = deps.now ?? (() => new Date());
   const startedAt = now().toISOString();
+  const imageAttachments = deps.imageAttachments ?? new ImageAttachmentLoader();
 
   const health = async (c: Context) => {
     const dependencyHealth = await deps.healthCheck?.();
@@ -210,6 +215,13 @@ export function createAiServiceApp(deps: AiServiceDeps): Hono {
           'Request body userId does not match the authenticated identity',
           403,
         );
+      }
+      if (request.metadata?.['imageAttachments'] !== undefined) {
+        imageAttachments.validate(request.metadata['imageAttachments']);
+      }
+      if (request.sceneId === MENU_SCENE_ID) {
+        const menu = menuRequestSchema.safeParse(request.metadata);
+        if (!menu.success) return validationResponse(menu.error.issues);
       }
       const started = await deps.runtime.startRun(request, {
         authToken: identity.authToken,

@@ -23,6 +23,7 @@ export interface ReviewDraftInput {
     images: readonly string[];
   } | null;
   verifiedPurchase: boolean;
+  visualObservations?: ReviewDraft['visualObservations'];
 }
 
 /**
@@ -69,13 +70,27 @@ export function composeReviewDraft(input: ReviewDraftInput): ReviewDraft {
   }
 
   const lines: string[] = [];
+  const observations = input.visualObservations ?? [];
+  const photoOnly =
+    observations.length > 0 &&
+    Object.values(input.fragments).every((fragment) => fragment.length === 0);
   if (input.verifiedPurchase) lines.push('【真实核销·到店消费】');
   lines.push(
-    input.style === 'complaint'
-      ? `不吹不黑，这次在${input.shop.name}的真实感受：`
-      : `${input.shop.name}到店信息整理，给准备去的人参考：`,
+    photoOnly
+      ? `${input.shop.name}的门店资料与图片记录：`
+      : input.style === 'complaint'
+        ? `不吹不黑，这次在${input.shop.name}的真实感受：`
+        : `${input.shop.name}到店信息整理，给准备去的人参考：`,
   );
   lines.push(facts.join('；'));
+  if (observations.length > 0) {
+    pushSection(
+      lines,
+      '图片可见',
+      observations.map(({ description }) => description),
+    );
+    lines.push('图片无法核实口味、服务体验、菜价或到店核销。');
+  }
   const complaints = cleanFragments(input.fragments.complaints);
   pushSection(
     lines,
@@ -94,9 +109,11 @@ export function composeReviewDraft(input: ReviewDraftInput): ReviewDraft {
   return {
     title: cleanText(
       `${input.shop.name}探店：${
-        input.style === 'complaint'
-          ? '不吹不黑的真实体验'
-          : '到店信息与点单参考'
+        photoOnly
+          ? '门店资料与图片记录'
+          : input.style === 'complaint'
+            ? '不吹不黑的真实体验'
+            : '到店信息与点单参考'
       }`,
       UGC_REVIEW_TITLE_MAX,
     ),
@@ -104,6 +121,7 @@ export function composeReviewDraft(input: ReviewDraftInput): ReviewDraft {
     images,
     style: input.style,
     verifiedPurchase: input.verifiedPurchase,
+    ...(observations.length === 0 ? {} : { visualObservations: observations }),
     claims: { verifiedVisit: input.verifiedPurchase, dishMentions: dishes },
     provenance: {
       draftSource: 'deterministic_template',

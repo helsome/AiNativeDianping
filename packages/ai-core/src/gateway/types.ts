@@ -34,9 +34,22 @@ export interface ChatToolCall {
   arguments: Record<string, unknown>;
 }
 
+export const IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+export type ImageMimeType = (typeof IMAGE_MIME_TYPES)[number];
+
+export interface ChatImage {
+  readonly type: 'image';
+  readonly data: string;
+  readonly mimeType: ImageMimeType;
+}
+
 export type ChatMessage =
   | { role: 'system'; content: string }
-  | { role: 'user'; content: string }
+  | { role: 'user'; content: string; images?: readonly ChatImage[] | undefined }
   | {
       role: 'assistant';
       content: string;
@@ -112,6 +125,7 @@ export interface GatewayRunRequest {
   strategy: ExecutionStrategy;
   modelTier: ModelTier;
   input: string;
+  images?: readonly ChatImage[] | undefined;
   systemPrompt?: string | undefined;
   tools?: readonly ChatToolSpec[] | undefined;
   maxTurns?: number | undefined;

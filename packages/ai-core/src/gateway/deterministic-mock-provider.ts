@@ -156,8 +156,13 @@ function estimateFromCharacters(
   text: string,
 ): TokenUsage {
   const input = lastUserContent(request) ?? '';
+  const imageCount = request.messages.reduce(
+    (count, message) =>
+      count + (message.role === 'user' ? (message.images?.length ?? 0) : 0),
+    0,
+  );
   return {
-    inputTokens: Math.ceil(input.length / 4),
+    inputTokens: Math.ceil(input.length / 4) + imageCount * 85,
     outputTokens: Math.ceil(text.length / 4),
     cacheReadTokens: 0,
     costUsd: 0,

@@ -1,3 +1,4 @@
+import { isImageMimeType } from './image-attachments.js';
 import { Agent, type AgentTool } from '@earendil-works/pi-agent-core';
 import {
   createAssistantMessageEventStream,
@@ -481,7 +482,9 @@ export class ModelGateway {
       );
     }
 
-    const messages: ChatMessage[] = [{ role: 'user', content: request.input }];
+    const messages: ChatMessage[] = [
+      { role: 'user', content: request.input, images: request.images },
+    ];
     let cumulative = cloneUsage(ZERO_USAGE);
     let toolCallCount = 0;
 
@@ -631,7 +634,7 @@ export class ModelGateway {
       },
     }));
 
-    const model = piModel(route);
+    const model = piModel(route, (request.images?.length ?? 0) > 0);
     const agent = new Agent({
       initialState: {
         systemPrompt: request.systemPrompt ?? '',
@@ -821,7 +824,10 @@ export class ModelGateway {
     request.signal?.addEventListener('abort', abort, { once: true });
     try {
       request.signal?.throwIfAborted();
-      await agent.prompt(request.input);
+      await agent.prompt(
+        request.input,
+        request.images === undefined ? undefined : [...request.images],
+      );
     } finally {
       request.signal?.removeEventListener('abort', abort);
     }
@@ -976,14 +982,14 @@ function toResult(outcome: GatewayTerminalOutcome): GatewayRunResult {
   };
 }
 
-function piModel(route: ModelRoute): Model<Api> {
+function piModel(route: ModelRoute, hasImages: boolean): Model<Api> {
   return {
     id: route.model,
     name: route.model,
     api: 'dianping-model-gateway',
     provider: route.provider,
     baseUrl: 'internal://dianping-model-gateway',
-    input: ['text'],
+    input: hasImages ? ['text', 'image'] : ['text'],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     reasoning: true,
     contextWindow: 1_000_000,
@@ -1067,7 +1073,30 @@ function piMessagesToChat(context: TranscriptContext): ChatMessage[] {
   for (const message of context.messages as Message[]) {
     if (message.role === 'system') continue;
     if (message.role === 'user') {
-      messages.push({ role: 'user', content: contentText(message.content) });
+      const images =
+        typeof message.content === 'string'
+          ? []
+          : message.content.flatMap((block) =>
+              block.type === 'image' && isImageMimeType(block.mimeType)
+                ? [
+                    {
+                      type: 'image' as const,
+                      data: block.data,
+                      mimeType: block.mimeType,
+                    },
+                  ]
+                : [],
+            );
+      messages.push({
+        role: 'user',
+        content:
+          typeof message.content === 'string'
+            ? message.content
+            : message.content
+                .flatMap((block) => (block.type === 'text' ? [block.text] : []))
+                .join(''),
+        ...(images.length === 0 ? {} : { images }),
+      });
       continue;
     }
     if (message.role === 'assistant') {

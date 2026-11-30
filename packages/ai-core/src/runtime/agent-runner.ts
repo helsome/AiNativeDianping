@@ -149,7 +149,7 @@ export async function runAgent(
   }
 
   return {
-    text: result.text,
+    text: options.scene.groundedOutputTool === undefined ? result.text : '',
     ...(submission?.submitted === true
       ? { structuredResult: submission.value }
       : {}),

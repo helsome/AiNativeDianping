@@ -1,6 +1,10 @@
 server:
   port: ${JAVA_SERVICE_PORT:8081}
 spring:
+  servlet:
+    multipart:
+      max-file-size: 4MB
+      max-request-size: 5MB
   application:
     name: hmdp
   datasource:

@@ -1,3 +1,6 @@
+import { createDeterministicVisionRule } from './scene-vision.js';
+import { createMenuCopilotDeterministicRule } from './scenes/menu-order-copilot/script.js';
+
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -71,6 +74,8 @@ export function createSelfCheckChatProvider(
   return new DeterministicMockProvider({
     id: 'deterministic',
     rules: [
+      createDeterministicVisionRule(),
+      createMenuCopilotDeterministicRule(),
       {
         when: (request) => request.systemPrompt?.startsWith(SEMANTIC_ROUTE_PROMPT) === true,
         respond: (request) => {

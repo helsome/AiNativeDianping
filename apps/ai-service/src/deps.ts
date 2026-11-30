@@ -1,3 +1,6 @@
+import { createSceneVision } from './scene-vision.js';
+import { MENU_PLAN_TOOL, createMenuCopilotScene, createMenuCopilotTools } from './scenes/menu-order-copilot/index.js';
+
 import {
   AiRuntime,
   AsyncEventPipeline,
@@ -9,6 +12,7 @@ import {
   LangfuseTraceExporter,
   Mem0Adapter,
   ModelGateway,
+  ImageAttachmentLoader,
   PeakDegradationController,
   PolicyGuard,
   PostgresBudgetStore,
@@ -222,6 +226,12 @@ export async function createDefaultAiServiceDeps(
     defaultMaxTurns: operational.defaultMaxTurns,
   });
 
+  const imageAttachments = new ImageAttachmentLoader({
+    uploadDirectory: optionalValue(env, 'AI_IMAGE_UPLOAD_DIRECTORY'),
+    remoteHosts: optionalValue(env, 'AI_IMAGE_ALLOWED_HOSTS')?.split(','),
+  });
+  const vision = createSceneVision(imageAttachments, gateway, config.mode === 'self-check');
+
   const moderationGateway =
     config.mode === 'live'
       ? new ModelGateway({
@@ -271,7 +281,12 @@ export async function createDefaultAiServiceDeps(
         clock: () => clock().getTime(),
       }),
     );
-    tools.registerAll(createUgcReviewCopilotTools({ bridge }));
+    tools.registerAll(createUgcReviewCopilotTools({ bridge, vision }));
+    tools.registerAll(createMenuCopilotTools({
+      bridge,
+      vision,
+      ...(memory === undefined ? {} : { memory }),
+    }));
     tools.registerAll(createMerchantOpsWorkbenchTools({
       bridge,
       ...(knowledge === undefined ? {} : { knowledge }),
@@ -343,6 +358,9 @@ export async function createDefaultAiServiceDeps(
   }
   if (tools.has('ugc_review_context')) {
     registerScene(createUgcReviewCopilotScene());
+  }
+  if (tools.has(MENU_PLAN_TOOL)) {
+    registerScene(createMenuCopilotScene());
   }
   if (tools.has('dining_smart_plan_constraints')) {
     registerScene(createDiningSmartPlanScene());
@@ -573,6 +591,7 @@ export async function createDefaultAiServiceDeps(
     now: clock,
     ...(identityResolver === undefined ? {} : { identityResolver }),
     ...(healthCheck === undefined ? {} : { healthCheck }),
+    imageAttachments,
     ...(memory === undefined ? {} : { memoryManagement: memory }),
     ...(tools.list().length === 0
       ? {}

@@ -1,3 +1,5 @@
+import type { ImageAttachment } from '@dianping/ai-core';
+
 import { sha256Hex } from './draft.js';
 import {
   reviewMetadataSchema,
@@ -61,7 +63,19 @@ export function parseReviewRequest(
           images: metadata.draft.images ?? metadata.images ?? [],
         };
 
-  if (draft?.content == null && !hasFragments(fragments)) {
+  const visionAttachments =
+    metadata.imageAttachments ??
+    automaticUploadAttachments(metadata.images ?? []);
+  const images =
+    metadata.images ??
+    visionAttachments
+      .map((attachment) => attachment.url)
+      .filter((url) => url.length <= 255 && !url.includes(','));
+  if (
+    draft?.content == null &&
+    !hasFragments(fragments) &&
+    visionAttachments.length === 0
+  ) {
     throw new UgcReviewInputError(
       UGC_REVIEW_FRAGMENTS_REQUIRED_CODE,
       '请提供草稿正文或至少一条真实碎片（菜品/亮点/吐槽/补充），副驾驶不会编造到店内容',
@@ -72,7 +86,10 @@ export function parseReviewRequest(
     shopId: metadata.shopId,
     style: metadata.style ?? inferStyle(input),
     fragments,
-    images: metadata.images ?? [],
+    images,
+    ...(visionAttachments.length === 0
+      ? {}
+      : { imageAttachments: visionAttachments }),
     draft,
     orderId: metadata.orderId ?? null,
   };
@@ -99,6 +116,7 @@ export function reviewProposalIdempotencyKey(
     parsed.draft?.content ?? null,
     parsed.draft?.images ?? parsed.images,
     parsed.orderId,
+    ...(parsed.imageAttachments === undefined ? [] : [parsed.imageAttachments]),
   ]);
   return `ugc-blog:${sha256Hex(material)}`;
 }
@@ -115,4 +133,16 @@ function hasFragments(fragments: ReviewFragments): boolean {
     fragments.complaints.length > 0 ||
     fragments.extras.length > 0
   );
+}
+
+function automaticUploadAttachments(
+  images: readonly string[],
+): ImageAttachment[] {
+  return images.flatMap<ImageAttachment>((url) => {
+    if (!url.startsWith('/blogs/')) return [];
+    if (/\.png$/i.test(url)) return [{ url, mimeType: 'image/png' }];
+    if (/\.webp$/i.test(url)) return [{ url, mimeType: 'image/webp' }];
+    if (/\.jpe?g$/i.test(url)) return [{ url, mimeType: 'image/jpeg' }];
+    return [];
+  });
 }

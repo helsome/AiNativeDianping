@@ -154,9 +154,16 @@ function toPiMessages(
           timestamp: Date.now(),
         };
       case 'user':
+        if (message.images?.length && !model.input.includes('image')) {
+          throw new PiAiProviderConfigurationError(
+            'Configured model does not support images',
+          );
+        }
         return {
           role: 'user',
-          content: message.content,
+          content: message.images?.length
+            ? [{ type: 'text', text: message.content }, ...message.images]
+            : message.content,
           timestamp: Date.now(),
         };
       case 'assistant': {

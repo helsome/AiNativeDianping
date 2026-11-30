@@ -1,3 +1,4 @@
+import { uuidSchema } from '@dianping/contracts';
 import type { AgentTool } from '@earendil-works/pi-agent-core';
 
 import { MaxToolCallsExceededError } from '../gateway/model-gateway.js';
@@ -165,12 +166,13 @@ export function createGatewayToolBridge(
   const guard: ToolCallGuard = {
     async beforeToolCall(call) {
       signal.throwIfAborted();
+      const toolCallId = uuidSchema.safeParse(call.id).success ? call.id : context.uuid();
       const terminalTool = terminalTools.get(call.name);
       if (terminalTool !== undefined) {
         await claimSceneToolCall(context, call.name);
-        pendingToolCalls.push({ toolCallId: call.id, terminalTool });
+        pendingToolCalls.push({ toolCallId, terminalTool });
         const toolEvent = {
-          toolCallId: call.id,
+          toolCallId,
           toolName: call.name,
           arguments: call.arguments,
         };
@@ -201,9 +203,9 @@ export function createGatewayToolBridge(
         throw error;
       }
       await claimSceneToolCall(context, call.name);
-      pendingToolCalls.push({ toolCallId: call.id });
+      pendingToolCalls.push({ toolCallId });
       const toolEvent = {
-        toolCallId: call.id,
+        toolCallId,
         toolName: guarded.name,
         arguments: guarded.arguments,
       };
