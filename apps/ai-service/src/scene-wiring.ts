@@ -25,6 +25,7 @@ import {
 } from '@dianping/ai-core';
 
 import type { AiServiceConfig } from './config.js';
+import { createDiningItineraryDeterministicRule } from './scenes/dining-itinerary-plan/index.js';
 import { createDiningSmartPlanDeterministicRule } from './scenes/dining-smart-plan/index.js';
 import { createMerchantOpsWorkbenchDeterministicRule } from './scenes/merchant-ops-workbench/index.js';
 import {
@@ -92,6 +93,7 @@ export function createSelfCheckChatProvider(
       createDiningSmartPlanDeterministicRule(
         options.diningStageMemory === false ? { stageMemory: false } : {},
       ),
+      createDiningItineraryDeterministicRule(),
       createSupportTroubleshootDeterministicRule(),
       createMerchantOpsWorkbenchDeterministicRule(),
     ],

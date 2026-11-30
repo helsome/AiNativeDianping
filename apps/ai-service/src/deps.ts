@@ -60,6 +60,16 @@ import {
   createDiningSmartPlanScene,
   createDiningSmartPlanTools,
 } from './scenes/dining-smart-plan/index.js';
+import {
+  createDiningMysteryBoxScene,
+  createDiningMysteryBoxTool,
+  MYSTERY_BOX_TOOL,
+} from './scenes/dining-mystery-box/index.js';
+import {
+  createDiningItineraryScene,
+  createDiningItineraryTool,
+  ITINERARY_TOOL,
+} from './scenes/dining-itinerary-plan/index.js';
 import { createMerchantOpsWorkbenchScene, createMerchantOpsWorkbenchTools } from './scenes/merchant-ops-workbench/index.js';
 import {
   createGrowthDailyCheckinScene,
@@ -292,6 +302,14 @@ export async function createDefaultAiServiceDeps(
       ...(knowledge === undefined ? {} : { knowledge }),
       authorizeMerchant: (userId, shopId) => merchantGrants.some(grant => grant.userId === userId && grant.shopId === shopId),
     }));
+    const diningReadDeps = {
+      bridge,
+      ...(knowledge === undefined ? {} : { knowledge }),
+      ...(memory === undefined ? {} : { memory }),
+      clock,
+    };
+    tools.register(createDiningMysteryBoxTool(diningReadDeps));
+    tools.register(createDiningItineraryTool(diningReadDeps));
     tools.registerAll(
       createDiningSmartPlanTools({
         bridge,
@@ -362,6 +380,8 @@ export async function createDefaultAiServiceDeps(
   if (tools.has(MENU_PLAN_TOOL)) {
     registerScene(createMenuCopilotScene());
   }
+  if (tools.has(MYSTERY_BOX_TOOL)) registerScene(createDiningMysteryBoxScene());
+  if (tools.has(ITINERARY_TOOL)) registerScene(createDiningItineraryScene());
   if (tools.has('dining_smart_plan_constraints')) {
     registerScene(createDiningSmartPlanScene());
   }
@@ -459,7 +479,7 @@ export async function createDefaultAiServiceDeps(
     degradation,
     sessionHistoryLimit: operational.sessionHistoryLimit,
     ...(operational.semanticRouting ? {
-      semanticFallbackSceneIds: ['lbs.quick_find', 'dining.smart_plan', 'social.feed_digest', 'support.troubleshoot'],
+      semanticFallbackSceneIds: ['lbs.quick_find', 'dining.smart_plan', 'dining.mystery_box', 'dining.itinerary_plan', 'social.feed_digest', 'support.troubleshoot'],
       ...(config.provider.kind === 'deterministic' ? { semanticClassificationCostUsd: 0 } : {}),
     } : {}),
     ...(tools.has('lbs_quick_find_search') ? { fallbackSceneId: 'lbs.quick_find' } : {}),

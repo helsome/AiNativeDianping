@@ -97,6 +97,8 @@ describe('default ai-service dependencies', () => {
       { sceneId: 'social.feed_digest', strategy: 'fast_tool_route' },
       { sceneId: 'ugc.review_copilot', strategy: 'guarded_hitl_tx' },
       { sceneId: 'dining.menu_copilot', strategy: 'grounded_agent_loop' },
+      { sceneId: 'dining.mystery_box', strategy: 'fast_tool_route' },
+      { sceneId: 'dining.itinerary_plan', strategy: 'grounded_agent_loop' },
       { sceneId: 'dining.smart_plan', strategy: 'grounded_agent_loop' },
       { sceneId: 'seckill.guarded_buy', strategy: 'guarded_hitl_tx' },
       { sceneId: 'merchant.ops_workbench', strategy: 'multi_agent_orchestrator' },
