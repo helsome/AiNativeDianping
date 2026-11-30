@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto';
 
 import type {
   DeterministicMockRule,
-  ImageAttachment,
   ImageAttachmentLoader,
   ModelGateway,
   ToolExecutionContext,
 } from '@dianping/ai-core';
+import type { ImageAttachment } from '@dianping/contracts';
 import type { z } from 'zod';
 
 export const REVIEW_VISION_PROMPT = 'Dianping image observation extraction.';

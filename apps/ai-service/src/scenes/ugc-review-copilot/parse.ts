@@ -1,4 +1,7 @@
-import { MAX_IMAGE_ATTACHMENTS, type ImageAttachment } from '@dianping/ai-core';
+import {
+  MAX_IMAGE_ATTACHMENTS,
+  type ImageAttachment,
+} from '@dianping/contracts';
 
 import { sha256Hex } from './draft.js';
 import {

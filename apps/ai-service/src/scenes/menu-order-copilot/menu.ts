@@ -1,8 +1,9 @@
+import type { MemoryRecallHit } from '@dianping/ai-core';
 import {
   imageAttachmentsSchema,
-  type MemoryRecallHit,
-} from '@dianping/ai-core';
-import { javaIdSchema, type Voucher } from '@dianping/contracts';
+  javaIdSchema,
+  type Voucher,
+} from '@dianping/contracts';
 import { z } from 'zod';
 
 export const MENU_SCENE_ID = 'dining.menu_copilot';

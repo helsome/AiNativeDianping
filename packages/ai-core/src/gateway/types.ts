@@ -1,4 +1,4 @@
-import type { ExecutionStrategy } from '@dianping/contracts';
+import type { ExecutionStrategy, ImageMimeType } from '@dianping/contracts';
 
 import type { RunStatus, RunStatusUpdate } from '../ledger/types.js';
 import type { DegradationReason } from './peak-degradation.js';
@@ -33,13 +33,6 @@ export interface ChatToolCall {
   name: string;
   arguments: Record<string, unknown>;
 }
-
-export const IMAGE_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
-export type ImageMimeType = (typeof IMAGE_MIME_TYPES)[number];
 
 export interface ChatImage {
   readonly type: 'image';

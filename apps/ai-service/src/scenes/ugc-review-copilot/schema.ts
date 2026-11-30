@@ -1,5 +1,4 @@
-import { imageAttachmentsSchema } from '@dianping/ai-core';
-import { javaIdSchema } from '@dianping/contracts';
+import { imageAttachmentsSchema, javaIdSchema } from '@dianping/contracts';
 import { z } from 'zod';
 
 export const UGC_REVIEW_SCENE_ID = 'ugc.review_copilot';

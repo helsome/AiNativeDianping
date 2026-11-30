@@ -1,4 +1,4 @@
-import { isImageMimeType } from './image-attachments.js';
+import { isImageMimeType } from '@dianping/contracts';
 import { Agent, type AgentTool } from '@earendil-works/pi-agent-core';
 import {
   createAssistantMessageEventStream,

@@ -6,15 +6,14 @@ import { BlockList, isIP } from 'node:net';
 import { isAbsolute, resolve, sep } from 'node:path';
 import type { Readable } from 'node:stream';
 
-import { z } from 'zod';
-
 import {
-  IMAGE_MIME_TYPES,
-  type ChatImage,
+  imageAttachmentsSchema,
+  type ImageAttachment,
   type ImageMimeType,
-} from './types.js';
+} from '@dianping/contracts';
 
-export const MAX_IMAGE_ATTACHMENTS = 4;
+import type { ChatImage } from './types.js';
+
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 4096;
 const MAX_IMAGE_PIXELS = 12_000_000;
@@ -23,24 +22,9 @@ const LOCAL_BLOG_IMAGE =
 const HOSTNAME =
   /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
-export const imageAttachmentSchema = z
-  .object({
-    url: z.string().min(1).max(2048),
-    mimeType: z.enum(IMAGE_MIME_TYPES),
-  })
-  .strict();
-export const imageAttachmentsSchema = z
-  .array(imageAttachmentSchema)
-  .max(MAX_IMAGE_ATTACHMENTS);
-export type ImageAttachment = z.output<typeof imageAttachmentSchema>;
-
 export class ImageAttachmentError extends Error {
   readonly status = 400;
   readonly code = 'image_attachment_invalid';
-}
-
-export function isImageMimeType(mimeType: string): mimeType is ImageMimeType {
-  return IMAGE_MIME_TYPES.some((candidate) => candidate === mimeType);
 }
 
 export interface ImageAttachmentLoaderOptions {
