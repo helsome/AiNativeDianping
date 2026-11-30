@@ -100,7 +100,11 @@ export async function invokeTool(
         userId: context.request.userId,
         sceneId: context.scene.sceneId,
         turn: options.turn ?? 1,
-        runInput: { input: context.request.input, metadata: context.request.metadata },
+        runInput: {
+          input: context.request.input,
+          metadata: context.request.metadata,
+          degraded: context.degraded ?? false,
+        },
         ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
         ...(context.authToken === undefined
           ? {}
@@ -135,6 +139,7 @@ export interface GatewayToolBridge {
   guard: ToolCallGuard;
   executor: ToolExecutor;
   counters: { toolCallCount: number };
+  readGroundedOutput(): unknown;
 }
 
 export function createGatewayToolBridge(
@@ -143,10 +148,12 @@ export function createGatewayToolBridge(
     allowedTools: readonly string[];
     grantedPermissions?: readonly Permission[];
     terminalTools?: readonly AgentTool<any>[];
+    groundedOutputTool?: string;
   },
 ): GatewayToolBridge {
   const signal = sceneAbortSignal(context);
   const counters = { toolCallCount: 0 };
+  let groundedOutput: unknown;
   const terminalTools = new Map(
     (options.terminalTools ?? []).map((tool) => [tool.name, tool]),
   );
@@ -243,13 +250,20 @@ export function createGatewayToolBridge(
           userId: context.request.userId,
           sceneId: context.scene.sceneId,
           turn: toolContext.turn,
-          runInput: { input: context.request.input, metadata: context.request.metadata },
+          runInput: {
+          input: context.request.input,
+          metadata: context.request.metadata,
+          degraded: context.degraded ?? false,
+        },
           ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
           ...(context.authToken === undefined
             ? {}
             : { authToken: context.authToken }),
           signal,
         });
+        if (call.name === options.groundedOutputTool && result.isError !== true) {
+          groundedOutput = result.data;
+        }
         counters.toolCallCount += 1;
         const durationMs = Math.max(0, context.clock().getTime() - startedAt);
         await context.emit.toolCompleted({
@@ -278,7 +292,7 @@ export function createGatewayToolBridge(
     },
   };
 
-  return { guard, executor, counters };
+  return { guard, executor, counters, readGroundedOutput: () => groundedOutput };
 }
 
 export function addMetrics(

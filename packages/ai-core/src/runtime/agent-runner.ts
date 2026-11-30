@@ -1,3 +1,4 @@
+import { canonicalJson } from '../ledger/canonical.js';
 import type { TokenUsage } from '../gateway/types.js';
 import type { ModelTier } from '../gateway/types.js';
 import { wrapUntrustedUgcData } from '../policy/ugc-boundary.js';
@@ -31,8 +32,8 @@ export class GroundingEvidenceMismatchError extends Error {
   readonly code = 'grounding_evidence_mismatch';
   readonly status = 422;
 
-  constructor() {
-    super('Structured result does not cite the retrieved knowledge version');
+  constructor(message = 'Structured result does not cite the retrieved knowledge version') {
+    super(message);
     this.name = 'GroundingEvidenceMismatchError';
   }
 }
@@ -71,6 +72,8 @@ export async function runAgent(
     : undefined;
   const bridge = createGatewayToolBridge(context, {
     allowedTools: options.allowedTools,
+    ...(options.scene.groundedOutputTool === undefined
+      ? {} : { groundedOutputTool: options.scene.groundedOutputTool }),
     ...(options.grantedPermissions === undefined
       ? {}
       : { grantedPermissions: options.grantedPermissions }),
@@ -127,6 +130,12 @@ export async function runAgent(
   const submission = structuredResultTool?.read();
   if (submission?.submitted === false) {
     throw new StructuredResultNotSubmittedError();
+  }
+  if (options.scene.groundedOutputTool !== undefined && submission?.submitted === true) {
+    const expected = bridge.readGroundedOutput();
+    if (expected === undefined || canonicalJson(expected) !== canonicalJson(submission.value)) {
+      throw new GroundingEvidenceMismatchError('Structured result does not match the verified tool output');
+    }
   }
   if (
     options.scene.knowledge.requireVersionHash &&

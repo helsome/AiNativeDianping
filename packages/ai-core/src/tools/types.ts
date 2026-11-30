@@ -11,7 +11,7 @@ export interface ToolExecutionContext {
   turn: number;
   authToken?: string;
   idempotencyKey?: string;
-  runInput?: Pick<AiRunRequest, 'input' | 'metadata'>;
+  runInput?: Pick<AiRunRequest, 'input' | 'metadata'> & { degraded?: boolean };
   sessionHistory?: readonly SessionTurn[];
   signal?: AbortSignal;
 }
