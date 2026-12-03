@@ -1,3 +1,4 @@
+import { uuidSchema } from '@dianping/contracts';
 import type { AgentTool } from '@earendil-works/pi-agent-core';
 
 import { MaxToolCallsExceededError } from '../gateway/model-gateway.js';
@@ -100,6 +101,11 @@ export async function invokeTool(
         userId: context.request.userId,
         sceneId: context.scene.sceneId,
         turn: options.turn ?? 1,
+        runInput: {
+          input: context.request.input,
+          metadata: context.request.metadata,
+          degraded: context.degraded ?? false,
+        },
         ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
         ...(context.authToken === undefined
           ? {}
@@ -134,6 +140,7 @@ export interface GatewayToolBridge {
   guard: ToolCallGuard;
   executor: ToolExecutor;
   counters: { toolCallCount: number };
+  readGroundedOutput(): unknown;
 }
 
 export function createGatewayToolBridge(
@@ -142,10 +149,12 @@ export function createGatewayToolBridge(
     allowedTools: readonly string[];
     grantedPermissions?: readonly Permission[];
     terminalTools?: readonly AgentTool<any>[];
+    groundedOutputTool?: string;
   },
 ): GatewayToolBridge {
   const signal = sceneAbortSignal(context);
   const counters = { toolCallCount: 0 };
+  let groundedOutput: unknown;
   const terminalTools = new Map(
     (options.terminalTools ?? []).map((tool) => [tool.name, tool]),
   );
@@ -157,12 +166,13 @@ export function createGatewayToolBridge(
   const guard: ToolCallGuard = {
     async beforeToolCall(call) {
       signal.throwIfAborted();
+      const toolCallId = uuidSchema.safeParse(call.id).success ? call.id : context.uuid();
       const terminalTool = terminalTools.get(call.name);
       if (terminalTool !== undefined) {
         await claimSceneToolCall(context, call.name);
-        pendingToolCalls.push({ toolCallId: call.id, terminalTool });
+        pendingToolCalls.push({ toolCallId, terminalTool });
         const toolEvent = {
-          toolCallId: call.id,
+          toolCallId,
           toolName: call.name,
           arguments: call.arguments,
         };
@@ -193,9 +203,9 @@ export function createGatewayToolBridge(
         throw error;
       }
       await claimSceneToolCall(context, call.name);
-      pendingToolCalls.push({ toolCallId: call.id });
+      pendingToolCalls.push({ toolCallId });
       const toolEvent = {
-        toolCallId: call.id,
+        toolCallId,
         toolName: guarded.name,
         arguments: guarded.arguments,
       };
@@ -242,12 +252,20 @@ export function createGatewayToolBridge(
           userId: context.request.userId,
           sceneId: context.scene.sceneId,
           turn: toolContext.turn,
+          runInput: {
+            input: context.request.input,
+            metadata: context.request.metadata,
+            degraded: context.degraded ?? false,
+          },
           ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
           ...(context.authToken === undefined
             ? {}
             : { authToken: context.authToken }),
           signal,
         });
+        if (call.name === options.groundedOutputTool && result.isError !== true) {
+          groundedOutput = result.data;
+        }
         counters.toolCallCount += 1;
         const durationMs = Math.max(0, context.clock().getTime() - startedAt);
         await context.emit.toolCompleted({
@@ -276,7 +294,7 @@ export function createGatewayToolBridge(
     },
   };
 
-  return { guard, executor, counters };
+  return { guard, executor, counters, readGroundedOutput: () => groundedOutput };
 }
 
 export function addMetrics(

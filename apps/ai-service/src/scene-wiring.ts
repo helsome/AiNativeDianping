@@ -1,3 +1,6 @@
+import { createDeterministicVisionRule } from './scene-vision.js';
+import { createMenuCopilotDeterministicRule } from './scenes/menu-order-copilot/script.js';
+
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -22,8 +25,11 @@ import {
 } from '@dianping/ai-core';
 
 import type { AiServiceConfig } from './config.js';
+import { createDiningItineraryDeterministicRule } from './scenes/dining-itinerary-plan/index.js';
 import { createDiningSmartPlanDeterministicRule } from './scenes/dining-smart-plan/index.js';
 import { createMerchantOpsWorkbenchDeterministicRule } from './scenes/merchant-ops-workbench/index.js';
+import { createMerchantReplyDeterministicRule } from './scenes/merchant-review-reply/index.js';
+import { createMerchantRetroDeterministicRule } from './scenes/merchant-campaign-retro/index.js';
 import {
   SUPPORT_ORDER_DIAGNOSIS_TOOL_NAME,
   SUPPORT_RATE_LIMIT_TOOL_NAME,
@@ -71,6 +77,8 @@ export function createSelfCheckChatProvider(
   return new DeterministicMockProvider({
     id: 'deterministic',
     rules: [
+      createDeterministicVisionRule(),
+      createMenuCopilotDeterministicRule(),
       {
         when: (request) => request.systemPrompt?.startsWith(SEMANTIC_ROUTE_PROMPT) === true,
         respond: (request) => {
@@ -87,8 +95,11 @@ export function createSelfCheckChatProvider(
       createDiningSmartPlanDeterministicRule(
         options.diningStageMemory === false ? { stageMemory: false } : {},
       ),
+      createDiningItineraryDeterministicRule(),
       createSupportTroubleshootDeterministicRule(),
       createMerchantOpsWorkbenchDeterministicRule(),
+      createMerchantReplyDeterministicRule(),
+      createMerchantRetroDeterministicRule(),
     ],
   });
 }

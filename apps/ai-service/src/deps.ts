@@ -1,3 +1,6 @@
+import { createSceneVision } from './scene-vision.js';
+import { MENU_PLAN_TOOL, createMenuCopilotScene, createMenuCopilotTools } from './scenes/menu-order-copilot/index.js';
+
 import {
   AiRuntime,
   AsyncEventPipeline,
@@ -9,6 +12,7 @@ import {
   LangfuseTraceExporter,
   Mem0Adapter,
   ModelGateway,
+  ImageAttachmentLoader,
   PeakDegradationController,
   PolicyGuard,
   PostgresBudgetStore,
@@ -56,7 +60,19 @@ import {
   createDiningSmartPlanScene,
   createDiningSmartPlanTools,
 } from './scenes/dining-smart-plan/index.js';
+import {
+  createDiningMysteryBoxScene,
+  createDiningMysteryBoxTool,
+  MYSTERY_BOX_TOOL,
+} from './scenes/dining-mystery-box/index.js';
+import {
+  createDiningItineraryScene,
+  createDiningItineraryTool,
+  ITINERARY_TOOL,
+} from './scenes/dining-itinerary-plan/index.js';
 import { createMerchantOpsWorkbenchScene, createMerchantOpsWorkbenchTools } from './scenes/merchant-ops-workbench/index.js';
+import { createMerchantReplyScene, createMerchantReplyTools } from './scenes/merchant-review-reply/index.js';
+import { createMerchantRetroScene, createMerchantRetroTool } from './scenes/merchant-campaign-retro/index.js';
 import {
   createGrowthDailyCheckinScene,
   createGrowthDailyCheckinTool,
@@ -66,6 +82,8 @@ import {
   createQuickFindSearchTool,
 } from './scenes/lbs-quick-find/index.js';
 import {
+  createOrderActionScene,
+  createOrderActionTools,
   createSeckillGuardedBuyScene,
   createSeckillGuardedBuyTools,
 } from './scenes/seckill-guarded-buy/index.js';
@@ -74,6 +92,8 @@ import {
   createSocialFeedDigestTools,
 } from './scenes/social-feed-digest/index.js';
 import {
+  createOrderActionReconcileScene,
+  createOrderActionReconcileTool,
   createSupportTroubleshootScene,
   createSupportTroubleshootTools,
 } from './scenes/support-troubleshoot/index.js';
@@ -121,6 +141,8 @@ export async function createDefaultAiServiceDeps(
   const clock = options.clock ?? (() => new Date());
   const config = parseAiServiceConfig(env);
   const merchantGrants = readMerchantGrants(env);
+  const authorizeMerchant = (userId: string, shopId: string) =>
+    merchantGrants.some((grant) => grant.userId === userId && grant.shopId === shopId);
   const operational = {
     defaultMaxTurns: readPositiveInt(env, 'AI_DEFAULT_MAX_TURNS', 8),
     peakQps: readPositiveInt(env, 'AI_PEAK_QPS', 100),
@@ -222,6 +244,12 @@ export async function createDefaultAiServiceDeps(
     defaultMaxTurns: operational.defaultMaxTurns,
   });
 
+  const imageAttachments = new ImageAttachmentLoader({
+    uploadDirectory: optionalValue(env, 'AI_IMAGE_UPLOAD_DIRECTORY'),
+    remoteHosts: optionalValue(env, 'AI_IMAGE_ALLOWED_HOSTS')?.split(','),
+  });
+  const vision = createSceneVision(imageAttachments, gateway, config.mode === 'self-check');
+
   const moderationGateway =
     config.mode === 'live'
       ? new ModelGateway({
@@ -271,12 +299,29 @@ export async function createDefaultAiServiceDeps(
         clock: () => clock().getTime(),
       }),
     );
-    tools.registerAll(createUgcReviewCopilotTools({ bridge }));
-    tools.registerAll(createMerchantOpsWorkbenchTools({
+    tools.registerAll(createUgcReviewCopilotTools({ bridge, vision }));
+    tools.registerAll(createMenuCopilotTools({
+      bridge,
+      vision,
+      ...(memory === undefined ? {} : { memory }),
+    }));
+    const merchant = {
       bridge,
       ...(knowledge === undefined ? {} : { knowledge }),
-      authorizeMerchant: (userId, shopId) => merchantGrants.some(grant => grant.userId === userId && grant.shopId === shopId),
-    }));
+      authorizeMerchant,
+      clock,
+    };
+    tools.registerAll(createMerchantOpsWorkbenchTools(merchant));
+    tools.registerAll(createMerchantReplyTools(merchant));
+    tools.register(createMerchantRetroTool(merchant));
+    const diningReadDeps = {
+      bridge,
+      ...(knowledge === undefined ? {} : { knowledge }),
+      ...(memory === undefined ? {} : { memory }),
+      clock,
+    };
+    tools.register(createDiningMysteryBoxTool(diningReadDeps));
+    tools.register(createDiningItineraryTool(diningReadDeps));
     tools.registerAll(
       createDiningSmartPlanTools({
         bridge,
@@ -300,6 +345,9 @@ export async function createDefaultAiServiceDeps(
         clock,
       }),
     );
+
+    tools.registerAll(createOrderActionTools(bridge, clock));
+    tools.register(createOrderActionReconcileTool(bridge));
 
     const baseResolver = new JavaUserIdentityResolver(bridge);
     identityResolver =
@@ -344,6 +392,11 @@ export async function createDefaultAiServiceDeps(
   if (tools.has('ugc_review_context')) {
     registerScene(createUgcReviewCopilotScene());
   }
+  if (tools.has(MENU_PLAN_TOOL)) {
+    registerScene(createMenuCopilotScene());
+  }
+  if (tools.has(MYSTERY_BOX_TOOL)) registerScene(createDiningMysteryBoxScene());
+  if (tools.has(ITINERARY_TOOL)) registerScene(createDiningItineraryScene());
   if (tools.has('dining_smart_plan_constraints')) {
     registerScene(createDiningSmartPlanScene());
   }
@@ -352,9 +405,16 @@ export async function createDefaultAiServiceDeps(
   }
   if (tools.has('merchant_review_evidence')) {
     registerScene(createMerchantOpsWorkbenchScene({ selfCheck: config.mode === 'self-check' }));
+    registerScene(createMerchantReplyScene({ authorizeMerchant }));
+    registerScene(createMerchantRetroScene({ authorizeMerchant }));
   }
   if (tools.has('support_order_diagnosis')) {
     registerScene(createSupportTroubleshootScene());
+  }
+  if (tools.has('voucher_order_action_precheck')) {
+    registerScene(createOrderActionScene('refund'));
+    registerScene(createOrderActionScene('redeem'));
+    registerScene(createOrderActionReconcileScene());
   }
   const ugc = (() => {
     if (bridge === undefined || knowledgeStack === undefined) return undefined;
@@ -441,7 +501,7 @@ export async function createDefaultAiServiceDeps(
     degradation,
     sessionHistoryLimit: operational.sessionHistoryLimit,
     ...(operational.semanticRouting ? {
-      semanticFallbackSceneIds: ['lbs.quick_find', 'dining.smart_plan', 'social.feed_digest', 'support.troubleshoot'],
+      semanticFallbackSceneIds: ['lbs.quick_find', 'dining.smart_plan', 'dining.mystery_box', 'dining.itinerary_plan', 'social.feed_digest', 'support.troubleshoot'],
       ...(config.provider.kind === 'deterministic' ? { semanticClassificationCostUsd: 0 } : {}),
     } : {}),
     ...(tools.has('lbs_quick_find_search') ? { fallbackSceneId: 'lbs.quick_find' } : {}),
@@ -573,6 +633,7 @@ export async function createDefaultAiServiceDeps(
     now: clock,
     ...(identityResolver === undefined ? {} : { identityResolver }),
     ...(healthCheck === undefined ? {} : { healthCheck }),
+    imageAttachments,
     ...(memory === undefined ? {} : { memoryManagement: memory }),
     ...(tools.list().length === 0
       ? {}

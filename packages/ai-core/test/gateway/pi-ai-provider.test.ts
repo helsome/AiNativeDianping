@@ -1,4 +1,6 @@
 import {
+  createModels,
+  fauxProvider,
   fauxAssistantMessage,
   fauxText,
   fauxToolCall,
@@ -6,7 +8,10 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { ModelGateway } from '../../src/gateway/model-gateway.js';
-import { createFauxPiAiProvider } from '../../src/gateway/pi-ai-provider.js';
+import {
+  createFauxPiAiProvider,
+  PiAiChatProvider,
+} from '../../src/gateway/pi-ai-provider.js';
 import type { GatewayRouting, ToolCallGuard } from '../../src/gateway/types.js';
 
 function gatewayFor(
@@ -45,6 +50,44 @@ describe('PiAiChatProvider with the real pi-ai faux provider', () => {
     expect(result.usage.inputTokens).toBeGreaterThan(0);
     expect(result.usage.outputTokens).toBeGreaterThan(0);
   });
+
+  it.each([false, true])(
+    'sends typed multimodal bytes through pi-ai (agent loop: %s)',
+    async (usePiAgentLoop) => {
+      const faux = fauxProvider({
+        models: [{ id: 'faux-vision', input: ['text', 'image'] }],
+      });
+      const models = createModels();
+      models.setProvider(faux.provider);
+      const provider = new PiAiChatProvider(models, faux.getModel());
+      const image = {
+        type: 'image' as const,
+        data: 'aW1hZ2U=',
+        mimeType: 'image/png' as const,
+      };
+      faux.setResponses([
+        (context) => {
+          expect(
+            context.messages.find((message) => message.role === 'user'),
+          ).toMatchObject({
+            content: [{ type: 'text', text: 'describe the image' }, image],
+          });
+          return fauxAssistantMessage([fauxText('visible object')]);
+        },
+      ]);
+      const result = await gatewayFor(provider).run({
+        runId: 'run-pi-ai-vision',
+        userId: '1',
+        sceneId: 'dining.menu_copilot',
+        strategy: 'grounded_agent_loop',
+        modelTier: 'balanced',
+        input: 'describe the image',
+        images: [image],
+        usePiAgentLoop,
+      });
+      expect(result.text).toBe('visible object');
+    },
+  );
 
   it('round-trips a tool call through pi-ai messages and completes the loop', async () => {
     const provider = createFauxPiAiProvider({

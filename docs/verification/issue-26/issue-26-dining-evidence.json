@@ -1,0 +1,1674 @@
+{
+  "status": "passed",
+  "runs": [
+    {
+      "label": "dynamic landmark",
+      "id": "c6c43153-b0e8-4990-9a0d-447e4a401a35",
+      "input": "在西湖银泰附近找咖啡",
+      "route": {
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "reason": "explicit_scene:lbs.quick_find",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "submitted": {
+        "output": {
+          "summary": "在西湖银泰按评分排序找到 1 家店铺：西湖银泰验证咖啡店（4.9 分）。未提供真实定位，本次按指定商圈搜索，未按默认坐标限制距离。",
+          "toolName": "lbs_quick_find_search",
+          "result": {
+            "kind": "shop_ranking_card",
+            "sceneId": "lbs.quick_find",
+            "source": "java:/shop/search",
+            "query": {
+              "typeId": "1",
+              "typeIdSource": "broad_food_default",
+              "keyword": "咖啡",
+              "area": "西湖银泰",
+              "minPrice": null,
+              "maxPrice": null,
+              "minScore": null,
+              "location": {
+                "x": 120.15012,
+                "y": 30.3341,
+                "label": "杭州拱宸桥演示商圈（默认定位）",
+                "source": "default",
+                "area": "西湖银泰"
+              },
+              "radiusMeters": 2000,
+              "sortBy": "score",
+              "size": 5,
+              "current": 1
+            },
+            "rows": [
+              {
+                "shopId": "26001",
+                "name": "西湖银泰验证咖啡店",
+                "typeId": "1",
+                "area": "西湖银泰",
+                "address": "验证专用 1 号",
+                "avgPrice": 38,
+                "sold": 430,
+                "comments": 80,
+                "scoreRaw": 49,
+                "scoreOutOfFive": 4.9,
+                "distanceMeters": null,
+                "openHours": "00:00-24:00"
+              }
+            ],
+            "rowCount": 1,
+            "total": 1,
+            "hasResults": true,
+            "emptyReason": null,
+            "defaultLocationNotice": "未提供真实定位，本次按指定商圈搜索，未按默认坐标限制距离。"
+          }
+        }
+      },
+      "xray": {
+        "runId": "c6c43153-b0e8-4990-9a0d-447e4a401a35",
+        "sceneId": "lbs.quick_find",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "explicit_scene:lbs.quick_find",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:58:39.140Z",
+        "completedAt": "2026-11-30T03:58:39.167Z"
+      },
+      "calls": [
+        {
+          "name": "lbs_quick_find_search",
+          "arguments": {
+            "typeId": "1",
+            "typeIdSource": "broad_food_default",
+            "keyword": "咖啡",
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "label": "杭州拱宸桥演示商圈（默认定位）",
+              "source": "default",
+              "area": "西湖银泰"
+            },
+            "radiusMeters": 2000,
+            "sortBy": "score",
+            "size": 5,
+            "current": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "missing slots",
+      "id": "5aad5010-bfd4-427d-8dbf-08b1455b0296",
+      "input": "周末跟朋友吃饭",
+      "route": {
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "reason": "semantic_fallback:dining.smart_plan:group dining request",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "submitted": {
+        "output": {
+          "kind": "dining_plan_card",
+          "sceneId": "dining.smart_plan",
+          "constraints": {
+            "partySize": 2,
+            "area": null,
+            "whenText": null,
+            "budgetPerPersonCents": null,
+            "parkingRequired": false,
+            "avoidMarketingHype": false,
+            "cuisineKeyword": null,
+            "dietary": [],
+            "requestedDimensions": [],
+            "unresolved": [
+              "未识别人数，按 2 人估算",
+              "未识别具体商圈，按关键词与人均筛选",
+              "未确认是否需要停车",
+              "未识别人均预算，未做预算上限排除"
+            ]
+          },
+          "location": {
+            "x": 120.15012,
+            "y": 30.3341,
+            "source": "default",
+            "area": null,
+            "notice": "未提供实际定位，按杭州拱宸桥演示坐标搜索。"
+          },
+          "clarificationChips": [
+            {
+              "label": "2 人",
+              "value": "2个人"
+            },
+            {
+              "label": "4 人",
+              "value": "4个人"
+            },
+            {
+              "label": "人均 100 内",
+              "value": "人均100以内"
+            },
+            {
+              "label": "人均 150 左右",
+              "value": "人均150"
+            },
+            {
+              "label": "需要停车",
+              "value": "需要停车"
+            },
+            {
+              "label": "不用停车",
+              "value": "不用停车"
+            }
+          ],
+          "voteOptions": [
+            {
+              "shopId": "101",
+              "label": "运河里杭帮菜",
+              "listPricePerPersonCents": 9600,
+              "finalPricePerPersonCents": 7500,
+              "savingsPerPersonCents": 2100,
+              "pros": [
+                "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。"
+              ],
+              "cons": [],
+              "evidenceGaps": []
+            }
+          ],
+          "memory": {
+            "status": "empty",
+            "hitCount": 0,
+            "applied": [],
+            "hits": [],
+            "staged": [],
+            "identitySource": "authenticated_context"
+          },
+          "recommendations": [
+            {
+              "rank": 1,
+              "shopId": "101",
+              "name": "运河里杭帮菜",
+              "area": "运河上街",
+              "address": "台州路18号",
+              "listPricePerPersonCents": 9600,
+              "finalPricePerPersonCents": 7500,
+              "savingsPerPersonCents": 2100,
+              "totalFinalCents": 15000,
+              "voucher": {
+                "voucherId": "26003",
+                "title": "Issue 28 order cooperation 1796011076298",
+                "payValueCents": 2900,
+                "faceValueCents": 5000,
+                "ruleVerification": "structured_fields_only",
+                "rulesTextPresent": true
+              },
+              "voucherNote": null,
+              "reason": "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。",
+              "citations": [
+                {
+                  "docVersionHash": "cffb332f958ac4dc96a1d57b0f2d1722910c1d572c7649f0ac18ee04ea9a5598",
+                  "sourceBlogIds": [
+                    "104"
+                  ],
+                  "sourceCommentIds": [],
+                  "dimensions": [
+                    "ugc"
+                  ],
+                  "capturedAt": null
+                }
+              ],
+              "evidenceDimensions": [
+                "ugc"
+              ],
+              "evidenceGaps": [],
+              "actionAnchor": {
+                "kind": "seckill_lock_proposal",
+                "sceneId": "seckill.guarded_buy",
+                "shopId": "101",
+                "voucherId": "26003",
+                "label": "生成锁券提案（S3 执行，需用户确认）",
+                "requiresUserConfirmation": true
+              }
+            }
+          ],
+          "exclusions": [
+            {
+              "shopId": "26001",
+              "name": "西湖银泰验证咖啡店",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "3",
+              "name": "新白鹿餐厅(运河上街店)",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "26003",
+              "name": "运河验证夜宵",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "2",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "8",
+              "name": "浅草屋寿司（运河上街店）",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "26004",
+              "name": "桥西验证餐室",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "26002",
+              "name": "河畔验证晚餐",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "9",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "6",
+              "name": "幸福里老北京涮锅（丝联店）",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            }
+          ],
+          "consideredCandidateCount": 10,
+          "additionalEligibleCount": 0,
+          "evidenceGaps": [
+            "真实探店博文/评论缺失",
+            "存在 9 家店铺因真实探店依据缺失或失效未纳入推荐。"
+          ],
+          "sourceStatus": {
+            "javaSearch": "ok",
+            "vouchers": "ok",
+            "wiki": "partial"
+          },
+          "assumptions": [
+            "券面额按 Java actualValue（抵扣金额）计、payValue 为购券实付金额；按每人一张券且券面额完全覆盖人均计算，一桌限用张数与叠加规则以门店为准。",
+            "推荐排序只由整数分券后人均与店铺 ID 决定，模型文本与 UGC 不能改变排序。",
+            "只使用版本哈希有效且带 blog/comment 源 ID 的证据；未覆盖维度以 evidenceGaps 标出。"
+          ],
+          "summary": "为 2 人的聚餐规划：推荐 1 家，券后人均 75.00 元 起；9 家因约束或证据问题排除；附 2 项证据缺口。"
+        },
+        "clarificationChips": [
+          {
+            "label": "2 人",
+            "value": "2个人"
+          },
+          {
+            "label": "4 人",
+            "value": "4个人"
+          },
+          {
+            "label": "人均 100 内",
+            "value": "人均100以内"
+          },
+          {
+            "label": "人均 150 左右",
+            "value": "人均150"
+          },
+          {
+            "label": "需要停车",
+            "value": "需要停车"
+          },
+          {
+            "label": "不用停车",
+            "value": "不用停车"
+          }
+        ]
+      },
+      "xray": {
+        "runId": "5aad5010-bfd4-427d-8dbf-08b1455b0296",
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "status": "completed",
+        "routeReason": "semantic_fallback:dining.smart_plan:group dining request",
+        "turnCount": 6,
+        "toolCallCount": 6,
+        "inputTokens": 8,
+        "outputTokens": 27,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:58:39.193Z",
+        "completedAt": "2026-11-30T03:58:39.284Z"
+      },
+      "calls": [
+        {
+          "name": "dining_smart_plan_constraints",
+          "arguments": {
+            "rawInput": "周末跟朋友吃饭"
+          }
+        },
+        {
+          "name": "dining_smart_plan_search",
+          "arguments": {}
+        },
+        {
+          "name": "dining_smart_plan_voucher_quotes",
+          "arguments": {}
+        },
+        {
+          "name": "dining_smart_plan_evidence",
+          "arguments": {}
+        },
+        {
+          "name": "dining_smart_plan_compose",
+          "arguments": {
+            "maxRecommendations": 3
+          }
+        },
+        {
+          "name": "submit_structured_result",
+          "arguments": {
+            "kind": "dining_plan_card",
+            "sceneId": "dining.smart_plan",
+            "constraints": {
+              "partySize": 2,
+              "area": null,
+              "whenText": null,
+              "budgetPerPersonCents": null,
+              "parkingRequired": false,
+              "avoidMarketingHype": false,
+              "cuisineKeyword": null,
+              "dietary": [],
+              "requestedDimensions": [],
+              "unresolved": [
+                "未识别人数，按 2 人估算",
+                "未识别具体商圈，按关键词与人均筛选",
+                "未确认是否需要停车",
+                "未识别人均预算，未做预算上限排除"
+              ]
+            },
+            "location": {
+              "x": 120.15012,
+              "y": 30.3341,
+              "source": "default",
+              "area": null,
+              "notice": "未提供实际定位，按杭州拱宸桥演示坐标搜索。"
+            },
+            "clarificationChips": [
+              {
+                "label": "2 人",
+                "value": "2个人"
+              },
+              {
+                "label": "4 人",
+                "value": "4个人"
+              },
+              {
+                "label": "人均 100 内",
+                "value": "人均100以内"
+              },
+              {
+                "label": "人均 150 左右",
+                "value": "人均150"
+              },
+              {
+                "label": "需要停车",
+                "value": "需要停车"
+              },
+              {
+                "label": "不用停车",
+                "value": "不用停车"
+              }
+            ],
+            "voteOptions": [
+              {
+                "shopId": "101",
+                "label": "运河里杭帮菜",
+                "listPricePerPersonCents": 9600,
+                "finalPricePerPersonCents": 7500,
+                "savingsPerPersonCents": 2100,
+                "pros": [
+                  "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。"
+                ],
+                "cons": [],
+                "evidenceGaps": []
+              }
+            ],
+            "memory": {
+              "status": "empty",
+              "hitCount": 0,
+              "applied": [],
+              "hits": [],
+              "staged": [],
+              "identitySource": "authenticated_context"
+            },
+            "recommendations": [
+              {
+                "rank": 1,
+                "shopId": "101",
+                "name": "运河里杭帮菜",
+                "area": "运河上街",
+                "address": "台州路18号",
+                "listPricePerPersonCents": 9600,
+                "finalPricePerPersonCents": 7500,
+                "savingsPerPersonCents": 2100,
+                "totalFinalCents": 15000,
+                "voucher": {
+                  "voucherId": "26003",
+                  "title": "Issue 28 order cooperation 1796011076298",
+                  "payValueCents": 2900,
+                  "faceValueCents": 5000,
+                  "ruleVerification": "structured_fields_only",
+                  "rulesTextPresent": true
+                },
+                "voucherNote": null,
+                "reason": "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。",
+                "citations": [
+                  {
+                    "docVersionHash": "cffb332f958ac4dc96a1d57b0f2d1722910c1d572c7649f0ac18ee04ea9a5598",
+                    "sourceBlogIds": [
+                      "104"
+                    ],
+                    "sourceCommentIds": [],
+                    "dimensions": [
+                      "ugc"
+                    ],
+                    "capturedAt": null
+                  }
+                ],
+                "evidenceDimensions": [
+                  "ugc"
+                ],
+                "evidenceGaps": [],
+                "actionAnchor": {
+                  "kind": "seckill_lock_proposal",
+                  "sceneId": "seckill.guarded_buy",
+                  "shopId": "101",
+                  "voucherId": "26003",
+                  "label": "生成锁券提案（S3 执行，需用户确认）",
+                  "requiresUserConfirmation": true
+                }
+              }
+            ],
+            "exclusions": [
+              {
+                "shopId": "26001",
+                "name": "西湖银泰验证咖啡店",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "3",
+                "name": "新白鹿餐厅(运河上街店)",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "26003",
+                "name": "运河验证夜宵",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "2",
+                "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "8",
+                "name": "浅草屋寿司（运河上街店）",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "26004",
+                "name": "桥西验证餐室",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "26002",
+                "name": "河畔验证晚餐",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "9",
+                "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "6",
+                "name": "幸福里老北京涮锅（丝联店）",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              }
+            ],
+            "consideredCandidateCount": 10,
+            "additionalEligibleCount": 0,
+            "evidenceGaps": [
+              "真实探店博文/评论缺失",
+              "存在 9 家店铺因真实探店依据缺失或失效未纳入推荐。"
+            ],
+            "sourceStatus": {
+              "javaSearch": "ok",
+              "vouchers": "ok",
+              "wiki": "partial"
+            },
+            "assumptions": [
+              "券面额按 Java actualValue（抵扣金额）计、payValue 为购券实付金额；按每人一张券且券面额完全覆盖人均计算，一桌限用张数与叠加规则以门店为准。",
+              "推荐排序只由整数分券后人均与店铺 ID 决定，模型文本与 UGC 不能改变排序。",
+              "只使用版本哈希有效且带 blog/comment 源 ID 的证据；未覆盖维度以 evidenceGaps 标出。"
+            ],
+            "summary": "为 2 人的聚餐规划：推荐 1 家，券后人均 75.00 元 起；9 家因约束或证据问题排除；附 2 项证据缺口。"
+          }
+        }
+      ]
+    },
+    {
+      "label": "clarification follow-up",
+      "id": "4a542c79-15c9-4c34-bc58-59002999b653",
+      "input": "4个人人均150好停车",
+      "route": {
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "reason": "keyword_match:人均,停车,好停车",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "submitted": {
+        "output": {
+          "kind": "dining_plan_card",
+          "sceneId": "dining.smart_plan",
+          "constraints": {
+            "partySize": 4,
+            "area": null,
+            "whenText": null,
+            "budgetPerPersonCents": 15000,
+            "parkingRequired": true,
+            "parkingPreference": true,
+            "avoidMarketingHype": false,
+            "cuisineKeyword": null,
+            "dietary": [],
+            "requestedDimensions": [
+              "parking"
+            ],
+            "unresolved": [
+              "未识别具体商圈，按关键词与人均筛选"
+            ]
+          },
+          "location": {
+            "x": 120.15,
+            "y": 30.3341,
+            "source": "provided",
+            "area": null,
+            "notice": null
+          },
+          "voteOptions": [
+            {
+              "shopId": "101",
+              "label": "运河里杭帮菜",
+              "listPricePerPersonCents": 9600,
+              "finalPricePerPersonCents": 7500,
+              "savingsPerPersonCents": 2100,
+              "pros": [
+                "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。暂无真实依据的维度：停车。"
+              ],
+              "cons": [
+                "停车"
+              ],
+              "evidenceGaps": [
+                "停车"
+              ]
+            }
+          ],
+          "memory": {
+            "status": "empty",
+            "hitCount": 0,
+            "applied": [],
+            "hits": [],
+            "staged": [],
+            "identitySource": "authenticated_context"
+          },
+          "recommendations": [
+            {
+              "rank": 1,
+              "shopId": "101",
+              "name": "运河里杭帮菜",
+              "area": "运河上街",
+              "address": "台州路18号",
+              "listPricePerPersonCents": 9600,
+              "finalPricePerPersonCents": 7500,
+              "savingsPerPersonCents": 2100,
+              "totalFinalCents": 30000,
+              "voucher": {
+                "voucherId": "26003",
+                "title": "Issue 28 order cooperation 1796011076298",
+                "payValueCents": 2900,
+                "faceValueCents": 5000,
+                "ruleVerification": "structured_fields_only",
+                "rulesTextPresent": true
+              },
+              "voucherNote": null,
+              "reason": "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。暂无真实依据的维度：停车。",
+              "citations": [
+                {
+                  "docVersionHash": "cffb332f958ac4dc96a1d57b0f2d1722910c1d572c7649f0ac18ee04ea9a5598",
+                  "sourceBlogIds": [
+                    "104"
+                  ],
+                  "sourceCommentIds": [],
+                  "dimensions": [
+                    "ugc"
+                  ],
+                  "capturedAt": null
+                }
+              ],
+              "evidenceDimensions": [
+                "ugc"
+              ],
+              "evidenceGaps": [
+                "停车"
+              ],
+              "actionAnchor": {
+                "kind": "seckill_lock_proposal",
+                "sceneId": "seckill.guarded_buy",
+                "shopId": "101",
+                "voucherId": "26003",
+                "label": "生成锁券提案（S3 执行，需用户确认）",
+                "requiresUserConfirmation": true
+              }
+            }
+          ],
+          "exclusions": [
+            {
+              "shopId": "26001",
+              "name": "西湖银泰验证咖啡店",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "3",
+              "name": "新白鹿餐厅(运河上街店)",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "26003",
+              "name": "运河验证夜宵",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "2",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "8",
+              "name": "浅草屋寿司（运河上街店）",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "26004",
+              "name": "桥西验证餐室",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "26002",
+              "name": "河畔验证晚餐",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "9",
+              "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            },
+            {
+              "shopId": "6",
+              "name": "幸福里老北京涮锅（丝联店）",
+              "reason": "evidence_unavailable",
+              "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+              "evidenceGap": "真实探店博文/评论缺失"
+            }
+          ],
+          "consideredCandidateCount": 10,
+          "additionalEligibleCount": 0,
+          "evidenceGaps": [
+            "停车",
+            "真实探店博文/评论缺失",
+            "存在 9 家店铺因真实探店依据缺失或失效未纳入推荐。",
+            "停车维度暂无真实探店依据，未对停车便利性作出结论。"
+          ],
+          "sourceStatus": {
+            "javaSearch": "ok",
+            "vouchers": "ok",
+            "wiki": "partial"
+          },
+          "assumptions": [
+            "券面额按 Java actualValue（抵扣金额）计、payValue 为购券实付金额；按每人一张券且券面额完全覆盖人均计算，一桌限用张数与叠加规则以门店为准。",
+            "推荐排序只由整数分券后人均与店铺 ID 决定，模型文本与 UGC 不能改变排序。",
+            "只使用版本哈希有效且带 blog/comment 源 ID 的证据；未覆盖维度以 evidenceGaps 标出。"
+          ],
+          "summary": "为 4 人的聚餐规划，人均预算 150.00 元：推荐 1 家，券后人均 75.00 元 起；9 家因约束或证据问题排除；附 4 项证据缺口。"
+        }
+      },
+      "xray": {
+        "runId": "4a542c79-15c9-4c34-bc58-59002999b653",
+        "sceneId": "dining.smart_plan",
+        "strategy": "grounded_agent_loop",
+        "status": "completed",
+        "routeReason": "keyword_match:人均,停车,好停车",
+        "turnCount": 6,
+        "toolCallCount": 6,
+        "inputTokens": 6,
+        "outputTokens": 6,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "sessionContext": {
+          "inheritedTurnCount": 1
+        },
+        "startedAt": "2026-11-30T03:58:39.298Z",
+        "completedAt": "2026-11-30T03:58:39.359Z"
+      },
+      "calls": [
+        {
+          "name": "dining_smart_plan_constraints",
+          "arguments": {
+            "rawInput": "4个人人均150好停车"
+          }
+        },
+        {
+          "name": "dining_smart_plan_search",
+          "arguments": {}
+        },
+        {
+          "name": "dining_smart_plan_voucher_quotes",
+          "arguments": {}
+        },
+        {
+          "name": "dining_smart_plan_evidence",
+          "arguments": {}
+        },
+        {
+          "name": "dining_smart_plan_compose",
+          "arguments": {
+            "maxRecommendations": 3
+          }
+        },
+        {
+          "name": "submit_structured_result",
+          "arguments": {
+            "kind": "dining_plan_card",
+            "sceneId": "dining.smart_plan",
+            "constraints": {
+              "partySize": 4,
+              "area": null,
+              "whenText": null,
+              "budgetPerPersonCents": 15000,
+              "parkingRequired": true,
+              "parkingPreference": true,
+              "avoidMarketingHype": false,
+              "cuisineKeyword": null,
+              "dietary": [],
+              "requestedDimensions": [
+                "parking"
+              ],
+              "unresolved": [
+                "未识别具体商圈，按关键词与人均筛选"
+              ]
+            },
+            "location": {
+              "x": 120.15,
+              "y": 30.3341,
+              "source": "provided",
+              "area": null,
+              "notice": null
+            },
+            "voteOptions": [
+              {
+                "shopId": "101",
+                "label": "运河里杭帮菜",
+                "listPricePerPersonCents": 9600,
+                "finalPricePerPersonCents": 7500,
+                "savingsPerPersonCents": 2100,
+                "pros": [
+                  "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。暂无真实依据的维度：停车。"
+                ],
+                "cons": [
+                  "停车"
+                ],
+                "evidenceGaps": [
+                  "停车"
+                ]
+              }
+            ],
+            "memory": {
+              "status": "empty",
+              "hitCount": 0,
+              "applied": [],
+              "hits": [],
+              "staged": [],
+              "identitySource": "authenticated_context"
+            },
+            "recommendations": [
+              {
+                "rank": 1,
+                "shopId": "101",
+                "name": "运河里杭帮菜",
+                "area": "运河上街",
+                "address": "台州路18号",
+                "listPricePerPersonCents": 9600,
+                "finalPricePerPersonCents": 7500,
+                "savingsPerPersonCents": 2100,
+                "totalFinalCents": 30000,
+                "voucher": {
+                  "voucherId": "26003",
+                  "title": "Issue 28 order cooperation 1796011076298",
+                  "payValueCents": 2900,
+                  "faceValueCents": 5000,
+                  "ruleVerification": "structured_fields_only",
+                  "rulesTextPresent": true
+                },
+                "voucherNote": null,
+                "reason": "使用「Issue 28 order cooperation 1796011076298」后人均约 75.00 元，较门店人均节省 21.00 元。暂无真实依据的维度：停车。",
+                "citations": [
+                  {
+                    "docVersionHash": "cffb332f958ac4dc96a1d57b0f2d1722910c1d572c7649f0ac18ee04ea9a5598",
+                    "sourceBlogIds": [
+                      "104"
+                    ],
+                    "sourceCommentIds": [],
+                    "dimensions": [
+                      "ugc"
+                    ],
+                    "capturedAt": null
+                  }
+                ],
+                "evidenceDimensions": [
+                  "ugc"
+                ],
+                "evidenceGaps": [
+                  "停车"
+                ],
+                "actionAnchor": {
+                  "kind": "seckill_lock_proposal",
+                  "sceneId": "seckill.guarded_buy",
+                  "shopId": "101",
+                  "voucherId": "26003",
+                  "label": "生成锁券提案（S3 执行，需用户确认）",
+                  "requiresUserConfirmation": true
+                }
+              }
+            ],
+            "exclusions": [
+              {
+                "shopId": "26001",
+                "name": "西湖银泰验证咖啡店",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "3",
+                "name": "新白鹿餐厅(运河上街店)",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "26003",
+                "name": "运河验证夜宵",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "2",
+                "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "8",
+                "name": "浅草屋寿司（运河上街店）",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "26004",
+                "name": "桥西验证餐室",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "26002",
+                "name": "河畔验证晚餐",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "9",
+                "name": "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              },
+              {
+                "shopId": "6",
+                "name": "幸福里老北京涮锅（丝联店）",
+                "reason": "evidence_unavailable",
+                "detail": "未检索到可用的真实探店证据（shop_wiki_not_indexed）。",
+                "evidenceGap": "真实探店博文/评论缺失"
+              }
+            ],
+            "consideredCandidateCount": 10,
+            "additionalEligibleCount": 0,
+            "evidenceGaps": [
+              "停车",
+              "真实探店博文/评论缺失",
+              "存在 9 家店铺因真实探店依据缺失或失效未纳入推荐。",
+              "停车维度暂无真实探店依据，未对停车便利性作出结论。"
+            ],
+            "sourceStatus": {
+              "javaSearch": "ok",
+              "vouchers": "ok",
+              "wiki": "partial"
+            },
+            "assumptions": [
+              "券面额按 Java actualValue（抵扣金额）计、payValue 为购券实付金额；按每人一张券且券面额完全覆盖人均计算，一桌限用张数与叠加规则以门店为准。",
+              "推荐排序只由整数分券后人均与店铺 ID 决定，模型文本与 UGC 不能改变排序。",
+              "只使用版本哈希有效且带 blog/comment 源 ID 的证据；未覆盖维度以 evidenceGaps 标出。"
+            ],
+            "summary": "为 4 人的聚餐规划，人均预算 150.00 元：推荐 1 家，券后人均 75.00 元 起；9 家因约束或证据问题排除；附 4 项证据缺口。"
+          }
+        }
+      ]
+    },
+    {
+      "label": "mystery box",
+      "id": "38d9b065-ce83-47db-98c6-b42ea0b78a5b",
+      "input": "今天不知道吃什么，给我抽三个盲盒",
+      "route": {
+        "sceneId": "dining.mystery_box",
+        "strategy": "fast_tool_route",
+        "reason": "keyword_match:盲盒,抽三个盲盒,不知道吃什么",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "submitted": {
+        "output": {
+          "summary": "午餐盲盒选了3家门店。",
+          "toolName": "dining_mystery_box",
+          "result": {
+            "kind": "dining_mystery_box_card",
+            "sceneId": "dining.mystery_box",
+            "location": {
+              "x": 120.15,
+              "y": 30.3341,
+              "source": "provided",
+              "area": null,
+              "notice": null
+            },
+            "meal": "午餐",
+            "cards": [
+              {
+                "style": "稳妥高分",
+                "shopId": "26001",
+                "name": "西湖银泰验证咖啡店",
+                "distanceMeters": 77,
+                "reason": "Java 门店评分 4.9 分。",
+                "voucherSavingsCents": null,
+                "action": {
+                  "kind": "shop",
+                  "shopId": "26001"
+                }
+              },
+              {
+                "style": "省钱有券",
+                "shopId": "101",
+                "name": "运河里杭帮菜",
+                "distanceMeters": 12,
+                "reason": "按当前券面额估算每人少付 21.00 元。",
+                "voucherSavingsCents": 2100,
+                "action": {
+                  "kind": "voucher",
+                  "shopId": "101",
+                  "voucherId": "26003"
+                }
+              },
+              {
+                "style": "换换口味",
+                "shopId": "26004",
+                "name": "桥西验证餐室",
+                "distanceMeters": 206,
+                "reason": "在未重复的候选中换一家，供午餐参考。",
+                "voucherSavingsCents": null,
+                "action": {
+                  "kind": "shop",
+                  "shopId": "26004"
+                }
+              }
+            ],
+            "excludedShopIds": [],
+            "evidenceGaps": [],
+            "summary": "午餐盲盒选了3家门店。"
+          }
+        }
+      },
+      "xray": {
+        "runId": "38d9b065-ce83-47db-98c6-b42ea0b78a5b",
+        "sceneId": "dining.mystery_box",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:盲盒,抽三个盲盒,不知道吃什么",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:58:39.371Z",
+        "completedAt": "2026-11-30T03:58:39.409Z"
+      },
+      "calls": [
+        {
+          "name": "dining_mystery_box",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "label": "retired-voucher order filter",
+      "id": "a4662385-069d-432f-a847-6e79fe12c9fc",
+      "input": "今天不知道吃什么，给我抽三个盲盒",
+      "route": {
+        "sceneId": "dining.mystery_box",
+        "strategy": "fast_tool_route",
+        "reason": "keyword_match:盲盒,抽三个盲盒,不知道吃什么",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "submitted": {
+        "output": {
+          "summary": "午餐盲盒选了3家门店。",
+          "toolName": "dining_mystery_box",
+          "result": {
+            "kind": "dining_mystery_box_card",
+            "sceneId": "dining.mystery_box",
+            "location": {
+              "x": 120.15,
+              "y": 30.3341,
+              "source": "provided",
+              "area": null,
+              "notice": null
+            },
+            "meal": "午餐",
+            "cards": [
+              {
+                "style": "稳妥高分",
+                "shopId": "26001",
+                "name": "西湖银泰验证咖啡店",
+                "distanceMeters": 77,
+                "reason": "Java 门店评分 4.9 分。",
+                "voucherSavingsCents": null,
+                "action": {
+                  "kind": "shop",
+                  "shopId": "26001"
+                }
+              },
+              {
+                "style": "省钱有券",
+                "shopId": "101",
+                "name": "运河里杭帮菜",
+                "distanceMeters": 12,
+                "reason": "按当前券面额估算每人少付 21.00 元。",
+                "voucherSavingsCents": 2100,
+                "action": {
+                  "kind": "voucher",
+                  "shopId": "101",
+                  "voucherId": "26003"
+                }
+              },
+              {
+                "style": "换换口味",
+                "shopId": "26003",
+                "name": "运河验证夜宵",
+                "distanceMeters": 178,
+                "reason": "在未重复的候选中换一家，供午餐参考。",
+                "voucherSavingsCents": null,
+                "action": {
+                  "kind": "shop",
+                  "shopId": "26003"
+                }
+              }
+            ],
+            "excludedShopIds": [],
+            "evidenceGaps": [],
+            "summary": "午餐盲盒选了3家门店。"
+          }
+        }
+      },
+      "xray": {
+        "runId": "a4662385-069d-432f-a847-6e79fe12c9fc",
+        "sceneId": "dining.mystery_box",
+        "strategy": "fast_tool_route",
+        "status": "completed",
+        "routeReason": "keyword_match:盲盒,抽三个盲盒,不知道吃什么",
+        "turnCount": 0,
+        "toolCallCount": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:58:39.471Z",
+        "completedAt": "2026-11-30T03:58:39.495Z"
+      },
+      "calls": [
+        {
+          "name": "dining_mystery_box",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "label": "grounded itinerary",
+      "id": "b772bfd1-d71c-48c5-95fe-16339ff108cc",
+      "input": "安排周六下午咖啡+晚餐+夜宵半日探店动线，4个人，人均240以内",
+      "route": {
+        "sceneId": "dining.itinerary_plan",
+        "strategy": "grounded_agent_loop",
+        "reason": "keyword_match:半日探店,探店动线,动线",
+        "degraded": false
+      },
+      "terminal": {
+        "status": "completed"
+      },
+      "submitted": {
+        "output": {
+          "kind": "dining_itinerary_card",
+          "sceneId": "dining.itinerary_plan",
+          "location": {
+            "x": 120.15,
+            "y": 30.3341,
+            "source": "provided",
+            "area": null,
+            "notice": null
+          },
+          "degraded": false,
+          "partySize": 4,
+          "requestedStageCount": 3,
+          "stops": [
+            {
+              "stage": "咖啡",
+              "visitMinutes": 840,
+              "shopId": "26001",
+              "name": "西湖银泰验证咖啡店",
+              "coordinates": {
+                "x": 120.1508,
+                "y": 30.3341
+              },
+              "distanceFromPreviousMeters": null,
+              "listPricePerPersonCents": 3800,
+              "finalPricePerPersonCents": 3800,
+              "hours": "open",
+              "evidenceHash": null,
+              "evidenceSourceIds": [],
+              "historicalQueueMention": false,
+              "evidenceGaps": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ]
+            },
+            {
+              "stage": "晚餐",
+              "visitMinutes": 1110,
+              "shopId": "26002",
+              "name": "河畔验证晚餐",
+              "coordinates": {
+                "x": 120.1512,
+                "y": 30.3341
+              },
+              "distanceFromPreviousMeters": 38,
+              "listPricePerPersonCents": 9500,
+              "finalPricePerPersonCents": 9500,
+              "hours": "open",
+              "evidenceHash": null,
+              "evidenceSourceIds": [],
+              "historicalQueueMention": false,
+              "evidenceGaps": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ]
+            },
+            {
+              "stage": "夜间探店",
+              "visitMinutes": 1260,
+              "shopId": "2",
+              "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "coordinates": {
+                "x": 120.151505,
+                "y": 30.333422
+              },
+              "distanceFromPreviousMeters": 81,
+              "listPricePerPersonCents": 8500,
+              "finalPricePerPersonCents": 8500,
+              "hours": "open",
+              "evidenceHash": null,
+              "evidenceSourceIds": [],
+              "historicalQueueMention": false,
+              "evidenceGaps": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ]
+            }
+          ],
+          "totalDistanceMeters": 119,
+          "listTotalPerPersonCents": 21800,
+          "estimatedTotalPerPersonCents": 21800,
+          "budgetPerPersonCents": 24000,
+          "groupBudgetCents": null,
+          "estimatedPartyTotalCents": 87200,
+          "voteOptions": [
+            {
+              "shopId": "26001",
+              "label": "西湖银泰验证咖啡店",
+              "listPricePerPersonCents": 3800,
+              "finalPricePerPersonCents": 3800,
+              "savingsPerPersonCents": 0,
+              "pros": [
+                "Java 门店评分 4.9 分。"
+              ],
+              "cons": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ],
+              "evidenceGaps": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ],
+              "stage": "咖啡"
+            },
+            {
+              "shopId": "26002",
+              "label": "河畔验证晚餐",
+              "listPricePerPersonCents": 9500,
+              "finalPricePerPersonCents": 9500,
+              "savingsPerPersonCents": 0,
+              "pros": [
+                "Java 门店评分 4.7 分。"
+              ],
+              "cons": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ],
+              "evidenceGaps": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ],
+              "stage": "晚餐"
+            },
+            {
+              "shopId": "101",
+              "label": "运河里杭帮菜",
+              "listPricePerPersonCents": 9600,
+              "finalPricePerPersonCents": 7500,
+              "savingsPerPersonCents": 2100,
+              "pros": [
+                "Java 门店评分 4.8 分。"
+              ],
+              "cons": [
+                "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                "没有实时等位数据。"
+              ],
+              "evidenceGaps": [
+                "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                "没有实时等位数据。"
+              ],
+              "stage": "晚餐"
+            },
+            {
+              "shopId": "2",
+              "label": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+              "listPricePerPersonCents": 8500,
+              "finalPricePerPersonCents": 8500,
+              "savingsPerPersonCents": 0,
+              "pros": [
+                "Java 门店评分 4.6 分。"
+              ],
+              "cons": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ],
+              "evidenceGaps": [
+                "缺少可引用的 WeKnora 口碑版本。",
+                "没有实时等位数据。"
+              ],
+              "stage": "夜间探店"
+            },
+            {
+              "shopId": "101",
+              "label": "运河里杭帮菜",
+              "listPricePerPersonCents": 9600,
+              "finalPricePerPersonCents": 7500,
+              "savingsPerPersonCents": 2100,
+              "pros": [
+                "Java 门店评分 4.8 分。"
+              ],
+              "cons": [
+                "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                "没有实时等位数据。"
+              ],
+              "evidenceGaps": [
+                "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                "没有实时等位数据。"
+              ],
+              "stage": "夜间探店"
+            }
+          ],
+          "evidenceGaps": [
+            "营业时间为门店常规时段，特定日期的临时调整需要确认。",
+            "缺少可引用的 WeKnora 口碑版本。",
+            "没有实时等位数据。"
+          ],
+          "summary": "已规划3站，店间直线总距离 119 米。"
+        }
+      },
+      "xray": {
+        "runId": "b772bfd1-d71c-48c5-95fe-16339ff108cc",
+        "sceneId": "dining.itinerary_plan",
+        "strategy": "grounded_agent_loop",
+        "status": "completed",
+        "routeReason": "keyword_match:半日探店,探店动线,动线",
+        "turnCount": 2,
+        "toolCallCount": 2,
+        "inputTokens": 16,
+        "outputTokens": 0,
+        "totalCostUsd": 0,
+        "degraded": false,
+        "memoryHitCount": 0,
+        "startedAt": "2026-11-30T03:58:39.505Z",
+        "completedAt": "2026-11-30T03:58:39.547Z"
+      },
+      "calls": [
+        {
+          "name": "dining_itinerary_compose",
+          "arguments": {}
+        },
+        {
+          "name": "submit_structured_result",
+          "arguments": {
+            "kind": "dining_itinerary_card",
+            "sceneId": "dining.itinerary_plan",
+            "location": {
+              "x": 120.15,
+              "y": 30.3341,
+              "source": "provided",
+              "area": null,
+              "notice": null
+            },
+            "degraded": false,
+            "partySize": 4,
+            "requestedStageCount": 3,
+            "stops": [
+              {
+                "stage": "咖啡",
+                "visitMinutes": 840,
+                "shopId": "26001",
+                "name": "西湖银泰验证咖啡店",
+                "coordinates": {
+                  "x": 120.1508,
+                  "y": 30.3341
+                },
+                "distanceFromPreviousMeters": null,
+                "listPricePerPersonCents": 3800,
+                "finalPricePerPersonCents": 3800,
+                "hours": "open",
+                "evidenceHash": null,
+                "evidenceSourceIds": [],
+                "historicalQueueMention": false,
+                "evidenceGaps": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ]
+              },
+              {
+                "stage": "晚餐",
+                "visitMinutes": 1110,
+                "shopId": "26002",
+                "name": "河畔验证晚餐",
+                "coordinates": {
+                  "x": 120.1512,
+                  "y": 30.3341
+                },
+                "distanceFromPreviousMeters": 38,
+                "listPricePerPersonCents": 9500,
+                "finalPricePerPersonCents": 9500,
+                "hours": "open",
+                "evidenceHash": null,
+                "evidenceSourceIds": [],
+                "historicalQueueMention": false,
+                "evidenceGaps": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ]
+              },
+              {
+                "stage": "夜间探店",
+                "visitMinutes": 1260,
+                "shopId": "2",
+                "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+                "coordinates": {
+                  "x": 120.151505,
+                  "y": 30.333422
+                },
+                "distanceFromPreviousMeters": 81,
+                "listPricePerPersonCents": 8500,
+                "finalPricePerPersonCents": 8500,
+                "hours": "open",
+                "evidenceHash": null,
+                "evidenceSourceIds": [],
+                "historicalQueueMention": false,
+                "evidenceGaps": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ]
+              }
+            ],
+            "totalDistanceMeters": 119,
+            "listTotalPerPersonCents": 21800,
+            "estimatedTotalPerPersonCents": 21800,
+            "budgetPerPersonCents": 24000,
+            "groupBudgetCents": null,
+            "estimatedPartyTotalCents": 87200,
+            "voteOptions": [
+              {
+                "shopId": "26001",
+                "label": "西湖银泰验证咖啡店",
+                "listPricePerPersonCents": 3800,
+                "finalPricePerPersonCents": 3800,
+                "savingsPerPersonCents": 0,
+                "pros": [
+                  "Java 门店评分 4.9 分。"
+                ],
+                "cons": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ],
+                "evidenceGaps": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ],
+                "stage": "咖啡"
+              },
+              {
+                "shopId": "26002",
+                "label": "河畔验证晚餐",
+                "listPricePerPersonCents": 9500,
+                "finalPricePerPersonCents": 9500,
+                "savingsPerPersonCents": 0,
+                "pros": [
+                  "Java 门店评分 4.7 分。"
+                ],
+                "cons": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ],
+                "evidenceGaps": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ],
+                "stage": "晚餐"
+              },
+              {
+                "shopId": "101",
+                "label": "运河里杭帮菜",
+                "listPricePerPersonCents": 9600,
+                "finalPricePerPersonCents": 7500,
+                "savingsPerPersonCents": 2100,
+                "pros": [
+                  "Java 门店评分 4.8 分。"
+                ],
+                "cons": [
+                  "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                  "没有实时等位数据。"
+                ],
+                "evidenceGaps": [
+                  "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                  "没有实时等位数据。"
+                ],
+                "stage": "晚餐"
+              },
+              {
+                "shopId": "2",
+                "label": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+                "listPricePerPersonCents": 8500,
+                "finalPricePerPersonCents": 8500,
+                "savingsPerPersonCents": 0,
+                "pros": [
+                  "Java 门店评分 4.6 分。"
+                ],
+                "cons": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ],
+                "evidenceGaps": [
+                  "缺少可引用的 WeKnora 口碑版本。",
+                  "没有实时等位数据。"
+                ],
+                "stage": "夜间探店"
+              },
+              {
+                "shopId": "101",
+                "label": "运河里杭帮菜",
+                "listPricePerPersonCents": 9600,
+                "finalPricePerPersonCents": 7500,
+                "savingsPerPersonCents": 2100,
+                "pros": [
+                  "Java 门店评分 4.8 分。"
+                ],
+                "cons": [
+                  "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                  "没有实时等位数据。"
+                ],
+                "evidenceGaps": [
+                  "券按查询时的在售规则估算，到店日期的可用性需确认。",
+                  "没有实时等位数据。"
+                ],
+                "stage": "夜间探店"
+              }
+            ],
+            "evidenceGaps": [
+              "营业时间为门店常规时段，特定日期的临时调整需要确认。",
+              "缺少可引用的 WeKnora 口碑版本。",
+              "没有实时等位数据。"
+            ],
+            "summary": "已规划3站，店间直线总距离 119 米。"
+          }
+        }
+      ]
+    }
+  ],
+  "mode": "deterministic",
+  "fixtures": "26001\t西湖银泰\t38\t00:00-24:00\n26002\t运河上街\t95\t00:00-24:00\n26003\t运河上街\t70\t00:00-24:00\n26004\t运河上街\t88\t00:00-24:00",
+  "fixtureGeo": {
+    "redisDatabase": 6,
+    "shopIds": [
+      "26001",
+      "26002",
+      "26003",
+      "26004"
+    ]
+  },
+  "historicalOrder": {
+    "status": 200,
+    "orderId": "26002011",
+    "voucherId": "26102011",
+    "voucherStatus": 2,
+    "shopId": "26004"
+  }
+}

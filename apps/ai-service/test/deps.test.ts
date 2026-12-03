@@ -86,7 +86,8 @@ describe('default ai-service dependencies', () => {
         INTERNAL_SERVICE_HMAC_SECRET: 'test-only-internal-secret-32-characters',
       },
     });
-    expect(deps.scenes.summaries()).toMatchObject([
+    const sceneStrategies = deps.scenes.summaries().map(({ sceneId, strategy }) => ({ sceneId, strategy }));
+    expect(sceneStrategies).toEqual(expect.arrayContaining([
       { sceneId: 'kernel.self_check', strategy: 'fast_tool_route' },
       {
         sceneId: 'kernel.event_self_check',
@@ -96,15 +97,21 @@ describe('default ai-service dependencies', () => {
       { sceneId: 'growth.daily_checkin', strategy: 'fast_tool_route' },
       { sceneId: 'social.feed_digest', strategy: 'fast_tool_route' },
       { sceneId: 'ugc.review_copilot', strategy: 'guarded_hitl_tx' },
+      { sceneId: 'dining.menu_copilot', strategy: 'grounded_agent_loop' },
+      { sceneId: 'dining.mystery_box', strategy: 'fast_tool_route' },
+      { sceneId: 'dining.itinerary_plan', strategy: 'grounded_agent_loop' },
       { sceneId: 'dining.smart_plan', strategy: 'grounded_agent_loop' },
       { sceneId: 'seckill.guarded_buy', strategy: 'guarded_hitl_tx' },
       { sceneId: 'merchant.ops_workbench', strategy: 'multi_agent_orchestrator' },
       { sceneId: 'support.troubleshoot', strategy: 'grounded_agent_loop' },
+      { sceneId: 'seckill.order_refund', strategy: 'guarded_hitl_tx' },
+      { sceneId: 'seckill.order_redeem', strategy: 'guarded_hitl_tx' },
+      { sceneId: 'support.order_action_reconcile', strategy: 'fast_tool_route' },
       {
         sceneId: 'ugc.async_governance',
         strategy: 'async_event_pipeline',
       },
-    ]);
+    ]));
     expect(deps.tools.has('lbs_quick_find_search')).toBe(true);
     expect(deps.tools.has('growth_daily_checkin')).toBe(true);
     expect(deps.tools.has('social_feed_digest')).toBe(true);

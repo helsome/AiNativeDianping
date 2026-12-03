@@ -164,6 +164,26 @@ describe('lbs.quick_find scene', () => {
     expect(output.summary).toContain('没有找到');
   });
 
+  it('forwards a new landmark in full and uses the actual location when provided', async () => {
+    const java = createFakeJavaBridge(() => ({
+      body: { success: true, data: [], total: 0 },
+    }));
+    const { runtime } = createSceneRuntime({
+      tools: [createQuickFindSearchTool(java.bridge)],
+      scenes: [createLbsQuickFindScene()],
+    });
+    const request = {
+      sceneId: 'lbs.quick_find', input: '在西湖银泰附近找咖啡', userId: TEST_USER_ID,
+    };
+    const withoutLocation = await runScene(runtime, request);
+    expect(java.requests[0]?.query).toMatchObject({ area: '西湖银泰', keyword: '咖啡' });
+    expect(java.requests[0]?.query['x']).toBeUndefined();
+    expect(quickFindOutputSchema.parse(submittedOutput(withoutLocation.events)).result.defaultLocationNotice)
+      .toContain('按指定商圈搜索');
+    await runScene(runtime, { ...request, metadata: { location: { x: 120.1, y: 30.1 } } });
+    expect(java.requests[1]?.query).toMatchObject({ area: '西湖银泰', x: '120.1', y: '30.1' });
+  });
+
   it('forwards a provided location and metadata slots without a default notice', async () => {
     const java = createFakeJavaBridge(() => ({
       body: { success: true, errorMsg: null, data: [], total: 0 },

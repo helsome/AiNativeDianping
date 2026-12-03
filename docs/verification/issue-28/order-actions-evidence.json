@@ -1,0 +1,111 @@
+{
+  "status": "passed",
+  "refund": {
+    "pending": {
+      "proposalId": "421709af-c411-44dc-aa4e-dc82c63b0d2b",
+      "runId": "04ec11cc-c98d-406f-8195-ff3052261e2a",
+      "sceneId": "seckill.order_refund",
+      "toolName": "voucher_order_refund",
+      "arguments": {
+        "kind": "order_action_proposal",
+        "action": "refund",
+        "shopId": "101",
+        "orderId": "665785892987731971",
+        "reconcile": {
+          "label": "查询订单并对账",
+          "sceneId": "support.order_action_reconcile",
+          "metadata": {
+            "orderId": "665785892987731971"
+          }
+        },
+        "voucherId": "205",
+        "orderVersion": "2026-11-30T03:49:18",
+        "voucherRules": "到店时出示优惠券",
+        "voucherTitle": "Issue 28 order cooperation 1796010557931",
+        "paidAmountCents": null,
+        "irreversibleNotice": "退款确认后不能撤销，同一用户不能再次购买该秒杀券。 当前券价仅供参考，订单未记录历史实付金额。",
+        "catalogPayValueCents": 2900
+      },
+      "riskLevel": "financial_write",
+      "status": "pending",
+      "idempotencyKey": "voucher-order-approval:a064c828-035f-46e1-8c25-e577b6e22e4e",
+      "version": 1,
+      "createdAt": "2026-11-30T03:49:18.447Z",
+      "updatedAt": "2026-11-30T03:49:18.447Z",
+      "expiresAt": "2026-11-30T03:59:18.446Z"
+    },
+    "receipt": {
+      "kind": "order_action_receipt",
+      "action": "refund",
+      "review": null,
+      "status": 6,
+      "orderId": "665785892987731971",
+      "summary": "订单已退款。",
+      "reconcile": {
+        "label": "查询订单并对账",
+        "sceneId": "support.order_action_reconcile",
+        "metadata": {
+          "orderId": "665785892987731971"
+        }
+      },
+      "voucherId": "205",
+      "actionTime": "2026-11-30T03:49:18"
+    },
+    "statusBefore": 1,
+    "statusAfter": 6,
+    "redisStockBefore": 0,
+    "redisStockAfter": 1,
+    "otherOwnerRejected": true,
+    "secondPrecheckRejected": true
+  },
+  "redeem": {
+    "receipt": {
+      "kind": "order_action_receipt",
+      "action": "redeem",
+      "review": {
+        "label": "去写真实核销探店笔记",
+        "sceneId": "ugc.review_copilot",
+        "metadata": {
+          "shopId": "101",
+          "orderId": "665785892987731969"
+        }
+      },
+      "status": 3,
+      "orderId": "665785892987731969",
+      "summary": "订单已核销。",
+      "reconcile": {
+        "label": "查询订单并对账",
+        "sceneId": "support.order_action_reconcile",
+        "metadata": {
+          "orderId": "665785892987731969"
+        }
+      },
+      "voucherId": "205",
+      "actionTime": "2026-11-30T03:49:18"
+    },
+    "statusBefore": 1,
+    "statusAfter": 3,
+    "downstreamDraftVerifiedPurchase": true,
+    "blogWrites": 0,
+    "postRedeemRefundRejected": true
+  },
+  "uncertain": {
+    "proposalStatus": "effect_may_have_completed",
+    "repeatedApprovalHttpStatus": 409,
+    "reconciliation": {
+      "kind": "order_action_reconciliation",
+      "stock": {
+        "state": "caught_up",
+        "mysqlStock": 2,
+        "redisStock": 2
+      },
+      "status": 6,
+      "orderId": "665785892987731970",
+      "summary": "订单 #665785892987731970 已退款。Redis 已应用 MySQL 中已提交的库存回补。",
+      "voucherId": "205"
+    },
+    "mysqlStock": 2,
+    "mysqlRefundVersion": 2,
+    "redisStock": 2
+  }
+}

@@ -1,6 +1,8 @@
 import type { shopSearchSortSchema } from '@dianping/contracts';
 import type { z } from 'zod';
 
+import { extractDiningArea } from './area.js';
+
 import {
   quickFindMetadataSchema,
   type QuickFindSearchInput,
@@ -109,10 +111,8 @@ export function parseQuickFindInput(
   const metadata = parsedMetadata.data;
 
   const metadataLocation = metadata.location;
-  const namedLocation = NAMED_LOCATIONS.find((item) =>
-    text.includes(item.name),
-  );
-  const textArea = KNOWN_AREAS.find((area) => text.includes(area));
+  const textArea = extractDiningArea(text, KNOWN_AREAS);
+  const namedLocation = NAMED_LOCATIONS.find((item) => item.name === textArea);
   const metadataArea = metadata.slots?.area ?? metadataLocation?.area;
   const area = mergeSlot('area', textArea, metadataArea);
 

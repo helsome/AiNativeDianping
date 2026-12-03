@@ -1,4 +1,4 @@
-import { javaIdSchema } from '@dianping/contracts';
+import { imageAttachmentsSchema, javaIdSchema } from '@dianping/contracts';
 import { z } from 'zod';
 
 export const UGC_REVIEW_SCENE_ID = 'ugc.review_copilot';
@@ -48,6 +48,7 @@ export const reviewMetadataSchema = z.object({
     .strict()
     .optional(),
   images: imageListSchema.optional(),
+  imageAttachments: imageAttachmentsSchema.optional(),
   draft: z
     .object({
       title: z.string().min(1).max(UGC_REVIEW_TITLE_MAX).optional(),
@@ -82,6 +83,7 @@ export const reviewContextToolInputSchema = z
     style: reviewStyleSchema,
     fragments: reviewFragmentsSchema,
     images: imageListSchema,
+    imageAttachments: imageAttachmentsSchema.optional(),
     draft: reviewDraftOverrideSchema.nullable(),
     orderId: javaIdSchema.nullable(),
   })
@@ -126,6 +128,21 @@ export const reviewOrderEvidenceSchema = z
   })
   .strict();
 
+export const visualObservationsSchema = z
+  .object({
+    observations: z
+      .array(
+        z
+          .object({
+            kind: z.enum(['dish', 'plating', 'room']),
+            description: z.string().min(1).max(120),
+          })
+          .strict(),
+      )
+      .max(8),
+  })
+  .strict();
+
 export const reviewDraftSchema = z
   .object({
     title: z.string().min(1).max(UGC_REVIEW_TITLE_MAX),
@@ -133,6 +150,7 @@ export const reviewDraftSchema = z
     images: z.string().max(UGC_REVIEW_IMAGES_MAX),
     style: reviewStyleSchema,
     verifiedPurchase: z.boolean(),
+    visualObservations: visualObservationsSchema.shape.observations.optional(),
     claims: z
       .object({
         verifiedVisit: z.boolean(),

@@ -1,3 +1,8 @@
+import {
+  MAX_IMAGE_ATTACHMENTS,
+  type ImageAttachment,
+} from '@dianping/contracts';
+
 import { sha256Hex } from './draft.js';
 import {
   reviewMetadataSchema,
@@ -61,7 +66,26 @@ export function parseReviewRequest(
           images: metadata.draft.images ?? metadata.images ?? [],
         };
 
-  if (draft?.content == null && !hasFragments(fragments)) {
+  const mayUseVision =
+    draft?.content == null && reviewFragmentCount(fragments) < 2;
+  const uploadPaths = draft?.images.length
+    ? draft.images
+    : (metadata.images ?? []);
+  const visionAttachments =
+    metadata.imageAttachments ??
+    (mayUseVision
+      ? automaticUploadAttachments(uploadPaths).slice(0, MAX_IMAGE_ATTACHMENTS)
+      : []);
+  const images =
+    metadata.images ??
+    visionAttachments
+      .map((attachment) => attachment.url)
+      .filter((url) => url.length <= 255 && !url.includes(','));
+  if (
+    draft?.content == null &&
+    reviewFragmentCount(fragments) === 0 &&
+    visionAttachments.length === 0
+  ) {
     throw new UgcReviewInputError(
       UGC_REVIEW_FRAGMENTS_REQUIRED_CODE,
       '请提供草稿正文或至少一条真实碎片（菜品/亮点/吐槽/补充），副驾驶不会编造到店内容',
@@ -72,7 +96,10 @@ export function parseReviewRequest(
     shopId: metadata.shopId,
     style: metadata.style ?? inferStyle(input),
     fragments,
-    images: metadata.images ?? [],
+    images,
+    ...(visionAttachments.length === 0
+      ? {}
+      : { imageAttachments: visionAttachments }),
     draft,
     orderId: metadata.orderId ?? null,
   };
@@ -99,6 +126,7 @@ export function reviewProposalIdempotencyKey(
     parsed.draft?.content ?? null,
     parsed.draft?.images ?? parsed.images,
     parsed.orderId,
+    ...(parsed.imageAttachments === undefined ? [] : [parsed.imageAttachments]),
   ]);
   return `ugc-blog:${sha256Hex(material)}`;
 }
@@ -108,11 +136,21 @@ function inferStyle(input: string): ReviewStyle {
   return /吐槽|踩雷|难吃|不爽|避雷/.test(text) ? 'complaint' : 'guide';
 }
 
-function hasFragments(fragments: ReviewFragments): boolean {
-  return (
-    fragments.dishes.length > 0 ||
-    fragments.highlights.length > 0 ||
-    fragments.complaints.length > 0 ||
-    fragments.extras.length > 0
+export function reviewFragmentCount(fragments: ReviewFragments): number {
+  return Object.values(fragments).reduce(
+    (count, items) => count + items.length,
+    0,
   );
+}
+
+function automaticUploadAttachments(
+  images: readonly string[],
+): ImageAttachment[] {
+  return images.flatMap<ImageAttachment>((url) => {
+    if (!url.startsWith('/blogs/')) return [];
+    if (/\.png$/i.test(url)) return [{ url, mimeType: 'image/png' }];
+    if (/\.webp$/i.test(url)) return [{ url, mimeType: 'image/webp' }];
+    if (/\.jpe?g$/i.test(url)) return [{ url, mimeType: 'image/jpeg' }];
+    return [];
+  });
 }

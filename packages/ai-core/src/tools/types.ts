@@ -1,3 +1,4 @@
+import type { AiRunRequest } from '@dianping/contracts';
 import type { z } from 'zod';
 
 import type { Permission } from '../policy/types.js';
@@ -10,6 +11,7 @@ export interface ToolExecutionContext {
   turn: number;
   authToken?: string;
   idempotencyKey?: string;
+  runInput?: Pick<AiRunRequest, 'input' | 'metadata'> & { degraded?: boolean };
   sessionHistory?: readonly SessionTurn[];
   signal?: AbortSignal;
 }

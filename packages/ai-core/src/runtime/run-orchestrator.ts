@@ -137,7 +137,7 @@ interface RuntimeDegradationDecision {
   degradedScene?: SceneManifest | undefined;
 }
 
-const sessionFollowUp = /^(?:换成|换个|换一家|再找|其他|那|第[一二三四五12345]家|这[个家]|上[个一]|刚才|还有)/u;
+const sessionFollowUp = /^(?:换成|换个|换一家|换一批|重新抽|不要上一轮|再找|其他|那|第[一二三四五12345]家|这[个家]|上[个一]|刚才|还有)/u;
 const routeReasonRedactor = new PiiRedactor();
 
 const HEAVY_STRATEGIES: ReadonlySet<ExecutionStrategy> = new Set([
@@ -244,6 +244,7 @@ export class AiRuntime {
     this.degradation?.recordRequest();
     const snapshot = this.degradation?.snapshot();
     const { route: routed, usage: routingUsage } = await this.routeRun(request, session, runId, snapshot, options.signal);
+    await routed.scene.authorizeStart?.(request);
     const decision = this.decideStrategy(routed.scene, this.degradation?.snapshot());
     const sessionHistory = session.filter((turn) => turn.sceneId === (decision.degradedScene ?? routed.scene).sceneId);
     const strategy = decision.strategy;

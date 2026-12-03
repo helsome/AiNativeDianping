@@ -20,6 +20,7 @@ import {
 import { z } from 'zod';
 
 import { parseDiningInput } from './parse.js';
+import { diningLocation } from './location.js';
 import {
   DINING_SMART_PLAN_SCENE_ID,
   DINING_SMART_PLAN_TOOL_NAMES,
@@ -42,6 +43,7 @@ import {
   type DiningEvidenceCitation,
   type DiningEvidenceShopResult,
   type DiningExclusion,
+  type DiningLocation,
   type DiningPlanCard,
   type DiningRecommendation,
   type DiningShopCandidate,
@@ -113,6 +115,7 @@ interface DiningMemoryState {
 
 interface DiningPlanRunState {
   rawInput: string | null;
+  location: DiningLocation | null;
   constraints: DiningConstraints | null;
   explicitSelfStatements: readonly DiningStagedStatement[];
   memory: DiningMemoryState;
@@ -144,6 +147,7 @@ class DiningPlanRunStore {
     }
     const created: DiningPlanRunState = {
       rawInput: null,
+      location: null,
       constraints: null,
       explicitSelfStatements: [],
       memory: {
@@ -195,9 +199,11 @@ export function createDiningPlanConstraintsTool(
     permission: 'read',
     inputSchema: diningPlanConstraintsToolInputSchema,
     async execute(input, context) {
-      const parsed = parseDiningInput(input.rawInput, context.sessionHistory?.[0]?.slots);
+      const rawInput = context.runInput?.input ?? input.rawInput;
+      const parsed = parseDiningInput(rawInput, context.sessionHistory?.[0]?.slots);
       const state = store.get(context.runId);
-      state.rawInput = input.rawInput;
+      state.rawInput = rawInput;
+      state.location = diningLocation(context.runInput?.metadata, parsed.constraints.area);
       state.constraints = parsed.constraints;
       state.explicitSelfStatements = parsed.explicitSelfStatements;
       state.candidates = null;
@@ -209,7 +215,7 @@ export function createDiningPlanConstraintsTool(
       const memory = await recallDiningMemory(
         deps.memory,
         context.userId,
-        input.memoryQuery ?? input.rawInput,
+        input.memoryQuery ?? rawInput,
         input.recallTopK ?? 8,
       );
       state.memory = {
@@ -311,7 +317,10 @@ export function createDiningPlanSearchTool(
           method: 'GET',
           path: '/shop/search',
           query: {
-            ...(constraints.area === null ? {} : { area: constraints.area }),
+            ...(state.location?.area == null ? {} : { area: state.location.area }),
+            ...(state.location !== null && (state.location.source === 'provided' || state.location.area === null)
+              ? { typeId: '1', x: state.location.x, y: state.location.y, radiusMeters: 2_000 }
+              : {}),
             ...(keyword === undefined ? {} : { keyword }),
             ...(maxPrice === undefined ? {} : { maxPrice }),
             sortBy: 'avgPrice',
@@ -642,12 +651,25 @@ function composeDiningPlanCard(
   }
   addCardGaps(allEvidenceGaps, state, constraints, exclusions, recommendations);
 
+  const clarificationChips = diningClarificationChips(constraints);
   const voucherStatus = aggregateVoucherStatus(state, candidates);
   const wikiStatus = aggregateWikiStatus(state, candidates);
   const card = diningPlanCardSchema.parse({
     kind: 'dining_plan_card',
     sceneId: DINING_SMART_PLAN_SCENE_ID,
     constraints,
+    ...(state.location === null ? {} : { location: state.location }),
+    ...(clarificationChips.length === 0 ? {} : { clarificationChips }),
+    voteOptions: recommendations.map((item) => ({
+      shopId: item.shopId,
+      label: item.name,
+      listPricePerPersonCents: item.listPricePerPersonCents,
+      finalPricePerPersonCents: item.finalPricePerPersonCents,
+      savingsPerPersonCents: item.savingsPerPersonCents,
+      pros: [item.reason],
+      cons: item.evidenceGaps.slice(0, 3),
+      evidenceGaps: item.evidenceGaps,
+    })),
     memory: {
       status: state.memory.status,
       hitCount: state.memory.hitCount,
@@ -683,6 +705,20 @@ function composeDiningPlanCard(
     ),
   });
   return card;
+}
+
+function diningClarificationChips(constraints: DiningConstraints) {
+  return [
+    ...(constraints.unresolved.some((item) => item.startsWith('未识别人数'))
+      ? [{ label: '2 人', value: '2个人' }, { label: '4 人', value: '4个人' }]
+      : []),
+    ...(constraints.budgetPerPersonCents === null
+      ? [{ label: '人均 100 内', value: '人均100以内' }, { label: '人均 150 左右', value: '人均150' }]
+      : []),
+    ...(constraints.parkingPreference === undefined
+      ? [{ label: '需要停车', value: '需要停车' }, { label: '不用停车', value: '不用停车' }]
+      : []),
+  ];
 }
 
 function evaluateCandidate(

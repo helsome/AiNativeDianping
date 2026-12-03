@@ -99,5 +99,8 @@ function summarizeCard(card: ShopRankingCard): string {
     card.total > card.rowCount ? `，共 ${card.total} 家匹配` : '';
   const notice =
     card.defaultLocationNotice === null ? '' : `${card.defaultLocationNotice}`;
-  return `在${card.query.location.label}半径 ${card.query.radiusMeters} 米内按${SORT_LABELS[card.query.sortBy]}排序找到 ${card.rowCount} 家店铺：${rows}${totalNote}。${notice}`;
+  const place = card.query.location.source === 'default' && card.query.area !== null && card.query.sortBy !== 'distance'
+    ? card.query.area
+    : `${card.query.location.label}半径 ${card.query.radiusMeters} 米内`;
+  return `在${place}按${SORT_LABELS[card.query.sortBy]}排序找到 ${card.rowCount} 家店铺：${rows}${totalNote}。${notice}`;
 }

@@ -7,6 +7,7 @@ import {
   shopSchema,
   shopSearchResponseSchema,
   voucherSchema,
+  regularVoucherCreateRequestSchema,
 } from '@dianping/contracts';
 import {
   createStandardJavaTools,
@@ -86,7 +87,7 @@ export function merchantDraftHash(
   return merchantEvidenceHash(draft);
 }
 
-async function authorize(
+export async function authorize(
   deps: MerchantOpsWorkbenchToolDeps,
   context: ToolExecutionContext,
   shopId: string,
@@ -104,7 +105,7 @@ async function authorize(
   }
 }
 
-async function read<T extends z.ZodType>(
+export async function read<T extends z.ZodType>(
   deps: MerchantOpsWorkbenchToolDeps,
   context: ToolExecutionContext,
   path: string,
@@ -131,7 +132,7 @@ async function read<T extends z.ZodType>(
   return body.data;
 }
 
-async function reviewEvidence(
+export async function reviewEvidence(
   deps: MerchantOpsWorkbenchToolDeps,
   context: ToolExecutionContext,
   shopId: string,
@@ -448,7 +449,8 @@ async function audit(
     violations.push('unsupported_metric_claim');
   const begin = new Date(draft.campaign.beginTime.replace(' ', 'T')).getTime();
   const end = new Date(draft.campaign.endTime.replace(' ', 'T')).getTime();
-  if (!(begin < end) || end <= (deps.clock ?? (() => new Date()))().getTime())
+  if (draft.campaign.type !== 0 &&
+      (!(begin < end) || end <= (deps.clock ?? (() => new Date()))().getTime()))
     violations.push('invalid_campaign_window');
   if (review.wiki === null && draft.review.wiki !== null)
     violations.push('wiki_evidence_unavailable');
@@ -471,11 +473,11 @@ async function audit(
 export function createMerchantOpsWorkbenchTools(
   deps: MerchantOpsWorkbenchToolDeps,
 ): ToolDefinition[] {
-  const standardPublish = createStandardJavaTools(deps.bridge).find(
-    (tool) => tool.name === 'voucher_seckill_create',
-  );
-  if (standardPublish === undefined)
-    throw new Error('Standard voucher_seckill_create missing');
+  const standardTools = createStandardJavaTools(deps.bridge);
+  const standardPublish = standardTools.find((tool) => tool.name === 'voucher_seckill_create');
+  const publishRegular = standardTools.find((tool) => tool.name === 'voucher_create');
+  if (standardPublish === undefined || publishRegular === undefined)
+    throw new Error('Standard voucher creation tools are missing');
   return [
     defineTool({
       name: N.review,
@@ -566,10 +568,18 @@ export function createMerchantOpsWorkbenchTools(
             risk.violations.join(', '),
             409,
           );
-        const result = await standardPublish.execute(
-          { ...campaign, type: 1 },
-          context,
-        );
+        const regular = campaign.type === 0;
+        const result = regular
+          ? await publishRegular.execute(regularVoucherCreateRequestSchema.parse({
+            shopId: campaign.shopId,
+            title: campaign.title,
+            subTitle: campaign.subTitle,
+            rules: campaign.rules,
+            payValue: campaign.payValue,
+            actualValue: campaign.actualValue,
+            type: 0,
+          }), context)
+          : await standardPublish.execute({ ...campaign, type: 1 }, context);
         const parsed = javaResultSchema(javaIdSchema).safeParse(result.data);
         if (
           !parsed.success ||
@@ -594,7 +604,7 @@ export function createMerchantOpsWorkbenchTools(
           shopId: input.shopId,
           draftHash: draft.draftHash,
           campaign,
-          source: 'java:/voucher/seckill',
+          source: regular ? 'java:/voucher' : 'java:/voucher/seckill',
           idempotency: {
             mode: 'explicit_uncertainty_guard',
             key: context.idempotencyKey ?? null,
@@ -605,7 +615,7 @@ export function createMerchantOpsWorkbenchTools(
     }),
   ];
 }
-function asResult(value: unknown) {
+export function asResult(value: unknown) {
   return { content: JSON.stringify(value), data: value };
 }
 function message(error: unknown) {

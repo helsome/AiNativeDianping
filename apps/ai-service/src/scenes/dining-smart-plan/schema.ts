@@ -1,3 +1,4 @@
+import { clarificationChipsSchema, javaIdSchema } from '@dianping/contracts';
 import { z } from 'zod';
 
 export const DINING_SMART_PLAN_SCENE_ID = 'dining.smart_plan';
@@ -64,6 +65,7 @@ export const diningConstraintsSchema = z
     whenText: z.string().min(1).max(64).nullable(),
     budgetPerPersonCents: z.number().int().nonnegative().nullable(),
     parkingRequired: z.boolean(),
+    parkingPreference: z.boolean().optional(),
     avoidMarketingHype: z.boolean(),
     cuisineKeyword: z.string().min(1).max(32).nullable(),
     dietary: z.array(diningDietaryConstraintSchema).max(12),
@@ -356,11 +358,45 @@ const diningStagedMemorySchema = z
   })
   .strict();
 
+export const diningLocationSchema = z
+  .object({
+    x: z.number().finite().min(-180).max(180),
+    y: z.number().finite().min(-90).max(90),
+    source: z.enum(['provided', 'default']),
+    area: z.string().max(128).nullable(),
+    notice: z.string().max(160).nullable(),
+  })
+  .strict();
+
+export type DiningLocation = z.output<typeof diningLocationSchema>;
+
+export const diningVoteOptionSchema = z
+  .object({
+    shopId: javaIdSchema,
+    label: z.string().min(1).max(128),
+    listPricePerPersonCents: z.number().int().nonnegative(),
+    finalPricePerPersonCents: z.number().int().nonnegative(),
+    savingsPerPersonCents: z.number().int().nonnegative(),
+    pros: z.array(z.string().min(1).max(800)).min(1).max(3),
+    cons: z.array(z.string().min(1).max(300)).max(3),
+    evidenceGaps: z.array(z.string().min(1).max(300)).max(16),
+  })
+  .strict()
+  .refine(
+    (option) =>
+      option.listPricePerPersonCents - option.finalPricePerPersonCents ===
+      option.savingsPerPersonCents,
+    { message: 'Vote savings must equal list price minus final price' },
+  );
+
 export const diningPlanCardSchema = z
   .object({
     kind: z.literal('dining_plan_card'),
     sceneId: z.literal(DINING_SMART_PLAN_SCENE_ID),
     constraints: diningConstraintsSchema,
+    location: diningLocationSchema.optional(),
+    clarificationChips: clarificationChipsSchema.optional(),
+    voteOptions: z.array(diningVoteOptionSchema).max(3).optional(),
     memory: z
       .object({
         status: z.enum(['ok', 'empty', 'unavailable', 'not_configured']),

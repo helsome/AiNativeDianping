@@ -6,3 +6,5 @@ export * from './peak-degradation.js';
 export * from './pi-ai-provider.js';
 export * from './types.js';
 export * from './usage-ledger.js';
+
+export * from './image-attachments.js';

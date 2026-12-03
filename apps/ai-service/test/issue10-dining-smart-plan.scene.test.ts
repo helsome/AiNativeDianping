@@ -429,6 +429,39 @@ function toolNames(events: readonly AiStreamEvent[]): string[] {
 }
 
 describe('issue10 dining.smart_plan scene', () => {
+  it('emits chips for unknown slots and preserves a confirmed negative parking preference', async () => {
+    const java = javaBridge();
+    const runtime = createDiningRuntime({
+      provider: new DeterministicMockProvider({ rules: [createDiningSmartPlanDeterministicRule()] }),
+      knowledge: happyKnowledge(),
+      javaBridge: java.bridge,
+    });
+    const sessionId = 'f2f4e1aa-cab8-4d0e-b234-37af7ca3ac94';
+    const first = await runScene(runtime, { ...requestFor('周末跟朋友在静安大悦城吃饭'), sessionId });
+    const chips = first.events.find((event) => event.eventType === 'result_submitted')?.payload;
+    expect(chips).toMatchObject({
+      clarificationChips: expect.arrayContaining([
+        { label: '4 人', value: '4个人' },
+        { label: '人均 150 左右', value: '人均150' },
+        { label: '不用停车', value: '不用停车' },
+      ]),
+    });
+    expect(java.requests[0]?.query['area']).toBe('静安大悦城');
+    const second = await runScene(runtime, {
+      ...requestFor('4个人人均150不用停车', { location: { x: 121.45, y: 31.23 } }), sessionId,
+    });
+    const added = diningPlanCardSchema.parse(submittedOutput(second.events));
+    expect(added.constraints).toMatchObject({
+      area: '静安大悦城', partySize: 4, budgetPerPersonCents: 15_000,
+      parkingPreference: false, parkingRequired: false,
+    });
+    expect(added.location).toMatchObject({ source: 'provided', x: 121.45, y: 31.23 });
+    expect(added.clarificationChips).toBeUndefined();
+    const third = await runScene(runtime, { ...requestFor('换成日料呢'), sessionId });
+    expect(diningPlanCardSchema.parse(submittedOutput(third.events)).constraints)
+      .toMatchObject({ parkingPreference: false, cuisineKeyword: '日料' });
+  });
+
   it('inherits only confirmed dining slots for the same authenticated session', async () => {
     const java = javaBridge();
     const provider = new CapturingChatProvider(new DeterministicMockProvider({

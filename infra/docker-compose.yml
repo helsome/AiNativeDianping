@@ -103,6 +103,7 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-dianping}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-dianping-dev}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}
+      HMDP_IMAGE_UPLOAD_DIR: /var/lib/dianping/uploads
       HMDP_DEV_RETURN_CODE: ${HMDP_DEV_RETURN_CODE:-false}
       HMDP_INTERNAL_SECRET: ${HMDP_INTERNAL_SECRET:-}
       AI_MERCHANT_GRANTS: ${AI_MERCHANT_GRANTS:-}
@@ -119,6 +120,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    volumes:
+      - blog-uploads:/var/lib/dianping/uploads
     ports:
       - "${HOST_BIND_ADDRESS:-127.0.0.1}:${JAVA_SERVICE_PORT:-8081}:8081"
     healthcheck:
@@ -140,6 +143,8 @@ services:
     environment:
       NODE_ENV: production
       AI_SERVICE_PORT: 8082
+      AI_IMAGE_UPLOAD_DIRECTORY: /var/lib/dianping/uploads
+      AI_IMAGE_ALLOWED_HOSTS: ${AI_IMAGE_ALLOWED_HOSTS:-}
       AI_SERVICE_VERSION: ${AI_SERVICE_VERSION:-0.0.0}
       AI_SERVICE_MODE: ${AI_SERVICE_MODE:-self-check}
       AI_MODEL_PROVIDER: ${AI_MODEL_PROVIDER:-deterministic}
@@ -190,6 +195,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    volumes:
+      - blog-uploads:/var/lib/dianping/uploads:ro
     ports:
       - "${HOST_BIND_ADDRESS:-127.0.0.1}:${AI_SERVICE_PORT:-8082}:8082"
     healthcheck:
@@ -241,3 +248,4 @@ volumes:
   redis-data:
   rabbitmq-data:
   postgres-data:
+  blog-uploads:

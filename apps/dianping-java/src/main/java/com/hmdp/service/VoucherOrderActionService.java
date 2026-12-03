@@ -2,6 +2,7 @@ package com.hmdp.service;
 
 import com.hmdp.dto.Result;
 import com.hmdp.dto.UserDTO;
+import com.hmdp.dto.VoucherOrderVoucherFacts;
 import com.hmdp.entity.SeckillVoucher;
 import com.hmdp.entity.Voucher;
 import com.hmdp.entity.VoucherOrder;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -89,6 +92,45 @@ public class VoucherOrderActionService {
             events.orderRefunded(completed);
         }
         return ResponseEntity.ok(Result.ok(completed));
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseEntity<Result> voucherFacts(Long orderId) {
+        UserDTO user = UserHolder.getUser();
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Result.fail("请先登录"));
+        }
+        if (orderId == null || orderId <= 0) {
+            return ResponseEntity.badRequest().body(Result.fail("订单号不合法"));
+        }
+        VoucherOrder order = orders.selectById(orderId);
+        if (order == null || !user.getId().equals(order.getUserId())) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Result.fail("订单不存在"));
+        }
+        Long voucherId = order.getVoucherId();
+        Voucher voucher = vouchers.selectById(voucherId);
+        if (voucher == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Result.fail("订单优惠券已找不到"));
+        }
+        SeckillVoucher seckill = seckillVouchers.selectById(voucherId);
+        VoucherOrderVoucherFacts.Inventory inventory = seckill == null ? null : inventory(seckill);
+        return ResponseEntity.ok(Result.ok(new VoucherOrderVoucherFacts(order, voucher, inventory)));
+    }
+
+    private VoucherOrderVoucherFacts.Inventory inventory(SeckillVoucher seckill) {
+        Integer redisStock = null;
+        Long appliedVersion = null;
+        try {
+            List<String> values = stockCache.read(seckill.getVoucherId());
+            if (values != null && values.size() == 2 && values.get(0) != null && values.get(1) != null) {
+                redisStock = Integer.valueOf(values.get(0));
+                appliedVersion = Long.valueOf(values.get(1));
+            }
+        } catch (RuntimeException e) {
+            log.warn("Cannot read the Redis stock snapshot for voucher {}", seckill.getVoucherId());
+        }
+        return new VoucherOrderVoucherFacts.Inventory(seckill.getStock(), seckill.getRefundStockVersion(),
+                redisStock, appliedVersion);
     }
 
     private void restoreStock(Long voucherId) {

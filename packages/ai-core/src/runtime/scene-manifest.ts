@@ -178,6 +178,8 @@ export interface SceneManifest<TOutput = unknown> {
   outputSchema: z.ZodType<TOutput>;
   systemPrompt: string;
   summarizeSessionTurn?(output: unknown): SessionTurnSummary | undefined;
+  groundedOutputTool?: string;
+  authorizeStart?(request: AiRunRequest): void | Promise<void>;
   fastPath?: FastPathPlan;
   hitl?: HitlProposalPlan;
   knowledgeFallback?: KnowledgeFallbackPlan;
@@ -246,6 +248,12 @@ export function assertSceneManifest(manifest: SceneManifest): SceneManifest {
     );
   }
 
+  requireTool(
+    allowed,
+    manifest.groundedOutputTool,
+    manifest.sceneId,
+    'groundedOutputTool',
+  );
   requireTool(
     allowed,
     manifest.fastPath?.toolName,

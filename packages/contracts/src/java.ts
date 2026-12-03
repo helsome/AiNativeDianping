@@ -289,6 +289,21 @@ export const seckillPrecheckResponseSchema = javaResultSchema(
 
 export const voucherOrderResponseSchema = javaResultSchema(voucherOrderSchema);
 
+export const voucherOrderFactsSchema = z
+  .object({
+    order: voucherOrderSchema,
+    voucher: voucherSchema,
+    inventory: z.object({
+      mysqlStock: z.number().int().nonnegative(),
+      committedRefundVersion: javaIdSchema,
+      redisStock: z.number().int().nonnegative().nullable(),
+      appliedRefundVersion: javaIdSchema.nullable(),
+    }).strict().nullable(),
+  })
+  .strict();
+export const voucherOrderFactsResponseSchema = javaResultSchema(voucherOrderFactsSchema);
+export type VoucherOrderFacts = z.output<typeof voucherOrderFactsSchema>;
+
 export const voucherOrderListResponseSchema = javaResultSchema(
   z.array(voucherOrderSchema),
 );

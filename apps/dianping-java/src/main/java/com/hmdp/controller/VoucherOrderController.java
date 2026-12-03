@@ -55,6 +55,11 @@ public class VoucherOrderController {
         return orderActions.apply(orderId, idempotencyKey, VoucherOrderActionService.Action.REFUND);
     }
 
+    @GetMapping("/{orderId}/voucher")
+    public ResponseEntity<Result> voucherFacts(@PathVariable("orderId") Long orderId) {
+        return orderActions.voucherFacts(orderId);
+    }
+
     @GetMapping("/{orderId}")
     public Result queryOrder(@PathVariable("orderId") Long orderId) {
         return voucherOrderService.queryOrder(orderId);

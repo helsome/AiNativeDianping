@@ -98,7 +98,9 @@ function diningSessionSlots(constraints: DiningConstraints) {
     ...(constraints.whenText === null ? {} : { whenText: constraints.whenText }),
     ...(constraints.budgetPerPersonCents === null ? {} : { budgetPerPersonCents: constraints.budgetPerPersonCents }),
     ...(constraints.cuisineKeyword === null ? {} : { cuisineKeyword: constraints.cuisineKeyword }),
-    ...(constraints.parkingRequired ? { parkingRequired: true } : {}),
+    ...(constraints.parkingPreference === undefined
+      ? constraints.parkingRequired ? { parkingRequired: true } : {}
+      : { parkingRequired: constraints.parkingPreference }),
     ...(constraints.avoidMarketingHype ? { avoidMarketingHype: true } : {}),
     dietary: constraints.dietary.flatMap(({ kind, source, term }) =>
       source === 'memory' ? [] : [kind + ':' + source + ':' + term],

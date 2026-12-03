@@ -38,6 +38,9 @@ export function merchantRequestedCampaign(
     typeof metadata === 'object' && metadata !== null
       ? (metadata as Record<string, unknown>)
       : {};
+  const regular = fields['type'] === 0 ||
+    (fields['type'] !== 1 && !/秒杀/u.test(request.input) &&
+      /常规券|普通券|代金券|双人套餐|错峰满减/u.test(request.input));
   const actualValue =
     typeof fields['actualValue'] === 'number' ? fields['actualValue'] : 10000;
   const requestedRatio = request.input.match(/(?:([1-9](?:\.\d+)?)\s*折)/)?.[1];
@@ -52,10 +55,11 @@ export function merchantRequestedCampaign(
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   return {
     shopId,
+    ...(regular ? { type: 0 as const } : {}),
     title:
       typeof fields['title'] === 'string'
         ? fields['title']
-        : '工作日午市限时体验券',
+        : regular ? '门店常规代金券' : '工作日午市限时体验券',
     subTitle:
       typeof fields['subTitle'] === 'string'
         ? fields['subTitle']
@@ -74,7 +78,7 @@ export function merchantRequestedCampaign(
             ? fields['payValue']
             : 8000,
     stock:
-      requestedStock !== null
+      regular ? 0 : requestedStock !== null
         ? Number(requestedStock[1] ?? requestedStock[2])
         : typeof fields['stock'] === 'number'
           ? fields['stock']
@@ -127,7 +131,7 @@ export function createMerchantOpsWorkbenchScene(
   });
   return {
     sceneId: MERCHANT_OPS_SCENE_ID,
-    title: '商家经营诊断与秒杀策划审批',
+    title: '商家经营诊断与优惠券策划审批',
     domain: 'merchant_ops',
     strategy: 'multi_agent_orchestrator',
     modelTier,
@@ -151,7 +155,7 @@ export function createMerchantOpsWorkbenchScene(
       fallbackStrategy: 'java_cache_direct',
     },
     routing: {
-      keywords: ['商家', '经营诊断', '竞品', '秒杀策划', '上架'],
+      keywords: ['商家', '经营诊断', '竞品', '秒杀策划', '上架', '常规券', '代金券策划', '双人套餐', '错峰满减'],
       estimatedCostUsd: options.selfCheck === true ? 0 : 0.08,
       priority: 100,
     },
@@ -197,6 +201,13 @@ export function createMerchantOpsWorkbenchScene(
             const composed = merchantWorkbenchOutputSchema.parse(upstream);
             const risk = composed.result;
             const requested = merchantRequestedCampaign(request, options.clock);
+            if ((risk.draft.campaign.type ?? 1) !== (requested.type ?? 1)) {
+              throw new MerchantOpsError(
+                'merchant_campaign_type_changed',
+                '草稿的券类型与商家要求不一致',
+                409,
+              );
+            }
             // No silent repair: a model that clamps an unsafe request still fails the real guard.
             if (
               (requested.payValue / requested.actualValue < 0.5 ||

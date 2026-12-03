@@ -1,0 +1,4 @@
+fault_proxy_ready
+refund_request=1
+refund_request=2
+fault=second_refund_response_dropped_after_java
