@@ -8,6 +8,7 @@ export interface FetchRequestInitLike {
   readonly method?: string;
   readonly headers?: Record<string, string>;
   readonly body?: string;
+  readonly signal?: AbortSignal;
 }
 
 export type FetchLike = (

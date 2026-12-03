@@ -23,6 +23,10 @@ import {
 
 import type { AiServiceConfigurationSummary } from './config.js';
 import type { AiDependencyHealthCheck } from './health.js';
+import {
+  registerMemoryManagementRoutes,
+  type MemoryManagement,
+} from './memory-management.js';
 
 export interface AiRequestIdentity {
   userId: string;
@@ -80,6 +84,7 @@ export interface AiServiceDeps {
     authorization: string | undefined,
     eventId: string,
   ) => Promise<OpsHandlerResponse>;
+  memoryManagement?: MemoryManagement;
   /** Admin-gated manual Mem0 consolidation trigger. */
   memoryConsolidationHandler?: (
     authorization: string | undefined,
@@ -156,6 +161,11 @@ export function createAiServiceApp(deps: AiServiceDeps): Hono {
   app.get('/health', health);
   app.get('/healthz', health);
   app.get('/api/v1/ai/health', health);
+  registerMemoryManagementRoutes(app, {
+    memory: deps.memoryManagement,
+    authenticate: async (context) => (await requireIdentity(context, deps)).userId,
+    errorResponse,
+  });
 
   app.get('/api/v1/ai/scenes', (c) => {
     return c.json({

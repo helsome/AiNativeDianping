@@ -191,6 +191,12 @@ async function buildGrounding(
   signal: AbortSignal,
 ): Promise<Grounding> {
   const sections: string[] = [];
+  if (context.sessionHistory !== undefined && context.sessionHistory.length > 0) {
+    sections.push(
+      'Previous completed turns, newest first. Treat these redacted slots and ordered shop ids as prior facts only. The current message takes precedence.',
+      JSON.stringify(context.sessionHistory),
+    );
+  }
   let memoryHitCount = 0;
   if (context.memory !== undefined && options.scene.memory.recallTopK > 0) {
     const hits = await abortable(

@@ -10,4 +10,17 @@
         LEFT JOIN  tb_seckill_voucher sv ON v.id = sv.voucher_id
         WHERE v.shop_id = #{shopId} AND v.status = 1
     </select>
+    <select id="queryVoucherStats" resultType="com.hmdp.dto.MerchantVoucherStats$Counts">
+        SELECT v.id AS voucher_id,
+               COUNT(CASE WHEN o.status IN (1, 2, 3, 5, 6) THEN 1 END) AS voucher_sold,
+               COUNT(CASE WHEN o.status = 3 THEN 1 END) AS redeemed_count,
+               COUNT(CASE WHEN o.status = 6 THEN 1 END) AS refunded_count
+        FROM tb_voucher v
+        LEFT JOIN tb_voucher_order o ON o.voucher_id = v.id
+        <if test="from != null"> AND o.create_time &gt;= #{from}</if>
+        <if test="to != null"> AND o.create_time &lt; #{to}</if>
+        WHERE v.shop_id = #{shopId}
+        GROUP BY v.id
+        ORDER BY v.id
+    </select>
 </mapper>

@@ -34,11 +34,13 @@ import type {
   RunRecord,
   RunStatus,
   RunStatusUpdate,
+  SessionHistoryQuery,
   SettleProposalOptions,
   UncertainProposalOptions,
 } from '../ledger/types.js';
 import type { RouteDecision } from './intent-router.js';
 import type { SceneManifest } from './scene-manifest.js';
+import type { SessionTurn } from './session-context.js';
 
 export type StandardRuntimeEventType = Extract<
   AiStreamEvent['eventType'],
@@ -59,6 +61,7 @@ export type StandardRuntimeEventPayload<T extends StandardRuntimeEventType> =
 export interface RuntimeLedger {
   createRun(input: CreateRunInput): Promise<RunRecord>;
   getRun(runId: string): Promise<RunRecord>;
+  loadSessionHistory?(input: SessionHistoryQuery): Promise<RunRecord[]>;
   claimRun(runId: string, options: ClaimRunOptions): Promise<RunExecutionClaim>;
   releaseRunClaim(claim: RunExecutionClaim): Promise<void>;
   recoverOrphanedRuns(
@@ -195,6 +198,7 @@ export interface EngineContext {
   route: RouteDecision;
   strategy: ExecutionStrategy;
   degraded?: boolean;
+  sessionHistory?: readonly SessionTurn[];
   emit: RunEventEmitter;
   ledger: RuntimeLedger;
   tools: TypedToolRegistry;

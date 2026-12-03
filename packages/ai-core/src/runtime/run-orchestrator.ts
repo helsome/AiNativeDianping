@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
   aiRunRequestSchema,
+  clarificationChipsSchema,
   xRayTraceSummarySchema,
   type AiRunRequest,
   type AiStreamEvent,
@@ -16,8 +17,12 @@ import {
 } from '../gateway/model-gateway.js';
 import type {
   DegradationReason,
+  DegradationSnapshot,
   PeakDegradationController,
 } from '../gateway/peak-degradation.js';
+import { addUsage } from '../gateway/usage-ledger.js';
+import type { TokenUsage } from '../gateway/types.js';
+import { PiiRedactor } from '../observability/pii-redactor.js';
 import type { TraceEvent } from '../observability/types.js';
 import { PolicyViolationError } from '../policy/errors.js';
 import type { PolicyGuard } from '../policy/policy-guard.js';
@@ -32,7 +37,9 @@ import type {
   RunRecord,
   RunStatus,
 } from '../ledger/types.js';
-import { IntentRouter, type RouteDecision } from './intent-router.js';
+import { IntentRouter, NoRouteError, type RouteDecision } from './intent-router.js';
+import { classifyScene } from './semantic-route.js';
+import { summarizeSessionTurns, type SessionTurn } from './session-context.js';
 import { SceneRegistry } from './scene-registry.js';
 import type { SceneManifest } from './scene-manifest.js';
 import {
@@ -61,10 +68,8 @@ import {
 } from './stream.js';
 import type {
   EngineContext,
-  EngineOutcome,
   KnowledgeEvidencePort,
   MemoryRecallPort,
-  RunEventEmitter,
   RuntimeObserver,
   StrategyEngine,
 } from './types.js';
@@ -90,6 +95,9 @@ export interface AiRuntimeOptions {
   runOwner?: string;
   followPollMs?: number;
   fallbackSceneId?: string;
+  sessionHistoryLimit?: number;
+  semanticFallbackSceneIds?: readonly string[];
+  semanticClassificationCostUsd?: number;
 }
 
 export interface StartRunOptions {
@@ -116,6 +124,8 @@ interface ExecuteRunInput {
   emitter: LedgerRunEventEmitter;
   claim: RunExecutionClaim;
   startedAt: string;
+  sessionHistory?: readonly SessionTurn[];
+  routingUsage?: TokenUsage;
   options: StartRunOptions;
 }
 
@@ -126,6 +136,9 @@ interface RuntimeDegradationDecision {
   qps: number;
   degradedScene?: SceneManifest | undefined;
 }
+
+const sessionFollowUp = /^(?:换成|换个|换一家|再找|其他|那|第[一二三四五12345]家|这[个家]|上[个一]|刚才|还有)/u;
+const routeReasonRedactor = new PiiRedactor();
 
 const HEAVY_STRATEGIES: ReadonlySet<ExecutionStrategy> = new Set([
   'grounded_agent_loop',
@@ -149,6 +162,9 @@ export class AiRuntime {
   private readonly knowledge: KnowledgeEvidencePort | undefined;
   private readonly observer: RuntimeObserver | undefined;
   private readonly fallbackSceneId: string | undefined;
+  private readonly sessionHistoryLimit: number;
+  private readonly semanticFallbackSceneIds: ReadonlySet<string>;
+  private readonly semanticClassificationCostUsd: number;
   private readonly engines = new Map<ExecutionStrategy, StrategyEngine>();
   private readonly hub: RuntimeEventHub;
   private readonly hitl: HitlCoordinator;
@@ -168,6 +184,12 @@ export class AiRuntime {
     this.knowledge = options.knowledge;
     this.observer = options.observer;
     this.fallbackSceneId = options.fallbackSceneId;
+    this.sessionHistoryLimit = options.sessionHistoryLimit ?? 5;
+    if (!Number.isInteger(this.sessionHistoryLimit) || this.sessionHistoryLimit < 1 || this.sessionHistoryLimit > 20) {
+      throw new RangeError('sessionHistoryLimit must be an integer between 1 and 20');
+    }
+    this.semanticFallbackSceneIds = new Set(options.semanticFallbackSceneIds);
+    this.semanticClassificationCostUsd = options.semanticClassificationCostUsd ?? 0.001;
     this.hub = options.hub ?? new RuntimeEventHub();
     this.clock = options.clock ?? (() => new Date());
     this.uuid = options.uuid ?? randomUUID;
@@ -217,8 +239,13 @@ export class AiRuntime {
     request: AiRunRequest,
     options: StartRunOptions = {},
   ): Promise<StartedRun> {
-    const routed = this.router.route(request);
-    const decision = this.decideStrategy(routed.scene);
+    const session = await this.sessionHistory(request);
+    const runId = this.uuid();
+    this.degradation?.recordRequest();
+    const snapshot = this.degradation?.snapshot();
+    const { route: routed, usage: routingUsage } = await this.routeRun(request, session, runId, snapshot, options.signal);
+    const decision = this.decideStrategy(routed.scene, this.degradation?.snapshot());
+    const sessionHistory = session.filter((turn) => turn.sceneId === (decision.degradedScene ?? routed.scene).sceneId);
     const strategy = decision.strategy;
     const route: RouteDecision = {
       ...routed,
@@ -237,7 +264,6 @@ export class AiRuntime {
       );
     }
 
-    const runId = this.uuid();
     await this.ledger.createRun({
       runId,
       userScopeHash: hashUserScope(request.userId),
@@ -275,8 +301,7 @@ export class AiRuntime {
       }
     });
 
-    const startedAt = this.clock().toISOString();
-    void this.executeRun({
+    const execution: ExecuteRunInput = {
       runId,
       request,
       route,
@@ -285,21 +310,13 @@ export class AiRuntime {
       engine,
       emitter,
       claim,
-      startedAt,
+      startedAt: this.clock().toISOString(),
+      ...(sessionHistory.length === 0 ? {} : { sessionHistory }),
+      ...(routingUsage === undefined ? {} : { routingUsage }),
       options,
-    })
-      .catch(async (error: unknown) => {
-        await this.failRun(
-          runId,
-          route,
-          strategy,
-          decision,
-          emitter,
-          claim,
-          startedAt,
-          error,
-        );
-      })
+    };
+    void this.executeRun(execution)
+      .catch((error: unknown) => this.failRun(execution, error))
       .finally(async () => {
         unsubscribe();
         channel.close();
@@ -459,7 +476,9 @@ export class AiRuntime {
 
   async getXRay(runId: string): Promise<XRayTraceSummary> {
     const run = await this.ledger.getRun(runId);
-    const stored = await latestEventPayload(this.ledger, runId, 'runtime.xray');
+    const stored = await latestEventPayload(this.ledger, runId, 'runtime.xray') ??
+      (typeof run.output === 'object' && run.output !== null && 'xray' in run.output
+        ? run.output.xray : undefined);
     if (stored !== undefined) {
       const parsed = xRayTraceSummarySchema.safeParse(stored);
       if (parsed.success) {
@@ -500,13 +519,104 @@ export class AiRuntime {
     this.engines.set(engine.strategy, engine);
   }
 
-  private decideStrategy(scene: SceneManifest): RuntimeDegradationDecision {
-    if (this.degradation === undefined) {
-      return { strategy: scene.strategy, degraded: false, qps: 0 };
+  private async sessionHistory(request: AiRunRequest): Promise<SessionTurn[]> {
+    if (request.sessionId === undefined) return [];
+    if (this.ledger.loadSessionHistory === undefined) {
+      throw new EngineConfigurationError('The run ledger does not support sessions');
+    }
+    const records = await this.ledger.loadSessionHistory({
+      sessionId: request.sessionId.toLowerCase(),
+      userScopeHash: hashUserScope(request.userId),
+      limit: this.sessionHistoryLimit,
+    });
+    return summarizeSessionTurns(records, this.scenes);
+  }
+
+  private async routeRun(
+    request: AiRunRequest,
+    session: readonly SessionTurn[],
+    runId: string,
+    snapshot: DegradationSnapshot | undefined,
+    signal: AbortSignal | undefined,
+  ): Promise<{ route: RouteDecision; usage?: TokenUsage }> {
+    let route: RouteDecision | undefined;
+    try {
+      route = this.router.route(request);
+    } catch (error) {
+      if (!(error instanceof NoRouteError)) throw error;
+    }
+    if (request.sceneId !== undefined) return { route: route ?? this.router.fallback() };
+    const best = route?.candidates[0];
+    const second = route?.candidates[1];
+    const ambiguous = best !== undefined && second?.score === best.score;
+    if (route?.matchedKeywords.length && !ambiguous) return { route };
+
+    const previous = session[0];
+    if (snapshot?.degraded !== true && previous !== undefined && sessionFollowUp.test(request.input.trim())) {
+      const scene = this.scenes.get(previous.sceneId);
+      if (this.isSafeRoutingScene(scene)) {
+        return { route: this.router.select(scene, `session_continuation:${scene.sceneId}`) };
+      }
     }
 
-    this.degradation.recordRequest();
-    const snapshot = this.degradation.snapshot();
+    if (this.gateway === undefined || this.semanticFallbackSceneIds.size === 0) {
+      return { route: route ?? this.router.fallback() };
+    }
+    const safeFallback = () => {
+      const fallback = this.router.fallback();
+      if (!this.isSemanticScene(fallback.scene)) {
+        throw new NoRouteError('No safe fallback scene is configured');
+      }
+      return fallback;
+    };
+    const allowedScenes = this.scenes.list().filter((scene) =>
+      this.isSemanticScene(scene) && (!ambiguous || route?.candidates.some((candidate) => candidate.sceneId === scene.sceneId && candidate.score === best?.score)),
+    );
+    if (snapshot?.degraded === true || allowedScenes.length === 0) return { route: safeFallback() };
+
+    let classified: Awaited<ReturnType<typeof classifyScene>> | undefined;
+    try {
+      classified = await classifyScene({
+        gateway: this.gateway,
+        request,
+        runId,
+        allowedScenes,
+        estimatedCostUsd: this.semanticClassificationCostUsd,
+        signal,
+      });
+    } catch {
+      signal?.throwIfAborted();
+    }
+    const selected = classified?.result;
+    const scene = allowedScenes.find((candidate) => candidate.sceneId === selected?.sceneId);
+    if (scene === undefined || selected === undefined || selected.confidence < 0.75) {
+      return {
+        route: safeFallback(),
+        ...(classified === undefined ? {} : { usage: classified.usage }),
+      };
+    }
+
+    const reason = routeReasonRedactor.redact(selected.reason).replace(/[<>\r\n]/g, ' ');
+    return {
+      route: this.router.select(scene, `semantic_fallback:${scene.sceneId}:${reason}`, [...(route?.candidates ?? [])]),
+      ...(classified === undefined ? {} : { usage: classified.usage }),
+    };
+  }
+
+  private isSemanticScene(scene: SceneManifest): boolean {
+    return this.semanticFallbackSceneIds.has(scene.sceneId) && this.isSafeRoutingScene(scene);
+  }
+
+  private isSafeRoutingScene(scene: SceneManifest): boolean {
+    return (scene.strategy === 'fast_tool_route' || scene.strategy === 'grounded_agent_loop') &&
+      scene.domain !== 'merchant_ops' && scene.hitl === undefined &&
+      scene.allowedTools.every((name) => this.tools.has(name) && this.tools.get(name).permission !== 'financial_write');
+  }
+
+  private decideStrategy(scene: SceneManifest, snapshot: DegradationSnapshot | undefined): RuntimeDegradationDecision {
+    if (snapshot === undefined) {
+      return { strategy: scene.strategy, degraded: false, qps: 0 };
+    }
     const unchanged: RuntimeDegradationDecision = {
       strategy: scene.strategy,
       degraded: false,
@@ -584,7 +694,7 @@ export class AiRuntime {
       if (outcome.status === 'awaiting_confirmation') {
         const xray = this.xrayOf(
           input,
-          outcome,
+          outcome.metrics,
           completedAt,
           'awaiting_confirmation',
         );
@@ -595,10 +705,15 @@ export class AiRuntime {
         return this.ledger.getRun(input.runId);
       }
 
-      const xray = this.xrayOf(input, outcome, completedAt, 'completed');
+      const xray = this.xrayOf(input, outcome.metrics, completedAt, 'completed');
       const output = { result: outcome.output, xray };
+      const chips = typeof outcome.output === 'object' && outcome.output !== null &&
+        'clarificationChips' in outcome.output
+          ? clarificationChipsSchema.safeParse(outcome.output.clarificationChips)
+          : undefined;
       await input.emitter.emitStandard('result_submitted', {
         output: outcome.output,
+        ...(chips?.success === true ? { clarificationChips: chips.data } : {}),
       });
       await input.emitter.transition('completed', {
         output,
@@ -622,29 +737,12 @@ export class AiRuntime {
       );
       return this.ledger.getRun(input.runId);
     } catch (error) {
-      return this.failRun(
-        input.runId,
-        input.route,
-        input.strategy,
-        input.decision,
-        input.emitter,
-        input.claim,
-        input.startedAt,
-        error,
-      );
+      return this.failRun(input, error);
     }
   }
 
-  private async failRun(
-    runId: string,
-    route: RouteDecision,
-    strategy: ExecutionStrategy,
-    decision: RuntimeDegradationDecision,
-    emitter: RunEventEmitter,
-    claim: RunExecutionClaim,
-    startedAt: string,
-    error: unknown,
-  ): Promise<RunRecord> {
+  private async failRun(input: ExecuteRunInput, error: unknown): Promise<RunRecord> {
+    const { runId, decision, emitter, claim } = input;
     const current = await this.ledger.getRun(runId).catch(() => undefined);
     if (current !== undefined && isTerminal(current.status)) return current;
 
@@ -654,24 +752,12 @@ export class AiRuntime {
       error instanceof JavaBridgeUncertainError ||
       code === 'effect_may_have_completed';
     const metrics = await this.metricsFromEvents(runId);
-    const xray = buildXRaySummary({
-      runId,
-      sceneId: route.scene.sceneId,
-      strategy,
-      status: 'failed',
-      routeReason: route.reason,
-      turnCount: metrics.turnCount,
-      toolCallCount: metrics.toolCallCount,
-      inputTokens: metrics.usage.inputTokens,
-      outputTokens: metrics.usage.outputTokens,
-      totalCostUsd: metrics.usage.costUsd,
-      degraded: decision.degraded,
-      ...(decision.degraded && decision.reason !== undefined
-        ? { degradationReason: decision.reason }
-        : {}),
-      startedAt,
-      completedAt: this.clock().toISOString(),
-    });
+    const xray = this.xrayOf(
+      input,
+      metrics,
+      this.clock().toISOString(),
+      'failed',
+    );
 
     try {
       await emitter.transition('failed', {
@@ -827,6 +913,7 @@ export class AiRuntime {
       route: input.route,
       strategy: input.strategy,
       degraded: input.decision.degraded,
+      ...(input.sessionHistory === undefined ? {} : { sessionHistory: input.sessionHistory }),
       emit: input.emitter,
       ledger: this.ledger,
       tools: this.tools,
@@ -848,11 +935,11 @@ export class AiRuntime {
 
   private xrayOf(
     input: ExecuteRunInput,
-    outcome: EngineOutcome,
+    metrics: EngineMetrics,
     completedAt: string,
     status: RunStatus,
   ): XRayTraceSummary {
-    const metrics = outcome.metrics;
+    const usage = input.routingUsage === undefined ? metrics.usage : addUsage(metrics.usage, input.routingUsage);
     return buildXRaySummary({
       runId: input.runId,
       sceneId: input.route.scene.sceneId,
@@ -861,9 +948,10 @@ export class AiRuntime {
       routeReason: input.route.reason,
       turnCount: metrics.turnCount,
       toolCallCount: metrics.toolCallCount,
-      inputTokens: metrics.usage.inputTokens,
-      outputTokens: metrics.usage.outputTokens,
-      totalCostUsd: metrics.usage.costUsd,
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      totalCostUsd: usage.costUsd,
+      ...(input.sessionHistory === undefined ? {} : { sessionContext: { inheritedTurnCount: input.sessionHistory.length } }),
       degraded: input.decision.degraded || metrics.degraded,
       ...(input.decision.degraded && input.decision.reason !== undefined
         ? { degradationReason: input.decision.reason }

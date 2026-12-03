@@ -5,7 +5,14 @@ import type { Pool, PoolClient } from 'pg';
 import { MemoryValidationError } from './errors.js';
 import { isRecord } from './http.js';
 import { isUserScopeHash, type UserScopeHash } from './scope.js';
-import { mergeActiveMemory, mergePersistedMemory } from './staging-store.js';
+import {
+  discardMemory,
+  isAddClosed,
+  isUserDeletedMemory,
+  mergeActiveMemory,
+  mergePersistedMemory,
+  scrubDeletedMemory,
+} from './staging-store.js';
 import { isLockedMemoryTag, isMemoryTag } from './tags.js';
 import type {
   MemoryStagingStore,
@@ -229,12 +236,21 @@ export class PostgresMemoryStagingStore implements MemoryStagingStore {
   ): Promise<StagedMemoryRecord | undefined> {
     return this.#mutate(id, (record) => {
       if (record.state === 'discarded') return record;
-      return {
-        ...record,
-        state: 'discarded',
-        discardedAt,
-        discardReason: reason,
-      };
+      return discardMemory(record, discardedAt, reason);
+    });
+  }
+
+  async scrubUserDeletion(
+    id: string,
+    userScopeHash: UserScopeHash,
+  ): Promise<void> {
+    await this.#mutate(id, (record) => {
+      if (
+        record.userScopeHash !== userScopeHash ||
+        !isUserDeletedMemory(record)
+      )
+        return record;
+      return scrubDeletedMemory(record);
     });
   }
 
@@ -245,10 +261,15 @@ export class PostgresMemoryStagingStore implements MemoryStagingStore {
     claimToken: string,
     claimedAt: string,
     leaseExpiresAt: string,
+    reconcileDeletedAdd = false,
   ): Promise<RemoteOperationClaim | undefined> {
-    let blockedStatus: 'busy' | 'succeeded' | undefined;
+    let blockedStatus: 'busy' | 'closed' | 'succeeded' | undefined;
     let fence: RemoteOperationFence | undefined;
     const record = await this.#mutate(id, (currentRecord) => {
+      if (isAddClosed(currentRecord, kind, operationId, reconcileDeletedAdd)) {
+        blockedStatus = 'closed';
+        return currentRecord;
+      }
       const current = getRemoteOperation(currentRecord, kind);
       if (
         current?.operationId === operationId &&
@@ -276,8 +297,7 @@ export class PostgresMemoryStagingStore implements MemoryStagingStore {
       });
     });
     if (record === undefined) return undefined;
-    if (blockedStatus === 'busy') return { status: 'busy', record };
-    if (blockedStatus === 'succeeded') return { status: 'succeeded', record };
+    if (blockedStatus !== undefined) return { status: blockedStatus, record };
     if (fence === undefined) {
       throw new MemoryValidationError(
         'claimed remote operation is missing a fence',

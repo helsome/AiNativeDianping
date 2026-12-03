@@ -1,5 +1,5 @@
 import type { UserScopeHash } from './scope.js';
-import { unionMemoryTags } from './tags.js';
+import { isLockedMemory, isLockedMemoryTag, unionMemoryTags } from './tags.js';
 import type {
   MemoryStagingStore,
   RemoteMemoryOperation,
@@ -87,14 +87,19 @@ export class InMemoryMemoryStagingStore implements MemoryStagingStore {
     const existing = this.#records.get(id);
     if (existing === undefined || existing.state === 'discarded')
       return existing;
-    const discarded: StagedMemoryRecord = {
-      ...existing,
-      state: 'discarded',
-      discardedAt,
-      discardReason: reason,
-    };
+    const discarded = discardMemory(existing, discardedAt, reason);
     this.#records.set(id, discarded);
     return discarded;
+  }
+
+  async scrubUserDeletion(
+    id: string,
+    userScopeHash: UserScopeHash,
+  ): Promise<void> {
+    const record = this.#records.get(id);
+    if (record?.userScopeHash !== userScopeHash || !isUserDeletedMemory(record))
+      return;
+    this.#records.set(id, scrubDeletedMemory(record));
   }
 
   async claimRemoteOperation(
@@ -104,9 +109,13 @@ export class InMemoryMemoryStagingStore implements MemoryStagingStore {
     claimToken: string,
     claimedAt: string,
     leaseExpiresAt: string,
+    reconcileDeletedAdd = false,
   ): Promise<RemoteOperationClaim | undefined> {
     const record = this.#records.get(id);
     if (record === undefined) return undefined;
+    if (isAddClosed(record, kind, operationId, reconcileDeletedAdd)) {
+      return { status: 'closed', record };
+    }
     const current = getRemoteOperation(record, kind);
     if (
       current?.operationId === operationId &&
@@ -187,6 +196,61 @@ export class InMemoryMemoryStagingStore implements MemoryStagingStore {
     }
     return undefined;
   }
+}
+
+export const USER_DELETED_MEMORY = 'user_deleted';
+const USER_DELETED_LOCKED_MEMORY = 'user_deleted_locked';
+
+export function isUserDeletedMemory(record: StagedMemoryRecord): boolean {
+  return (
+    record.state === 'discarded' &&
+    (record.discardReason === USER_DELETED_MEMORY ||
+      record.discardReason === USER_DELETED_LOCKED_MEMORY)
+  );
+}
+
+export function discardMemory(
+  record: StagedMemoryRecord,
+  discardedAt: string,
+  reason: string,
+): StagedMemoryRecord {
+  return {
+    ...record,
+    state: 'discarded',
+    discardedAt,
+    discardReason:
+      reason === USER_DELETED_MEMORY && isLockedMemory(record.tags)
+        ? USER_DELETED_LOCKED_MEMORY
+        : reason,
+  };
+}
+
+export function scrubDeletedMemory(
+  record: StagedMemoryRecord,
+): StagedMemoryRecord {
+  return {
+    ...record,
+    normalizedFactKey: record.id,
+    content: '',
+    provenanceRunId: '',
+    confidence: 0,
+    tags: record.tags.filter(isLockedMemoryTag),
+  };
+}
+
+export function isAddClosed(
+  record: StagedMemoryRecord,
+  kind: RemoteMemoryOperationKind,
+  operationId: string,
+  reconcileDeletedAdd: boolean,
+): boolean {
+  return (
+    kind === 'add' &&
+    record.state === 'discarded' &&
+    (!reconcileDeletedAdd ||
+      !isUserDeletedMemory(record) ||
+      record.remoteAdd?.operationId !== operationId)
+  );
 }
 
 export function mergeActiveMemory(

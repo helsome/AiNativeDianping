@@ -13,4 +13,6 @@ export * from './run-orchestrator.js';
 export * from './scene-manifest.js';
 export * from './scene-registry.js';
 export * from './stream.js';
+export * from './session-context.js';
+export { SEMANTIC_ROUTE_PROMPT } from './semantic-route.js';
 export * from './types.js';

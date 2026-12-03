@@ -111,6 +111,65 @@ describeIf('PostgresMemoryStagingStore against real Postgres', () => {
     };
   }
 
+  it('audits explicit locked memory deletion and clears the staged data across adapter instances', async () => {
+    const { userId, scope } = newUser('user-deletion');
+    const { userId: otherUser } = newUser('other-user');
+    const { adapter } = createAdapter('2026-11-30T00:00:00.000Z');
+    const { adapter: second } = createAdapter('2026-11-30T00:00:01.000Z');
+    const { record } = await adapter.stageCandidate(
+      userId,
+      {
+        factKey: 'seafood allergy',
+        content: 'I am allergic to seafood',
+        tags: ['allergy'],
+        confidence: 0.99,
+      },
+      { provenanceRunId: 'private-provenance' },
+    );
+    expect(await adapter.listUserMemories(otherUser)).toEqual([]);
+    await expect(
+      adapter.confirmUserMemory(otherUser, record.id),
+    ).rejects.toMatchObject({ name: 'MemoryNotFoundError' });
+    await expect(
+      adapter.deleteUserMemory(otherUser, record.id),
+    ).rejects.toMatchObject({ name: 'MemoryNotFoundError' });
+    expect(await second.confirmUserMemory(userId, record.id)).toMatchObject({
+      state: 'confirmed',
+      locked: true,
+    });
+    expect(await adapter.recall(userId, 'seafood', 5)).toHaveLength(1);
+
+    await Promise.all([
+      adapter.deleteUserMemory(userId, record.id),
+      second.deleteUserMemory(userId, record.id),
+    ]);
+    expect(await second.recall(userId, 'seafood', 5)).toEqual([]);
+    expect(await adapter.listUserMemories(userId)).toEqual([]);
+    await expect(
+      second.confirmUserMemory(userId, record.id),
+    ).rejects.toMatchObject({ name: 'MemoryNotFoundError' });
+    const result = await requirePool().query(
+      'SELECT state, content, source_run_id FROM ai_memory_staging WHERE id = $1 AND user_scope_hash = $2',
+      [record.id, scope],
+    );
+    expect(result.rows).toEqual([
+      expect.objectContaining({
+        state: 'discarded',
+        content: expect.objectContaining({
+          content: '',
+          factKey: record.id,
+          provenanceRunId: '',
+          discardReason: 'user_deleted_locked',
+          discardedAt: expect.any(String),
+        }),
+        source_run_id: null,
+      }),
+    ]);
+    expect(JSON.stringify(result.rows)).not.toMatch(
+      /seafood|private-provenance/,
+    );
+  });
+
   it('persists staging as in_flight and hides it from recall until confirmed', async () => {
     const { userId, scope } = newUser('confirm');
     const { adapter } = createAdapter('2026-11-23T00:00:00.000Z');

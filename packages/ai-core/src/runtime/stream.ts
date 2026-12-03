@@ -286,6 +286,7 @@ export interface XRaySummaryInput {
   degraded: boolean;
   degradationReason?: DegradationReason | undefined;
   memoryHitCount?: number | undefined;
+  sessionContext?: XRayTraceSummary['sessionContext'];
   knowledgeVersionHashes?: readonly string[] | undefined;
   langfuseTraceId?: string | undefined;
   startedAt: string;
@@ -321,6 +322,7 @@ export function buildXRaySummary(input: XRaySummaryInput): XRayTraceSummary {
       ? {}
       : { memoryHitCount: input.memoryHitCount }),
     ...(knowledgeVersionHashes.length === 0 ? {} : { knowledgeVersionHashes }),
+    ...(input.sessionContext === undefined ? {} : { sessionContext: input.sessionContext }),
     ...(input.langfuseTraceId === undefined
       ? {}
       : { langfuseTraceId: input.langfuseTraceId }),

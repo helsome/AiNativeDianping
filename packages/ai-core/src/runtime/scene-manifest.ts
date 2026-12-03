@@ -6,6 +6,7 @@ import type { ModelTier } from '../gateway/types.js';
 import type { RiskLevel } from '../ledger/types.js';
 import type { ToolResult } from '../tools/types.js';
 import type { Permission } from '../policy/types.js';
+import type { SessionTurnSummary } from './session-context.js';
 
 export const sceneDomainSchema = z.enum([
   'lbs',
@@ -176,6 +177,7 @@ export interface SceneManifest<TOutput = unknown> {
   routing: z.output<typeof sceneRoutingSchema>;
   outputSchema: z.ZodType<TOutput>;
   systemPrompt: string;
+  summarizeSessionTurn?(output: unknown): SessionTurnSummary | undefined;
   fastPath?: FastPathPlan;
   hitl?: HitlProposalPlan;
   knowledgeFallback?: KnowledgeFallbackPlan;

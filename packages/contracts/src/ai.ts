@@ -34,6 +34,20 @@ export const aiRunRequestSchema = z
   })
   .strict();
 
+export const clarificationChipSchema = z
+  .object({
+    label: z.string().trim().min(1).max(80),
+    value: z.string().trim().min(1).max(300),
+  })
+  .strict();
+
+export const clarificationChipsSchema = z.array(clarificationChipSchema).max(8);
+
+export const aiResultPayloadSchema = z.object({
+  output: z.unknown(),
+  clarificationChips: clarificationChipsSchema.optional(),
+}).strict();
+
 export const proposalStatusSchema = z.enum([
   'pending',
   'approved',
@@ -169,7 +183,7 @@ export const aiStreamEventSchema = z
       .object({
         ...streamEnvelopeShape,
         eventType: z.literal('result_submitted'),
-        payload: z.object({ output: z.unknown() }).strict(),
+        payload: aiResultPayloadSchema,
       })
       .strict(),
     z
@@ -236,7 +250,7 @@ export const aiStreamEventSchema = z
       .object({
         ...streamEnvelopeShape,
         eventType: z.literal('run.completed'),
-        payload: z.object({ output: z.unknown() }).strict(),
+        payload: aiResultPayloadSchema,
       })
       .strict(),
     z
@@ -282,6 +296,7 @@ export const xRayTraceSummarySchema = z
     degraded: z.boolean(),
     degradationReason: z.string().max(500).optional(),
     memoryHitCount: z.number().int().nonnegative().optional(),
+    sessionContext: z.object({ inheritedTurnCount: z.number().int().positive().max(20) }).strict().optional(),
     knowledgeVersionHashes: z
       .array(z.string().regex(/^[a-f0-9]{64}$/))
       .optional(),
@@ -293,6 +308,7 @@ export const xRayTraceSummarySchema = z
 
 export type ExecutionStrategy = z.output<typeof executionStrategySchema>;
 export type AiRunRequest = z.output<typeof aiRunRequestSchema>;
+export type ClarificationChip = z.output<typeof clarificationChipSchema>;
 export type AiStreamEvent = z.output<typeof aiStreamEventSchema>;
 export type ActionProposal = z.output<typeof actionProposalSchema>;
 export type XRayTraceSummary = z.output<typeof xRayTraceSummarySchema>;

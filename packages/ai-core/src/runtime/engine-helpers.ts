@@ -100,6 +100,7 @@ export async function invokeTool(
         userId: context.request.userId,
         sceneId: context.scene.sceneId,
         turn: options.turn ?? 1,
+        ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
         ...(context.authToken === undefined
           ? {}
           : { authToken: context.authToken }),
@@ -241,6 +242,7 @@ export function createGatewayToolBridge(
           userId: context.request.userId,
           sceneId: context.scene.sceneId,
           turn: toolContext.turn,
+          ...(context.sessionHistory === undefined ? {} : { sessionHistory: context.sessionHistory }),
           ...(context.authToken === undefined
             ? {}
             : { authToken: context.authToken }),

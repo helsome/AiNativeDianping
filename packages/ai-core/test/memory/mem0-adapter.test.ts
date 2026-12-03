@@ -734,6 +734,69 @@ describe('Mem0Adapter', () => {
     expect(retried.remoteAdd?.operationId).toBe(backend.adds[0]?.operationId);
   });
 
+  it('reconciles an ambiguously delivered add before deleting and suppresses stale remote search hits', async () => {
+    const store = new InMemoryMemoryStagingStore();
+    const backend = new RecordingMem0Backend();
+    const published = new Map<string, Mem0BackendHit>();
+    const addedOperations = new Set<string>();
+    backend.add = async (request) => {
+      backend.adds.push(request);
+      if (addedOperations.has(request.operationId)) return;
+      addedOperations.add(request.operationId);
+      published.set(request.memoryId, {
+        id: 'provider-generated-id',
+        stagedMemoryId: request.memoryId,
+        factKey: request.factKey,
+        content: request.content,
+        tags: request.tags,
+        score: 1,
+        observedAt: request.observedAt,
+      });
+      throw new Error('add response lost after backend write');
+    };
+    backend.search = async () => [...published.values()];
+    backend.remove = async (request) => {
+      backend.removes.push(request);
+      if (backend.removes.length === 1) throw new Error('backend unavailable');
+      published.delete(request.memoryId);
+    };
+
+    const adapter = new Mem0Adapter({ store, backend });
+    const { record } = await adapter.stageCandidate(
+      '42',
+      {
+        factKey: 'peanut allergy',
+        content: 'I am allergic to peanuts',
+        tags: ['allergy'],
+        confidence: 0.99,
+      },
+      { provenanceRunId: 'test-run' },
+    );
+
+    await expect(adapter.confirmUserMemory('42', record.id)).rejects.toThrow(
+      'add response lost',
+    );
+    expect(await adapter.recall('42', 'peanuts', 5)).toHaveLength(1);
+    const replacement = new Mem0Adapter({ store, backend });
+    await expect(replacement.deleteUserMemory('42', record.id)).rejects.toThrow(
+      'backend unavailable',
+    );
+    expect(published.size).toBe(1);
+    expect(await adapter.recall('42', 'peanuts', 5)).toEqual([]);
+    expect(await replacement.listUserMemories('42')).toEqual([]);
+    await expect(
+      adapter.confirmUserMemory('42', record.id),
+    ).rejects.toBeInstanceOf(MemoryNotFoundError);
+
+    await replacement.deleteUserMemory('42', record.id);
+    expect(published.size).toBe(0);
+    expect(backend.adds).toHaveLength(2);
+    expect(backend.adds[1]?.operationId).toBe(backend.adds[0]?.operationId);
+    expect(backend.removes).toHaveLength(2);
+    expect(backend.removes[1]).toEqual(backend.removes[0]);
+    expect(backend.removes[1]?.userScopeHash).toBe(hashUserScope('42'));
+  });
+
   it('keeps failed remote removes retryable after local discard', async () => {
     const clock = new FixedClock('2026-11-23T00:00:00.000Z');
     const backend = new RecordingMem0Backend();
@@ -867,6 +930,45 @@ describe('Mem0Adapter', () => {
     );
   });
 
+  it('accepts an empty remote deletion response and marks transport failures as unavailable', async () => {
+    let recovered = false;
+    const requests: Array<Record<string, unknown>> = [];
+    const backend = new HttpMem0Backend({
+      apiUrl: 'https://mem0.example/',
+      apiKey: 'test',
+      fetchImpl: async (_url, options) => {
+        expect(options?.signal).toBeInstanceOf(AbortSignal);
+        requests.push(JSON.parse(options?.body ?? '{}'));
+        if (!recovered) throw new Error('upstream unavailable');
+        return {
+          ok: true,
+          status: 204,
+          async json() {
+            throw new Error('204 has no JSON body');
+          },
+        };
+      },
+    });
+    const request = {
+      memoryId: 'staged-memory',
+      operationId: 'scoped-delete-operation',
+      userScopeHash: hashUserScope('42'),
+      factKey: 'peanut allergy',
+    };
+    await expect(backend.remove(request)).rejects.toMatchObject({
+      name: 'Mem0ProtocolError',
+    });
+    recovered = true;
+    await expect(backend.remove(request)).resolves.toBeUndefined();
+    expect(requests).toEqual([
+      {
+        user_id: request.userScopeHash,
+        filters: { memory_id: 'staged-memory', fact_key: 'peanut allergy' },
+      },
+      requests[0],
+    ]);
+  });
+
   it('uses the remote Mem0 protocol with the hashed scope when configured', async () => {
     const calls: Array<{
       url: string;
@@ -892,6 +994,7 @@ describe('Mem0Adapter', () => {
                 memory: 'likes tea',
                 score: 0.9,
                 metadata: {
+                  memory_id: 'memory-1',
                   fact_key: 'likes tea',
                   tags: ['preference'],
                   observed_at: '2026-11-23T00:00:00.000Z',
@@ -933,6 +1036,8 @@ describe('Mem0Adapter', () => {
     expect(addBody.metadata?.operation_id).toBe('operation-1');
     expect(calls[0]?.init?.body).not.toContain('"userId"');
     expect(hits).toHaveLength(1);
+    expect(hits[0]?.id).toBe('remote-1');
+    expect(hits[0]?.stagedMemoryId).toBe('memory-1');
     expect(hits[0]?.content).toBe('likes tea');
     expect(hits[0]?.provenanceRunId).toBe('run-1');
   });

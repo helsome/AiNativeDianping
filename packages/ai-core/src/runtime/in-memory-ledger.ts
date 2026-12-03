@@ -12,6 +12,7 @@ import {
   RunNotAcceptingProposalsError,
   RunNotFoundError,
   RunOwnershipConflictError,
+  SessionOwnershipError,
   UnknownEventCursorError,
   LedgerValidationError,
 } from '../ledger/errors.js';
@@ -37,6 +38,7 @@ import type {
   RunRecord,
   RunStatus,
   RunStatusUpdate,
+  SessionHistoryQuery,
   SettleProposalOptions,
   TerminalRunEvent,
   UncertainProposalOptions,
@@ -79,6 +81,7 @@ export interface InMemoryRuntimeLedgerOptions {
  * never need PostgreSQL; production composition wraps DurableRunLedger.
  */
 export class InMemoryRuntimeLedger implements RuntimeLedger {
+  private readonly sessionOwners = new Map<string, string>();
   private readonly runs = new Map<string, RunRecord>();
   private readonly events = new Map<string, RunEvent[]>();
   private readonly proposals = new Map<string, ActionProposalRecord>();
@@ -121,6 +124,27 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
 
   async getRun(runId: string): Promise<RunRecord> {
     return cloneRun(this.requireRun(runId));
+  }
+
+  async loadSessionHistory(input: SessionHistoryQuery): Promise<RunRecord[]> {
+    const runs = [...this.runs.values()].filter((run) =>
+      typeof run.request === 'object' && run.request !== null &&
+      'sessionId' in run.request && typeof run.request.sessionId === 'string' &&
+      run.request.sessionId.toLowerCase() === input.sessionId,
+    );
+    const owner = this.sessionOwners.get(input.sessionId) ??
+      runs.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))[0]?.userScopeHash ??
+      input.userScopeHash;
+    this.sessionOwners.set(input.sessionId, owner);
+    if (owner !== input.userScopeHash) throw new SessionOwnershipError();
+    return runs
+      .filter((run) => run.userScopeHash === owner && run.status === 'completed')
+      .sort((a, b) =>
+        (b.completedAt ?? '').localeCompare(a.completedAt ?? '') ||
+        b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
+      )
+      .slice(0, input.limit)
+      .map(cloneRun);
   }
 
   async claimRun(

@@ -16,6 +16,12 @@ export class LedgerValidationError extends LedgerError {
   }
 }
 
+export class SessionOwnershipError extends LedgerError {
+  constructor() {
+    super('Session does not belong to the authenticated user', 'session_forbidden', 403);
+  }
+}
+
 export class RunNotFoundError extends LedgerError {
   readonly runId: string;
 

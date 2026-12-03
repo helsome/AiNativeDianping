@@ -43,6 +43,15 @@ CREATE INDEX IF NOT EXISTS ai_runs_recovery_idx
   ON ai_runs (created_at, id)
   WHERE status IN ('queued', 'running');
 
+CREATE TABLE IF NOT EXISTS ai_sessions (
+  id uuid PRIMARY KEY,
+  user_scope_hash char(64) NOT NULL CHECK (user_scope_hash ~ '^[0-9a-f]{64}$')
+);
+
+CREATE INDEX IF NOT EXISTS ai_runs_session_history_idx
+  ON ai_runs ((lower(request->>'sessionId')), created_at, id)
+  WHERE request->>'sessionId' IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS ai_run_events (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   event_id uuid NOT NULL UNIQUE,

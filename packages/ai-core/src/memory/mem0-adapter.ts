@@ -18,7 +18,11 @@ import {
   sanitizeOutboundText,
 } from './normalize.js';
 import { hashUserScope } from './scope.js';
-import { InMemoryMemoryStagingStore } from './staging-store.js';
+import {
+  InMemoryMemoryStagingStore,
+  isUserDeletedMemory,
+  USER_DELETED_MEMORY,
+} from './staging-store.js';
 import { isLockedMemory, normalizeMemoryTags } from './tags.js';
 import type {
   Clock,
@@ -34,6 +38,7 @@ import type {
   StageCandidateOptions,
   StageCandidateResult,
   StagedMemoryRecord,
+  UserMemory,
 } from './types.js';
 
 interface ParsedFact {
@@ -167,6 +172,76 @@ export class Mem0Adapter {
     return this.#syncAdd(current);
   }
 
+  async listUserMemories(userId: string): Promise<readonly UserMemory[]> {
+    const records = await this.#store.listByScope(hashUserScope(userId));
+    const now = this.#clock.now();
+    return records.flatMap((record) => {
+      if (isMemoryExpired(record.tags, record.observedAt, now, this.#decayDays))
+        return [];
+      const memory = toUserMemory(record);
+      return memory === undefined ? [] : [memory];
+    });
+  }
+
+  async confirmUserMemory(userId: string, id: string): Promise<UserMemory> {
+    const record = await this.#findUserMemory(userId, id);
+    const confirmed = await this.#store.confirm(
+      record.id,
+      this.#clock.now().toISOString(),
+    );
+    if (confirmed === undefined || confirmed.state === 'discarded') {
+      throw userMemoryNotFound();
+    }
+    const memory = toUserMemory(await this.#syncAdd(confirmed));
+    if (memory === undefined) throw userMemoryNotFound();
+    return memory;
+  }
+
+  async deleteUserMemory(userId: string, id: string): Promise<void> {
+    const record = await this.#findUserMemory(userId, id);
+    const deleted = await this.#store.discard(
+      record.id,
+      this.#clock.now().toISOString(),
+      USER_DELETED_MEMORY,
+    );
+    if (deleted === undefined || !isUserDeletedMemory(deleted)) {
+      throw userMemoryNotFound();
+    }
+    await this.#finishUserDeletion(deleted);
+  }
+
+  async #findUserMemory(
+    userId: string,
+    id: string,
+  ): Promise<StagedMemoryRecord> {
+    const record = await this.#store.findById(id);
+    if (record?.userScopeHash !== hashUserScope(userId)) {
+      throw userMemoryNotFound();
+    }
+    return record;
+  }
+
+  async #finishUserDeletion(record: StagedMemoryRecord): Promise<void> {
+    if (record.content === '') return;
+    // Resolve a possibly delivered add before deleting it. Both attempts use
+    // the original operation ID, so a late add cannot create a second entry.
+    if (
+      record.remoteAdd !== undefined &&
+      record.remoteAdd.status !== 'succeeded'
+    ) {
+      record = await this.#syncAdd(record, true);
+    }
+    if (record.remoteAdd !== undefined || record.confirmedAt !== undefined) {
+      if (this.#backend.remove === undefined) {
+        throw new MemoryStateError(
+          'Mem0 backend does not support deleting memories',
+        );
+      }
+      await this.#removeFromBackend(record);
+    }
+    await this.#store.scrubUserDeletion(record.id, record.userScopeHash);
+  }
+
   /**
    * Returns only confirmed, non-expired memories. Locked allergy/taboo facts
    * never decay; craving and temporary budget facts fade over the decay window.
@@ -188,8 +263,27 @@ export class Mem0Adapter {
       now: now.toISOString(),
     });
 
+    if (hits.length === 0) return [];
+    const states =
+      this.#backend instanceof LocalMem0Backend
+        ? undefined
+        : new Map(
+            (await this.#store.listByScope(scope)).map((record) => [
+              record.id,
+              record.state,
+            ]),
+          );
     const ranked: MemoryRecallHit[] = [];
     for (const hit of hits) {
+      if (states !== undefined) {
+        const state = states.get(hit.stagedMemoryId ?? hit.id);
+        if (
+          state !== 'confirmed' &&
+          (state !== undefined || hit.stagedMemoryId !== undefined)
+        ) {
+          continue;
+        }
+      }
       if (isMemoryExpired(hit.tags, hit.observedAt, now, this.#decayDays)) {
         continue;
       }
@@ -301,6 +395,10 @@ export class Mem0Adapter {
 
     for (const record of records) {
       if (record.state === 'discarded') {
+        if (isUserDeletedMemory(record)) {
+          await this.#finishUserDeletion(record);
+          continue;
+        }
         if (
           record.remoteAdd?.status === 'succeeded' &&
           record.remoteRemove?.status !== 'succeeded'
@@ -331,13 +429,17 @@ export class Mem0Adapter {
     return { scanned: records.length, forgotten, locked };
   }
 
-  async #syncAdd(record: StagedMemoryRecord): Promise<StagedMemoryRecord> {
-    const operationKey = `add:${record.id}`;
+  async #syncAdd(
+    record: StagedMemoryRecord,
+    reconcileDeletedAdd = false,
+  ): Promise<StagedMemoryRecord> {
+    const operationKey = `${reconcileDeletedAdd ? 'reconcile-add' : 'add'}:${record.id}`;
     const existing = this.#remoteOperations.get(operationKey);
     if (existing !== undefined) return existing;
     const operation = this.#convergeAdd(
       record.id,
       Date.now() + this.#remoteOperationWaitTimeoutMs,
+      reconcileDeletedAdd,
     ).finally(() => {
       this.#remoteOperations.delete(operationKey);
     });
@@ -348,6 +450,7 @@ export class Mem0Adapter {
   async #convergeAdd(
     id: string,
     deadline: number,
+    reconcileDeletedAdd: boolean,
   ): Promise<StagedMemoryRecord> {
     while (Date.now() <= deadline) {
       const current = await this.#store.findById(id);
@@ -371,15 +474,16 @@ export class Mem0Adapter {
         new Date(
           claimedAt.getTime() + this.#remoteOperationLeaseMs,
         ).toISOString(),
+        reconcileDeletedAdd,
       );
       if (claim === undefined) {
         throw new MemoryNotFoundError(`memory ${id} not found`);
       }
-      if (claim.status === 'busy') {
+      if (claim.status !== 'claimed') {
+        if (claim.status !== 'busy') return claim.record;
         await delay(this.#remoteOperationPollIntervalMs);
         continue;
       }
-      if (claim.status === 'succeeded') return claim.record;
 
       try {
         await this.#backend.add(toAddRequest(claim.record, operationId));
@@ -407,8 +511,13 @@ export class Mem0Adapter {
   }
 
   async #removeFromBackend(record: StagedMemoryRecord): Promise<void> {
-    if (!this.#backend.remove || record.remoteAdd?.status !== 'succeeded')
+    if (!this.#backend.remove) return;
+    if (
+      record.remoteAdd?.status !== 'succeeded' &&
+      !isUserDeletedMemory(record)
+    ) {
       return;
+    }
     const operationKey = `remove:${record.id}`;
     const existing = this.#remoteOperations.get(operationKey);
     if (existing !== undefined) {
@@ -455,11 +564,11 @@ export class Mem0Adapter {
       if (claim === undefined) {
         throw new MemoryNotFoundError(`memory ${id} not found`);
       }
-      if (claim.status === 'busy') {
+      if (claim.status !== 'claimed') {
+        if (claim.status !== 'busy') return claim.record;
         await delay(this.#remoteOperationPollIntervalMs);
         continue;
       }
-      if (claim.status === 'succeeded') return claim.record;
 
       try {
         await this.#backend.remove?.({
@@ -492,6 +601,26 @@ export class Mem0Adapter {
       `timed out waiting for memory ${id} remote remove`,
     );
   }
+}
+
+function userMemoryNotFound(): MemoryNotFoundError {
+  return new MemoryNotFoundError('Memory not found');
+}
+
+function toUserMemory(record: StagedMemoryRecord): UserMemory | undefined {
+  if (record.state === 'discarded') return undefined;
+  return {
+    id: record.id,
+    factKey: record.normalizedFactKey,
+    content: record.content,
+    tags: record.tags,
+    state: record.state,
+    locked: record.state === 'confirmed' && isLockedMemory(record.tags),
+    observedAt: record.observedAt,
+    ...(record.confirmedAt === undefined
+      ? {}
+      : { confirmedAt: record.confirmedAt }),
+  };
 }
 
 function parseFactInput(fact: MemoryFactInput, now: Date): ParsedFact {

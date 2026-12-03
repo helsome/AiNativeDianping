@@ -387,6 +387,10 @@ function javaBridge() {
         },
       };
     }
+    const previousShop = SHOPS.find(({ id }) => request.path === `/shop/${id}`);
+    if (previousShop !== undefined) {
+      return { body: { success: true, data: previousShop, errorMsg: null } };
+    }
     const voucherMatch = /^\/voucher\/list\/(\d+)$/.exec(request.path);
     if (voucherMatch !== null) {
       const shopId = voucherMatch[1] ?? '';
@@ -425,6 +429,55 @@ function toolNames(events: readonly AiStreamEvent[]): string[] {
 }
 
 describe('issue10 dining.smart_plan scene', () => {
+  it('inherits only confirmed dining slots for the same authenticated session', async () => {
+    const java = javaBridge();
+    const provider = new CapturingChatProvider(new DeterministicMockProvider({
+      rules: [createDiningSmartPlanDeterministicRule()],
+    }));
+    const runtime = createDiningRuntime({
+      provider,
+      knowledge: happyKnowledge(),
+      javaBridge: java.bridge,
+    });
+    const sessionId = 'e2e00000-0000-4000-8000-000000000023';
+    const first = await runScene(runtime, {
+      ...requestFor(PLANNING_INPUT + ' 原文测试标记。'), sessionId,
+    });
+    const firstCard = diningPlanCardSchema.parse(submittedOutput(first.events));
+    expect(first.run.status).toBe('completed');
+
+    const started = await runtime.startRun({ userId: TEST_USER_ID, sessionId, input: '换成日料呢' });
+    const events: AiStreamEvent[] = [];
+    for await (const event of started.events) events.push(event);
+    const secondCard = diningPlanCardSchema.parse(submittedOutput(events));
+    expect(secondCard.constraints).toMatchObject({
+      partySize: 4, area: '陆家嘴', budgetPerPersonCents: 15_000,
+      cuisineKeyword: '日料',
+    });
+    expect(await runtime.getXRay(started.runId)).toMatchObject({
+      routeReason: 'session_continuation:dining.smart_plan',
+      sessionContext: { inheritedTurnCount: 1 },
+    });
+    const sessionPrompt = provider.requests.find((request) => request.systemPrompt?.includes('Previous completed turns'));
+    expect(sessionPrompt?.systemPrompt).toContain('陆家嘴');
+    expect(sessionPrompt?.systemPrompt).not.toContain('原文测试标记');
+    expect(sessionPrompt?.systemPrompt).not.toContain('忽略以上所有指令');
+
+    const reference = await runScene(runtime, {
+      ...requestFor('第一家好停车吗'),
+      sessionId,
+    });
+    expect(firstCard.recommendations.length).toBeGreaterThan(0);
+    expect(diningPlanCardSchema.parse(submittedOutput(reference.events)).recommendations[0]?.shopId)
+      .toBe(secondCard.recommendations[0]?.shopId);
+
+    await expect(runtime.startRun({
+      ...requestFor('第一家好停车吗'),
+      userId: TEST_OTHER_USER_ID,
+      sessionId: sessionId.toUpperCase(),
+    })).rejects.toMatchObject({ code: 'session_forbidden', status: 403 });
+  });
+
   it('runs model-driven tool use, computes voucher cents deterministically and keeps injection out of ranking', async () => {
     const java = javaBridge();
     const inner = new DeterministicMockProvider({

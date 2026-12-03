@@ -124,6 +124,8 @@ export async function createDefaultAiServiceDeps(
   const operational = {
     defaultMaxTurns: readPositiveInt(env, 'AI_DEFAULT_MAX_TURNS', 8),
     peakQps: readPositiveInt(env, 'AI_PEAK_QPS', 100),
+    sessionHistoryLimit: readPositiveInt(env, 'AI_SESSION_HISTORY_LIMIT', 5),
+    semanticRouting: readBoolean(env, 'AI_SEMANTIC_ROUTING', true),
     eventLeaseMs: readPositiveInt(env, 'AI_EVENT_LEASE_MS', 30_000),
     eventMaxAttempts: readPositiveInt(env, 'AI_EVENT_MAX_ATTEMPTS', 3),
     eventPrefetch: readPositiveInt(env, 'AI_EVENT_PREFETCH', 8),
@@ -139,6 +141,9 @@ export async function createDefaultAiServiceDeps(
       'AI_MEMORY_CONSOLIDATION_INTERVAL_MS',
     ),
   };
+  if (operational.sessionHistoryLimit > 20) {
+    throw new AiServiceConfigurationError('AI_SESSION_HISTORY_LIMIT must be between 1 and 20');
+  }
   const secret =
     optionalValue(env, 'INTERNAL_SERVICE_HMAC_SECRET') ??
     optionalValue(env, 'HMDP_INTERNAL_SECRET');
@@ -434,6 +439,11 @@ export async function createDefaultAiServiceDeps(
     policy,
     gateway,
     degradation,
+    sessionHistoryLimit: operational.sessionHistoryLimit,
+    ...(operational.semanticRouting ? {
+      semanticFallbackSceneIds: ['lbs.quick_find', 'dining.smart_plan', 'social.feed_digest', 'support.troubleshoot'],
+      ...(config.provider.kind === 'deterministic' ? { semanticClassificationCostUsd: 0 } : {}),
+    } : {}),
     ...(tools.has('lbs_quick_find_search') ? { fallbackSceneId: 'lbs.quick_find' } : {}),
     ...(memory === undefined ? {} : { memory }),
     ...(knowledge === undefined ? {} : { knowledge }),
@@ -563,6 +573,7 @@ export async function createDefaultAiServiceDeps(
     now: clock,
     ...(identityResolver === undefined ? {} : { identityResolver }),
     ...(healthCheck === undefined ? {} : { healthCheck }),
+    ...(memory === undefined ? {} : { memoryManagement: memory }),
     ...(tools.list().length === 0
       ? {}
       : {

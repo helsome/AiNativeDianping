@@ -1,0 +1,133 @@
+{
+  "mode": "self-check with local PostgreSQL-backed Mem0",
+  "status": "passed",
+  "http": [
+    {
+      "label": "anonymous list",
+      "status": 401,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "owner lists in-flight allergy",
+      "status": 200,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "other user lists own memories",
+      "status": 200,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "forged asserted identity",
+      "status": 403,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "other user cannot confirm",
+      "status": 404,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "other user cannot delete",
+      "status": 404,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "owner confirms allergy",
+      "status": 200,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "owner deletes allergy",
+      "status": 204,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "owner repeats deletion",
+      "status": 204,
+      "cacheControl": "no-store"
+    },
+    {
+      "label": "owner no longer lists allergy",
+      "status": 200,
+      "cacheControl": "no-store"
+    }
+  ],
+  "runs": [
+    {
+      "label": "stage allergy through S2",
+      "runId": "2072552f-0556-419a-8257-0f760027b63e",
+      "status": "completed",
+      "reportedMemory": {
+        "hits": [],
+        "staged": [
+          {
+            "state": "in_flight",
+            "created": true,
+            "factKey": "dining.allergy.海鲜",
+            "recordId": "af7d4b2d-22df-478a-9cb0-d501c1bb0157"
+          }
+        ],
+        "status": "empty",
+        "applied": [],
+        "hitCount": 0,
+        "identitySource": "authenticated_context"
+      }
+    },
+    {
+      "label": "recall before deletion",
+      "runId": "e3729dfd-3d5d-4951-ad2e-c4f7ab0e800e",
+      "status": "completed",
+      "reportedMemory": {
+        "hits": [
+          {
+            "tags": [
+              "allergy"
+            ],
+            "score": 0,
+            "content": "用户对海鲜过敏",
+            "factKey": "dining.allergy.海鲜"
+          }
+        ],
+        "staged": [],
+        "status": "ok",
+        "applied": [
+          {
+            "kind": "allergy",
+            "term": "海鲜",
+            "source": "memory",
+            "verification": "memory_confirmed"
+          }
+        ],
+        "hitCount": 1,
+        "identitySource": "authenticated_context"
+      }
+    },
+    {
+      "label": "recall after deletion",
+      "runId": "be8d5823-23f4-4e9a-b4a4-2be2e94e32ed",
+      "status": "completed",
+      "reportedMemory": {
+        "hits": [],
+        "staged": [],
+        "status": "empty",
+        "applied": [],
+        "hitCount": 0,
+        "identitySource": "authenticated_context"
+      }
+    }
+  ],
+  "audit": {
+    "id": "af7d4b2d-22df-478a-9cb0-d501c1bb0157",
+    "scopeMatches": true,
+    "state": "discarded",
+    "lockTags": [
+      "allergy"
+    ],
+    "discardReason": "user_deleted_locked",
+    "discardedAt": "2026-11-30T03:39:59.407Z",
+    "rawContentCleared": true,
+    "factKeyCleared": true,
+    "sourceCleared": true
+  }
+}

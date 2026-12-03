@@ -136,6 +136,39 @@ export class ModelGateway {
   }
 
   async run(request: GatewayRunRequest): Promise<GatewayRunResult> {
+    return this.execute(request, true);
+  }
+
+  /** Route selection happens before there is a durable run to attach usage to. */
+  async classify(
+    request: Pick<
+      GatewayRunRequest,
+      | 'runId'
+      | 'userId'
+      | 'input'
+      | 'systemPrompt'
+      | 'estimatedCostUsd'
+      | 'signal'
+    >,
+  ): Promise<GatewayRunResult> {
+    return this.execute(
+      {
+        ...request,
+        sceneId: 'routing.semantic',
+        strategy: 'fast_tool_route',
+        modelTier: 'fast',
+        maxTurns: 1,
+        maxToolCalls: 0,
+        maxTokens: 128,
+      },
+      false,
+    );
+  }
+
+  private async execute(
+    request: GatewayRunRequest,
+    hasDurableRun: boolean,
+  ): Promise<GatewayRunResult> {
     const maxTurns = request.maxTurns ?? this.defaultMaxTurns;
     if (!Number.isInteger(maxTurns) || maxTurns < 1) {
       throw new GatewayConfigurationError(
@@ -159,9 +192,11 @@ export class ModelGateway {
       );
     }
 
+    const ledger = hasDurableRun ? this.ledger : undefined;
     const usageLedger =
-      this.usageLedgerFactory?.(request.runId, request.usageScope ?? 'run') ??
-      new UsageLedger();
+      (hasDurableRun
+        ? this.usageLedgerFactory?.(request.runId, request.usageScope ?? 'run')
+        : undefined) ?? new UsageLedger();
     this.degradation?.recordRequest();
     const decision: DegradationDecision = this.degradation?.decide(
       request.strategy,
@@ -173,14 +208,14 @@ export class ModelGateway {
 
     let reservation: BudgetReservation | undefined;
     try {
-      if (this.ledger) {
-        await this.ledger.updateRunStatus(request.runId, 'running');
+      if (ledger !== undefined) {
+        await ledger.updateRunStatus(request.runId, 'running');
       }
       if (this.budget) {
         reservation = await this.budget.reserve(
           request.userId,
           request.estimatedCostUsd ?? 0,
-          request.runId,
+          hasDurableRun ? request.runId : undefined,
         );
       }
 
@@ -209,12 +244,12 @@ export class ModelGateway {
             budget: budgetAccounting(settlement),
           },
         );
-        await this.recordTerminalSafe(outcome);
+        await this.recordTerminalSafe(ledger, outcome);
         await this.flushUsage(usageLedger);
         throw new BudgetOverrunError(settlement, request.userId);
       }
 
-      await this.recordTerminal(execution.outcome);
+      await this.recordTerminal(ledger, execution.outcome);
       await this.flushUsage(usageLedger);
       return execution.result;
     } catch (error) {
@@ -225,6 +260,7 @@ export class ModelGateway {
       }
       if (error instanceof BudgetSettlementUncertainError) {
         await this.recordTerminalSafe(
+          ledger,
           buildOutcome(
             request,
             usageLedger.getLastSnapshot(),
@@ -255,6 +291,7 @@ export class ModelGateway {
                 cause: commitError,
               });
         await this.recordTerminalSafe(
+          ledger,
           buildOutcome(
             request,
             usageLedger.getLastSnapshot(),
@@ -278,12 +315,13 @@ export class ModelGateway {
         if (settlement !== undefined && settlement.commitOverrunUsd > 0) {
           error.outcome.budget = budgetAccounting(settlement);
         }
-        await this.recordTerminalSafe(error.outcome);
+        await this.recordTerminalSafe(ledger, error.outcome);
         await this.flushUsage(usageLedger);
         throw error;
       }
       if (error instanceof MaxToolCallsExceededError) {
         await this.recordTerminalSafe(
+          ledger,
           buildOutcome(
             request,
             usageLedger.getLastSnapshot(),
@@ -303,6 +341,7 @@ export class ModelGateway {
       }
       if (error instanceof BudgetExceededError) {
         await this.recordTerminalSafe(
+          ledger,
           buildOutcome(
             request,
             usageLedger.getLastSnapshot(),
@@ -322,6 +361,7 @@ export class ModelGateway {
       }
       const message = error instanceof Error ? error.message : String(error);
       await this.recordTerminalSafe(
+        ledger,
         buildOutcome(request, usageLedger.getLastSnapshot(), turns, decision, {
           errorCode: 'run_failed',
           text: message,
@@ -370,10 +410,11 @@ export class ModelGateway {
   }
 
   private async recordTerminalSafe(
+    ledger: GatewayRunLedger | undefined,
     outcome: GatewayTerminalOutcome,
   ): Promise<void> {
     try {
-      await this.recordTerminal(outcome);
+      await this.recordTerminal(ledger, outcome);
     } catch {
       // Ledger persistence must not mask the run's primary error.
     }
@@ -835,8 +876,11 @@ export class ModelGateway {
     return this.routing.fast;
   }
 
-  private async recordTerminal(outcome: GatewayTerminalOutcome): Promise<void> {
-    if (!this.ledger) return;
+  private async recordTerminal(
+    ledger: GatewayRunLedger | undefined,
+    outcome: GatewayTerminalOutcome,
+  ): Promise<void> {
+    if (ledger === undefined) return;
     const status: RunStatus =
       outcome.status === 'completed' ? 'completed' : 'failed';
     const output: Record<string, unknown> = {
@@ -854,7 +898,7 @@ export class ModelGateway {
     const update: RunStatusUpdate = { output };
     if (outcome.errorCode !== undefined) update.errorCode = outcome.errorCode;
     if (outcome.status === 'partial') update.errorMessage = outcome.text;
-    await this.ledger.updateRunStatus(outcome.runId, status, update);
+    await ledger.updateRunStatus(outcome.runId, status, update);
   }
 }
 

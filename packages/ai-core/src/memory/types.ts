@@ -75,7 +75,7 @@ export type RemoteOperationClaim =
       readonly fence: RemoteOperationFence;
     }
   | {
-      readonly status: 'busy';
+      readonly status: 'busy' | 'closed';
       readonly record: StagedMemoryRecord;
     }
   | {
@@ -104,6 +104,7 @@ export interface MemoryStagingStore {
     discardedAt: string,
     reason: string,
   ): Promise<StagedMemoryRecord | undefined>;
+  scrubUserDeletion(id: string, userScopeHash: UserScopeHash): Promise<void>;
   claimRemoteOperation(
     id: string,
     kind: RemoteMemoryOperationKind,
@@ -111,6 +112,7 @@ export interface MemoryStagingStore {
     claimToken: string,
     claimedAt: string,
     leaseExpiresAt: string,
+    reconcileDeletedAdd?: boolean,
   ): Promise<RemoteOperationClaim | undefined>;
   completeRemoteOperation(
     id: string,
@@ -123,6 +125,17 @@ export interface MemoryStagingStore {
     kind: RemoteMemoryOperationKind,
     fence: RemoteOperationFence,
   ): Promise<StagedMemoryRecord | undefined>;
+}
+
+export interface UserMemory {
+  readonly id: string;
+  readonly factKey: string;
+  readonly content: string;
+  readonly tags: readonly MemoryTag[];
+  readonly state: Exclude<MemoryState, 'discarded'>;
+  readonly locked: boolean;
+  readonly observedAt: string;
+  readonly confirmedAt?: string;
 }
 
 export interface MemoryRecallHit {
@@ -181,6 +194,7 @@ export interface Mem0RemoveRequest {
 
 export interface Mem0BackendHit {
   readonly id: string;
+  readonly stagedMemoryId?: string;
   readonly factKey: string;
   readonly content: string;
   readonly tags: readonly MemoryTag[];

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { Permission } from '../policy/types.js';
+import type { SessionTurn } from '../runtime/session-context.js';
 
 export interface ToolExecutionContext {
   runId: string;
@@ -9,6 +10,7 @@ export interface ToolExecutionContext {
   turn: number;
   authToken?: string;
   idempotencyKey?: string;
+  sessionHistory?: readonly SessionTurn[];
   signal?: AbortSignal;
 }
 

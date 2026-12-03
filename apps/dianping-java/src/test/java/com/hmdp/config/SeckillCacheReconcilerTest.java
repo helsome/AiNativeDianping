@@ -3,11 +3,13 @@ package com.hmdp.config;
 import com.hmdp.entity.SeckillVoucher;
 import com.hmdp.entity.Voucher;
 import com.hmdp.service.ISeckillVoucherService;
+import com.hmdp.service.SeckillStockCache;
 import com.hmdp.service.IVoucherService;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -17,10 +19,13 @@ import java.util.Collections;
 import static com.hmdp.utils.RedisConstants.SECKILL_BEGIN_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_END_KEY;
 import static com.hmdp.utils.RedisConstants.SECKILL_STOCK_KEY;
+import static com.hmdp.utils.RedisConstants.SECKILL_REFUND_VERSION_KEY;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -43,7 +48,9 @@ class SeckillCacheReconcilerTest {
         int reconciled = fixture.reconciler.reconcile();
 
         assertEquals(1, reconciled);
-        verify(fixture.values).setIfAbsent(SECKILL_STOCK_KEY + 202L, "5");
+        verify(fixture.redis).execute(any(DefaultRedisScript.class),
+                eq(Arrays.asList(SECKILL_STOCK_KEY + 202L, SECKILL_REFUND_VERSION_KEY + 202L)),
+                eq("0"), eq("5"), eq("reconcile"));
         verify(fixture.values).set(
                 SECKILL_BEGIN_KEY + 202L,
                 String.valueOf(begin.toInstant(ZoneOffset.UTC).toEpochMilli()));
@@ -64,6 +71,7 @@ class SeckillCacheReconcilerTest {
 
         verify(fixture.redis).delete(Arrays.asList(
                 SECKILL_STOCK_KEY + 202L,
+                SECKILL_REFUND_VERSION_KEY + 202L,
                 SECKILL_BEGIN_KEY + 202L,
                 SECKILL_END_KEY + 202L
         ));
@@ -112,6 +120,7 @@ class SeckillCacheReconcilerTest {
                 .doReturn(1L)
                 .when(fixture.redis).delete(Arrays.asList(
                         SECKILL_STOCK_KEY + 202L,
+                        SECKILL_REFUND_VERSION_KEY + 202L,
                         SECKILL_BEGIN_KEY + 202L,
                         SECKILL_END_KEY + 202L));
 
@@ -119,6 +128,7 @@ class SeckillCacheReconcilerTest {
 
         verify(fixture.redis).delete(Arrays.asList(
                 SECKILL_STOCK_KEY + 203L,
+                SECKILL_REFUND_VERSION_KEY + 203L,
                 SECKILL_BEGIN_KEY + 203L,
                 SECKILL_END_KEY + 203L
         ));
@@ -141,7 +151,7 @@ class SeckillCacheReconcilerTest {
 
         private Fixture() {
             when(redis.opsForValue()).thenReturn(values);
-            reconciler = new SeckillCacheReconciler(seckillService, voucherService, redis);
+            reconciler = new SeckillCacheReconciler(seckillService, voucherService, redis, new SeckillStockCache(redis));
         }
     }
 

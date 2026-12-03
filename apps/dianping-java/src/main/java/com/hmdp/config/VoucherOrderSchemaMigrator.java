@@ -111,7 +111,9 @@ public class VoucherOrderSchemaMigrator implements InitializingBean {
             originalLockWaitTimeout = executor.readLockWaitTimeout();
             executor.writeLockWaitTimeout(DDL_LOCK_WAIT_TIMEOUT_SECONDS);
             executor.ensureOutboxTable();
+            executor.ensureRefundStockVersion();
             migrateIndex(executor);
+            executor.ensureVoucherStatsIndex();
         } catch (SQLException e) {
             throw new IllegalStateException(
                     "Failed to migrate tb_voucher_order / " + OUTBOX_TABLE + " schema", e);
@@ -210,6 +212,10 @@ public class VoucherOrderSchemaMigrator implements InitializingBean {
 
         void ensureOutboxTable() throws SQLException;
 
+        void ensureRefundStockVersion() throws SQLException;
+
+        void ensureVoucherStatsIndex() throws SQLException;
+
         List<IndexColumn> readIndexColumns(String indexName) throws SQLException;
 
         int countDuplicateGroups() throws SQLException;
@@ -267,6 +273,33 @@ public class VoucherOrderSchemaMigrator implements InitializingBean {
         public void ensureOutboxTable() throws SQLException {
             try (Statement statement = connection.createStatement()) {
                 statement.execute(CREATE_OUTBOX_TABLE_SQL);
+            }
+        }
+
+        @Override
+        public void ensureRefundStockVersion() throws SQLException {
+            try (Statement statement = connection.createStatement();
+                 ResultSet column = statement.executeQuery(
+                         "SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() "
+                                 + "AND table_name = 'tb_seckill_voucher' AND column_name = 'refund_stock_version'")) {
+                if (column.next()) {
+                    return;
+                }
+            }
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("ALTER TABLE tb_seckill_voucher "
+                        + "ADD COLUMN refund_stock_version BIGINT NOT NULL DEFAULT 0");
+            }
+        }
+
+        @Override
+        public void ensureVoucherStatsIndex() throws SQLException {
+            if (!readIndexColumns("idx_voucher_order_stats").isEmpty()) {
+                return;
+            }
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("ALTER TABLE tb_voucher_order "
+                        + "ADD KEY idx_voucher_order_stats (voucher_id, create_time)");
             }
         }
 
