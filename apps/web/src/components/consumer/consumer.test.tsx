@@ -374,22 +374,48 @@ describe('HITL card boundaries', () => {
     expect(markup).toContain('禁止重复批准');
     expect(markup).not.toContain('data-testid="proposal-approve"');
   });
-  it('disables approval before explicit consent and rejects invented card fields', () => {
+  it('allows direct approval for complete pending proposals without consent checkbox and rejects invented card fields', () => {
+    const completeProposal: ActionProposal = {
+      ...proposal,
+      arguments: {
+        voucherId: '10',
+        card: {
+          voucherId: '10',
+          shopId: '101',
+          title: '100元午市代金券',
+          subTitle: null,
+          rules: '限堂食使用',
+          payValue: 8800,
+          actualValue: 10000,
+          discountLabel: '8.8折',
+          payValueYuan: '88.00',
+          actualValueYuan: '100.00',
+          beginTime: null,
+          endTime: null,
+          stockAtProposal: 12,
+          refundPolicy: { status: 'declared_in_rules' },
+          eligibility: { eligible: true, reasons: [], warnings: [] },
+          knowledge: { status: 'gap', gapReason: 'no doc' },
+          idempotencyKey: 'buy:10',
+        },
+      },
+    };
     const markup = renderToStaticMarkup(
       <ProposalCard
-        proposal={proposal}
+        proposal={completeProposal}
         busy={false}
         uncertain={false}
         onDecision={() => {}}
         onReconcile={() => {}}
       />,
     );
-    expect(markup).toMatch(/data-testid="proposal-approve"[^>]*disabled/);
+    expect(markup).not.toContain('data-testid="proposal-consent"');
+    expect(markup).not.toMatch(/data-testid="proposal-approve"[^>]*disabled/);
     expect(
       parseCard({ kind: 'shop_ranking_card', rows: [{ name: 'fake' }] }),
     ).toBeNull();
   });
-  it('hides pending consent and approve/reject buttons once proposal reaches terminal status', () => {
+  it('hides approve/reject buttons once proposal reaches terminal status', () => {
     const rejected = renderToStaticMarkup(
       <ProposalCard
         proposal={{ ...proposal, status: 'rejected' }}
@@ -404,7 +430,17 @@ describe('HITL card boundaries', () => {
     expect(rejected).not.toContain('data-testid="proposal-approve"');
     expect(rejected).not.toContain('data-testid="proposal-reject"');
   });
-  it('blocks approving incomplete financial payloads and renders UGC images before consent', () => {
+  it('blocks approving incomplete financial payloads and renders UGC images', () => {
+    const incompleteMarkup = renderToStaticMarkup(
+      <ProposalCard
+        proposal={{ ...proposal, arguments: {} }}
+        busy={false}
+        uncertain={false}
+        onDecision={() => {}}
+        onReconcile={() => {}}
+      />,
+    );
+    expect(incompleteMarkup).toMatch(/data-testid="proposal-approve"[^>]*disabled/);
     const ugcProposal: ActionProposal = {
       ...proposal,
       riskLevel: 'reversible_write',
@@ -456,5 +492,324 @@ describe('HITL card boundaries', () => {
     expect(res500.status).toBe(500);
     const text = await res500.text();
     expect(text).not.toContain('secret connection string');
+  });
+
+  it('forwards optional sessionId in runs and enforces CSRF/204 for memory & upload routes', async () => {
+    const sid = '00000000-0000-4000-8000-000000000099';
+    const upstream = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async (url, init) => {
+        const target = new URL(String(url));
+        if (target.pathname === '/user/me') {
+          return Response.json({
+            success: true,
+            data: { id: '2003', nickName: 'demo' },
+          });
+        }
+        if (target.pathname === '/api/v1/ai/runs') {
+          const parsedBody = JSON.parse(String(init?.body));
+          expect(parsedBody.sessionId).toBe(sid);
+          expect(parsedBody.userId).toBe('2003');
+          return sse([]);
+        }
+        if (target.pathname === '/api/v1/ai/memories' && init?.method === 'GET') {
+          return Response.json({ memories: [] });
+        }
+        if (
+          target.pathname === `/api/v1/ai/memories/${sid}/confirm` &&
+          init?.method === 'POST'
+        ) {
+          return Response.json({
+            memory: {
+              id: sid,
+              factKey: 'allergy:seafood',
+              content: '海鲜过敏',
+              tags: ['allergy'],
+              state: 'confirmed',
+              locked: true,
+              observedAt: '2026-12-01T00:00:00.000Z',
+              confirmedAt: '2026-12-01T00:01:00.000Z',
+            },
+          });
+        }
+        if (
+          target.pathname === `/api/v1/ai/memories/${sid}` &&
+          init?.method === 'DELETE'
+        ) {
+          return new Response(null, { status: 204 });
+        }
+        if (target.pathname === '/upload/blog' && init?.method === 'POST') {
+          expect(new Headers(init.headers).get('authorization')).toBe(
+            'valid-session',
+          );
+          expect(init.body).toBeInstanceOf(FormData);
+          return Response.json({ success: true, data: '/blogs/1/2/pic.png' });
+        }
+        throw new Error(`unexpected ${target.pathname}`);
+      });
+
+    const runRes = await consumerGateway(
+      request('runs', {
+        input: '推荐附近盲盒',
+        sessionId: sid,
+        sceneId: 'dining.mystery_box',
+      }),
+      ['runs'],
+      {},
+      upstream,
+    );
+    expect(runRes.status).toBe(200);
+
+    const memGet = await consumerGateway(
+      new Request('https://nearby.test/api/consumer/memories', {
+        method: 'GET',
+        headers: { cookie: 'dp_web_session=valid-session' },
+      }),
+      ['memories'],
+      {},
+      upstream,
+    );
+    expect(memGet.status).toBe(200);
+
+    const memConfirm = await consumerGateway(
+      request(`memories/${sid}/confirm`, {}),
+      ['memories', sid, 'confirm'],
+      {},
+      upstream,
+    );
+    expect(memConfirm.status).toBe(200);
+
+    const memDeleteNoOrigin = await consumerGateway(
+      new Request(`https://nearby.test/api/consumer/memories/${sid}`, {
+        method: 'DELETE',
+        headers: { cookie: 'dp_web_session=valid-session' },
+      }),
+      ['memories', sid],
+      {},
+      upstream,
+    );
+    expect(memDeleteNoOrigin.status).toBe(403);
+
+    const memDelete = await consumerGateway(
+      new Request(`https://nearby.test/api/consumer/memories/${sid}`, {
+        method: 'DELETE',
+        headers: {
+          origin: 'https://nearby.test',
+          cookie: 'dp_web_session=valid-session',
+        },
+      }),
+      ['memories', sid],
+      {},
+      upstream,
+    );
+    expect(memDelete.status).toBe(204);
+
+    const form = new FormData();
+    form.append('file', new File(['pngbytes'], 'menu.png', { type: 'image/png' }));
+    const uploadOk = await consumerGateway(
+      new Request('https://nearby.test/api/consumer/upload', {
+        method: 'POST',
+        headers: {
+          origin: 'https://nearby.test',
+          cookie: 'dp_web_session=valid-session',
+        },
+        body: form,
+      }),
+      ['upload'],
+      {},
+      upstream,
+    );
+    expect(uploadOk.status).toBe(200);
+    expect(await uploadOk.json()).toEqual({
+      success: true,
+      data: '/blogs/1/2/pic.png',
+    });
+
+    const badForm = new FormData();
+    badForm.append('file', new File(['txt'], 'note.txt', { type: 'text/plain' }));
+    const uploadBadMime = await consumerGateway(
+      new Request('https://nearby.test/api/consumer/upload', {
+        method: 'POST',
+        headers: {
+          origin: 'https://nearby.test',
+          cookie: 'dp_web_session=valid-session',
+        },
+        body: badForm,
+      }),
+      ['upload'],
+      {},
+      upstream,
+    );
+    expect(uploadBadMime.status).toBe(400);
+
+    const uploadNoAuth = await consumerGateway(
+      new Request('https://nearby.test/api/consumer/upload', {
+        method: 'POST',
+        headers: { origin: 'https://nearby.test' },
+        body: form,
+      }),
+      ['upload'],
+      {},
+      upstream,
+    );
+    expect(uploadNoAuth.status).toBe(401);
+  });
+
+  it('parses Wave 7 consumer cards and renders order_action_proposal safely', () => {
+    expect(
+      parseCard({
+        kind: 'dining_mystery_box_card',
+        sceneId: 'dining.mystery_box',
+        location: { x: 120.1, y: 30.2, source: 'default', area: '运河上街', notice: null },
+        meal: '晚餐',
+        cards: [
+          {
+            style: '稳妥高分',
+            shopId: '1',
+            name: '外婆家',
+            distanceMeters: 300,
+            reason: '稳妥推荐',
+            voucherSavingsCents: null,
+            action: { kind: 'shop', shopId: '1' },
+          },
+        ],
+        excludedShopIds: [],
+        evidenceGaps: [],
+        summary: '精选 1 家盲盒推荐',
+      })?.kind,
+    ).toBe('dining_mystery_box_card');
+
+    expect(
+      parseCard({
+        kind: 'dining_itinerary_card',
+        sceneId: 'dining.itinerary_plan',
+        location: { x: 120.1, y: 30.2, source: 'default', area: '运河上街', notice: null },
+        degraded: false,
+        partySize: 2,
+        requestedStageCount: 1,
+        stops: [
+          {
+            stage: '下午茶',
+            visitMinutes: 900,
+            shopId: '2',
+            name: '街角咖啡',
+            coordinates: { x: 120.1, y: 30.2 },
+            distanceFromPreviousMeters: null,
+            listPricePerPersonCents: 4500,
+            finalPricePerPersonCents: 4500,
+            hours: 'open',
+            evidenceHash: null,
+            evidenceSourceIds: [],
+            historicalQueueMention: false,
+            evidenceGaps: [],
+          },
+        ],
+        totalDistanceMeters: 0,
+        listTotalPerPersonCents: 4500,
+        estimatedTotalPerPersonCents: 4500,
+        budgetPerPersonCents: 30000,
+        groupBudgetCents: 60000,
+        estimatedPartyTotalCents: 9000,
+        voteOptions: [],
+        evidenceGaps: [],
+        summary: '共 1 站行程',
+      })?.kind,
+    ).toBe('dining_itinerary_card');
+
+    expect(
+      parseCard({
+        kind: 'menu_plan_card',
+        sceneId: 'dining.menu_copilot',
+        status: 'planned',
+        shopId: '1',
+        shopName: '本帮菜馆',
+        partySize: 2,
+        budgetCents: 20000,
+        dietaryTerms: ['海鲜'],
+        recognizedItems: [
+          { name: '菌菇豆腐', priceCents: 6000, printedIngredients: ['豆腐', '香菇'] },
+        ],
+        excludedItems: [],
+        estimate: {
+          portions: [{ name: '菌菇豆腐', priceCents: 6000, quantity: 1 }],
+          subtotalCents: 6000,
+          estimatedPayableCents: 6000,
+          coupon: null,
+        },
+        couponReference: [],
+        evidenceGaps: [],
+      })?.kind,
+    ).toBe('menu_plan_card');
+
+    expect(
+      parseCard({
+        kind: 'order_action_receipt',
+        action: 'redeem',
+        orderId: '99',
+        voucherId: '10',
+        status: 3,
+        actionTime: '2026-12-01T10:00:00',
+        summary: '订单已核销。',
+        reconcile: {
+          label: '查询订单并对账',
+          sceneId: 'support.order_action_reconcile',
+          metadata: { orderId: '99' },
+        },
+        review: {
+          label: '去写真实核销探店笔记',
+          sceneId: 'ugc.review_copilot',
+          metadata: { shopId: '1', orderId: '99' },
+        },
+      })?.kind,
+    ).toBe('order_action_receipt');
+
+    expect(
+      parseCard({
+        kind: 'order_action_reconciliation',
+        orderId: '99',
+        voucherId: '10',
+        status: 3,
+        stock: { state: 'caught_up', mysqlStock: 9, redisStock: 9 },
+        summary: '订单已核销。',
+      })?.kind,
+    ).toBe('order_action_reconciliation');
+
+    const refundProposal: ActionProposal = {
+      ...proposal,
+      sceneId: 'seckill.order_refund',
+      toolName: 'voucher_order_refund',
+      arguments: {
+        kind: 'order_action_proposal',
+        action: 'refund',
+        orderId: '99',
+        voucherId: '10',
+        shopId: '1',
+        voucherTitle: '百元代金券',
+        voucherRules: '周一至周日可用',
+        catalogPayValueCents: 8000,
+        paidAmountCents: null,
+        orderVersion: '2026-12-01T09:00:00',
+        irreversibleNotice: '退款确认后不能撤销。',
+        reconcile: {
+          label: '查询订单并对账',
+          sceneId: 'support.order_action_reconcile',
+          metadata: { orderId: '99' },
+        },
+      },
+    };
+    const markup = renderToStaticMarkup(
+      <ProposalCard
+        proposal={refundProposal}
+        busy={false}
+        uncertain={false}
+        onDecision={() => {}}
+        onReconcile={() => {}}
+      />,
+    );
+    expect(markup).toContain('退款确认');
+    expect(markup).toContain('退款确认后不能撤销。');
+    expect(markup).toContain('未记录历史实付金额');
+    expect(markup).not.toContain('data-testid="proposal-consent"');
+    expect(markup).not.toMatch(/data-testid="proposal-approve"[^>]*disabled/);
   });
 });

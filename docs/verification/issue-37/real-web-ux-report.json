@@ -1,0 +1,203 @@
+{
+  "ok": true,
+  "runDir": "/Users/helson/AiNativeDianping/docs/verification/ux-runs/20261203-124713-real-web-ux-verified",
+  "worktree": "/Users/helson/AiNativeDianping-worktrees/wave-8-ux",
+  "baseUrl": "http://127.0.0.1:49993",
+  "pageErrorCount": 0,
+  "pageErrors": [],
+  "reactOrHydrationErrors": [],
+  "expectedOfflineNetworkConsoleCount": 0,
+  "results": [
+    {
+      "name": "real_desktop_home",
+      "shot": "01-real-desktop-home.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/",
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": {
+          "drawerW": 400,
+          "drawerH": 800,
+          "resultsH": 579,
+          "resultsRatio": 0.724,
+          "composerH": 144,
+          "memoryOpen": false,
+          "orderPickerOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "heading": "生活的好滋味，就在附近"
+      }
+    },
+    {
+      "name": "real_mobile_drawer",
+      "shot": "02-real-mobile-drawer.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/mobile",
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "resultsH": 474,
+          "resultsRatio": 0.718,
+          "composerH": 115,
+          "memoryOpen": false,
+          "orderPickerOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "heading": "生活的好滋味，就在附近"
+      }
+    },
+    {
+      "name": "real_mobile_memory_overlay",
+      "shot": "03-real-mobile-memory-overlay.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/mobile",
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "resultsH": 474,
+          "resultsRatio": 0.718,
+          "composerH": 115,
+          "memoryOpen": true,
+          "orderPickerOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "heading": "生活的好滋味，就在附近"
+      }
+    },
+    {
+      "name": "real_mobile_orders_overlay",
+      "shot": "04-real-mobile-orders-overlay.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/mobile",
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "resultsH": 474,
+          "resultsRatio": 0.718,
+          "composerH": 115,
+          "memoryOpen": false,
+          "orderPickerOpen": true,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "heading": "生活的好滋味，就在附近"
+      }
+    },
+    {
+      "name": "real_mobile_menu_note_inputs",
+      "shot": "04b-real-mobile-inputs.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/mobile",
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "resultsH": 474,
+          "resultsRatio": 0.718,
+          "composerH": 115,
+          "memoryOpen": false,
+          "orderPickerOpen": false,
+          "composerSheetOpen": true,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "heading": "生活的好滋味，就在附近"
+      }
+    },
+    {
+      "name": "real_merchant_desktop",
+      "shot": null,
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/merchant",
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": null,
+        "heading": "把经营判断，建立在证据上"
+      }
+    },
+    {
+      "name": "real_merchant_mobile_retro",
+      "shot": "05-real-merchant-mobile.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/merchant",
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": null,
+        "heading": "把经营判断，建立在证据上"
+      }
+    },
+    {
+      "name": "real_xray_mobile",
+      "shot": "06-real-xray-mobile.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "path": "/xray",
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "smallMobileInputs": [],
+        "clippedControls": [],
+        "drawerMetrics": null,
+        "heading": "每一次执行，都有据可查"
+      }
+    }
+  ]
+}

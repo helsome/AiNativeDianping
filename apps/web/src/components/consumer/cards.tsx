@@ -8,12 +8,16 @@ import {
   formatRemainingCountdown,
   formatShortClock,
   humanizeDetailText,
+  orderStatusLabel,
   proposalStatusMeta,
 } from '../../lib/labels';
 import { CopyButton, SmoothDisclosure, Spinner } from '../ui/motion';
 import { useToast } from '../ui/toast';
 import type { BusinessCard } from './schemas';
-import { seckillProposalCardSchema } from './schemas';
+import {
+  orderActionProposalSchema,
+  seckillProposalCardSchema,
+} from './schemas';
 
 const ugcPublishProposalArgsSchema = z.object({
   title: z.string().trim().min(1),
@@ -198,6 +202,42 @@ export function BusinessResult({
               已排除 {item.name} · {humanizeDetailText(item.detail)}
             </p>
           ))}
+          {card.voteOptions && card.voteOptions.length > 0 && (
+            <SmoothDisclosure
+              ariaLabel="展开同行投票对比"
+              summary={<span>同行投票对比（{card.voteOptions.length} 家）</span>}
+            >
+              {card.voteOptions.map((opt) => (
+                <article className="c-result-row" key={opt.shopId}>
+                  <div className="c-result-row-head">
+                    <strong>{opt.label}</strong>
+                    <b className="tabular">{yuan(opt.finalPricePerPersonCents)} / 人</b>
+                  </div>
+                  <small className="tabular">
+                    原价 {yuan(opt.listPricePerPersonCents)} · 省{' '}
+                    {yuan(opt.savingsPerPersonCents)}
+                  </small>
+                  <p>亮点：{opt.pros.join('；')}</p>
+                  {opt.cons.length > 0 && <p>留意：{opt.cons.join('；')}</p>}
+                </article>
+              ))}
+            </SmoothDisclosure>
+          )}
+          {card.clarificationChips && card.clarificationChips.length > 0 && (
+            <div className="c-chips-row" aria-label="继续细化偏好">
+              {card.clarificationChips.map((chip) => (
+                <button
+                  type="button"
+                  key={`${chip.label}-${chip.value}`}
+                  className="c-chip"
+                  data-testid="clarification-chip"
+                  onClick={() => onAsk(chip.value, 'dining.smart_plan')}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       );
     case 'checkin_streak_card':
@@ -290,6 +330,297 @@ export function BusinessResult({
           <a href={`/notes/${card.blogId}`}>{card.title} ↗</a>
         </section>
       );
+    case 'dining_mystery_box_card': {
+      const nextExcluded = Array.from(
+        new Set([
+          ...card.excludedShopIds,
+          ...card.cards.map((item) => item.shopId),
+        ]),
+      ).slice(-30);
+      return (
+        <section className="c-result od-item-enter" data-testid="mystery-box-card">
+          <div className="c-result-row-head">
+            <h3>今天吃什么 · {card.meal}盲盒</h3>
+            <span className="od-badge accent">
+              {card.location.area ?? '当前商圈'}
+            </span>
+          </div>
+          <p>{card.summary}</p>
+          {card.cards.map((item) => (
+            <article className="c-result-row" key={`${item.style}-${item.shopId}`}>
+              <div className="c-result-row-head">
+                <strong>
+                  [{item.style}] {item.name}
+                </strong>
+                {item.voucherSavingsCents ? (
+                  <b className="tabular">省 {yuan(item.voucherSavingsCents)}</b>
+                ) : null}
+              </div>
+              <small className="tabular">
+                {item.distanceMeters === null
+                  ? '距离待定位'
+                  : `${Math.round(item.distanceMeters)}m`}
+              </small>
+              <p>{item.reason}</p>
+              <button
+                type="button"
+                data-testid={`mystery-action-${item.shopId}`}
+                onClick={() =>
+                  onAsk(
+                    item.action.kind === 'voucher'
+                      ? '帮我预检这张秒杀券'
+                      : '帮我看看这家店的秒杀券',
+                    'seckill.guarded_buy',
+                    item.action.kind === 'voucher'
+                      ? {
+                          shopId: item.action.shopId,
+                          voucherId: item.action.voucherId,
+                        }
+                      : { shopId: item.action.shopId },
+                  )
+                }
+              >
+                {item.action.kind === 'voucher' ? '去看看这张券 →' : '查店内优惠 →'}
+              </button>
+            </article>
+          ))}
+          {card.evidenceGaps.map((g) => (
+            <p className="c-gap" key={g}>
+              {humanizeDetailText(g)}
+            </p>
+          ))}
+          <button
+            type="button"
+            className="secondary"
+            data-testid="mystery-box-reroll"
+            onClick={() =>
+              onAsk('换一批不重样的推荐', 'dining.mystery_box', {
+                excludedShopIds: nextExcluded,
+              })
+            }
+          >
+            换一批盲盒 ↻
+          </button>
+        </section>
+      );
+    }
+    case 'dining_itinerary_card':
+      return (
+        <section className="c-result od-item-enter" data-testid="itinerary-plan-card">
+          <div className="c-result-row-head">
+            <h3>半日探店动线 · {card.stops.length} 站</h3>
+            <span className="od-badge accent tabular">
+              {card.partySize} 人 · 约 {(card.totalDistanceMeters / 1000).toFixed(1)}km
+            </span>
+          </div>
+          <p>{card.summary}</p>
+          <p className="tabular meta">
+            预计人均 {yuan(card.estimatedTotalPerPersonCents)}（门市{' '}
+            {yuan(card.listTotalPerPersonCents)}） · 整单预估{' '}
+            {yuan(card.estimatedPartyTotalCents)}
+          </p>
+          {card.stops.map((stop, idx) => (
+            <article className="c-result-row" key={`${stop.stage}-${stop.shopId}`}>
+              <div className="c-result-row-head">
+                <strong>
+                  第 {idx + 1} 站 [{stop.stage}] {stop.name}
+                </strong>
+                <b className="tabular">{yuan(stop.finalPricePerPersonCents)} / 人</b>
+              </div>
+              <small className="tabular">
+                {stop.distanceFromPreviousMeters === null
+                  ? '起点站'
+                  : `距上一站 ${stop.distanceFromPreviousMeters}m`}{' '}
+                · {stop.hours === 'open' ? '当前营业' : '营业时间待确认'}
+                {stop.historicalQueueMention ? ' · 近期笔记提及可能排队' : ''}
+              </small>
+              {stop.evidenceGaps.map((g) => (
+                <p className="c-gap" key={g}>
+                  {humanizeDetailText(g)}
+                </p>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  onAsk('帮我看看这家店的秒杀券', 'seckill.guarded_buy', {
+                    shopId: stop.shopId,
+                  })
+                }
+              >
+                查优惠券 →
+              </button>
+            </article>
+          ))}
+          {card.evidenceGaps.map((g) => (
+            <p className="c-gap" key={g}>
+              {humanizeDetailText(g)}
+            </p>
+          ))}
+        </section>
+      );
+    case 'menu_plan_card': {
+      const excludeReasonLabel: Record<
+        'unreadable_price' | 'missing_ingredients' | 'dietary_conflict' | 'dietary_context_unavailable',
+        string
+      > = {
+        unreadable_price: '价格不清晰，未纳入预算',
+        missing_ingredients: '菜单未标明配料，保守避开',
+        dietary_conflict: '含忌口冲突成分，已排除',
+        dietary_context_unavailable: '忌口记忆暂不可用，请核对配料',
+      };
+      return (
+        <section className="c-result od-item-enter" data-testid="menu-plan-card">
+          <div className="c-result-row-head">
+            <h3>{card.shopName} · 菜单点菜建议</h3>
+            <span
+              className={`od-badge ${
+                card.status === 'planned'
+                  ? 'success'
+                  : card.status === 'no_plan'
+                    ? 'warn'
+                    : 'neutral'
+              }`}
+            >
+              {card.status === 'planned'
+                ? '已匹配点菜方案'
+                : card.status === 'no_plan'
+                  ? '未能凑齐整单'
+                  : '参考模式'}
+            </span>
+          </div>
+          {card.dietaryTerms.length > 0 && (
+            <p className="meta">避忌条件：{card.dietaryTerms.join('、')}</p>
+          )}
+          {card.estimate && (
+            <div className="c-result-row">
+              <strong>推荐点单组合</strong>
+              {card.estimate.portions.map((item) => (
+                <div className="c-result-row-head tabular" key={item.name}>
+                  <span>
+                    {item.name} × {item.quantity}
+                  </span>
+                  <span>{yuan(item.priceCents * item.quantity)}</span>
+                </div>
+              ))}
+              <small className="tabular">
+                菜品小计 {yuan(card.estimate.subtotalCents)}
+                {card.estimate.coupon
+                  ? ` · 适用「${card.estimate.coupon.title}」减 ${yuan(card.estimate.coupon.savingsCents)}`
+                  : ''}
+              </small>
+              <strong className="tabular">
+                预计实付 {yuan(card.estimate.estimatedPayableCents)}
+              </strong>
+            </div>
+          )}
+          {!card.estimate && card.recognizedItems.length > 0 && (
+            <div className="c-result-row">
+              <strong>已识别菜品（{card.recognizedItems.length}）</strong>
+              {card.recognizedItems.slice(0, 8).map((item) => (
+                <small className="tabular" key={item.name}>
+                  {item.name}
+                  {item.priceCents !== null ? ` · ${yuan(item.priceCents)}` : ' · 价格待确认'}
+                  {item.printedIngredients ? ` (${item.printedIngredients.join('/')})` : ''}
+                </small>
+              ))}
+            </div>
+          )}
+          {card.excludedItems.map((ex) => (
+            <p className="c-gap" key={`${ex.name}-${ex.reason}`}>
+              已排除 {ex.name} · {excludeReasonLabel[ex.reason]}
+            </p>
+          ))}
+          {card.couponReference.map((coupon) => (
+            <article className="c-result-row" key={coupon.voucherId}>
+              <div className="c-result-row-head">
+                <strong>{coupon.title}</strong>
+                <b className="tabular">减 {yuan(coupon.savingsCents)}</b>
+              </div>
+              <small className="tabular">
+                满 {yuan(coupon.minimumSpendCents)} 可用
+              </small>
+              <button
+                type="button"
+                onClick={() =>
+                  onAsk('帮我预检这张秒杀券', 'seckill.guarded_buy', {
+                    shopId: card.shopId,
+                    voucherId: coupon.voucherId,
+                  })
+                }
+              >
+                去看看这张券 →
+              </button>
+            </article>
+          ))}
+          {card.evidenceGaps.map((g) => (
+            <p className="c-gap" key={g}>
+              {humanizeDetailText(g)}
+            </p>
+          ))}
+        </section>
+      );
+    }
+    case 'order_action_receipt':
+      return (
+        <section className="c-result od-item-enter" data-testid="order-action-receipt">
+          <div className="c-result-row-head">
+            <h3>{card.action === 'redeem' ? '订单已核销' : '订单已退款'}</h3>
+            <span className="od-badge success">
+              {orderStatusLabel(card.status)}
+            </span>
+          </div>
+          <p>{card.summary}</p>
+          <small className="meta tabular">
+            订单 #{card.orderId} · 时间 {card.actionTime}
+          </small>
+          <div className="c-actions">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() =>
+                onAsk(
+                  `查询订单 #${card.orderId} 并对账`,
+                  card.reconcile.sceneId,
+                  card.reconcile.metadata,
+                )
+              }
+            >
+              {card.reconcile.label}
+            </button>
+            {card.review && (
+              <button
+                type="button"
+                onClick={() =>
+                  onAsk(
+                    '根据刚才的核销记录帮我写探店笔记',
+                    card.review!.sceneId,
+                    card.review!.metadata,
+                  )
+                }
+              >
+                {card.review.label} →
+              </button>
+            )}
+          </div>
+        </section>
+      );
+    case 'order_action_reconciliation':
+      return (
+        <section className="c-result od-item-enter" data-testid="order-reconciliation-card">
+          <div className="c-result-row-head">
+            <h3>订单对账 · #{card.orderId}</h3>
+            <span className="od-badge accent">
+              {orderStatusLabel(card.status)}
+            </span>
+          </div>
+          <p>{card.summary}</p>
+          <small className="meta tabular">
+            库存同步：{card.stock.state}
+            {card.stock.mysqlStock !== null ? ` · MySQL ${card.stock.mysqlStock}` : ''}
+            {card.stock.redisStock !== null ? ` · Redis ${card.stock.redisStock}` : ''}
+          </small>
+        </section>
+      );
   }
 }
 
@@ -306,7 +637,6 @@ export function ProposalCard({
   onDecision: (decision: 'approve' | 'reject') => void;
   onReconcile: () => void;
 }) {
-  const [confirmed, setConfirmed] = useState(false);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (!proposal.expiresAt) return;
@@ -317,12 +647,16 @@ export function ProposalCard({
   const parsed = seckillProposalCardSchema.safeParse(
     proposal.arguments['card'],
   );
+  const orderActionParsed = orderActionProposalSchema.safeParse(
+    proposal.arguments,
+  );
   const financial = proposal.riskLevel === 'financial_write';
+  const isOrderAction = orderActionParsed.success;
   const ugcParsed = financial
     ? null
     : ugcPublishProposalArgsSchema.safeParse(proposal.arguments);
   const payloadComplete = financial
-    ? parsed.success
+    ? parsed.success || isOrderAction
     : Boolean(ugcParsed?.success);
   const permitted = canDecide(proposal, busy, uncertain, now);
   const canSubmitApproval = permitted && payloadComplete;
@@ -351,7 +685,14 @@ export function ProposalCard({
     >
       <div className="c-proposal-head">
         <span className={`od-badge ${statusMeta.tone}`}>
-          {financial ? '抢券确认' : '发布确认'} · {statusMeta.label}
+          {isOrderAction
+            ? orderActionParsed.data.action === 'redeem'
+              ? '核销确认'
+              : '退款确认'
+            : financial
+              ? '抢券确认'
+              : '发布确认'}{' '}
+          · {statusMeta.label}
         </span>
         {countdown && isPendingActive && (
           <span
@@ -370,15 +711,26 @@ export function ProposalCard({
         )}
       </div>
       <h3>
-        {financial
-          ? parsed.success
-            ? parsed.data.title
-            : '优惠券抢购确认（详情待补全）'
-          : ugcParsed?.success
-            ? ugcParsed.data.title
-            : String(proposal.arguments['title'] ?? '请确认公开发布')}
+        {isOrderAction
+          ? orderActionParsed.data.voucherTitle
+          : financial
+            ? parsed.success
+              ? parsed.data.title
+              : '优惠券抢购确认（详情待补全）'
+            : ugcParsed?.success
+              ? ugcParsed.data.title
+              : String(proposal.arguments['title'] ?? '请确认公开发布')}
       </h3>
-      {financial && parsed.success && (
+      {isOrderAction && (
+        <>
+          <p className="tabular">
+            目录参考价 {yuan(orderActionParsed.data.catalogPayValueCents)}（订单 #{orderActionParsed.data.orderId} · 未记录历史实付金额）
+          </p>
+          <p>{orderActionParsed.data.voucherRules ?? '暂无特殊限制规则'}</p>
+          <p className="c-gap">{orderActionParsed.data.irreversibleNotice}</p>
+        </>
+      )}
+      {financial && !isOrderAction && parsed.success && (
         <>
           <p className="c-price tabular">
             ¥{parsed.data.payValueYuan}{' '}
@@ -461,34 +813,39 @@ export function ProposalCard({
           </button>
         </>
       ) : isPendingActive ? (
-        <>
-          <label className="c-check">
-            <input
-              type="checkbox"
-              data-testid="proposal-consent"
-              aria-label="确认已阅读提案内容"
-              checked={confirmed}
-              disabled={!canSubmitApproval}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />
-            <span>
-              我已核对
-              {financial ? '金额及使用规则，同意尝试下单' : '正文与配图，同意公开发布'}
-            </span>
-          </label>
-          <div className="c-actions c-actions-split">
-            <button
-              type="button"
-              data-testid="proposal-approve"
-              aria-label={financial ? '批准真实下单' : '批准公开发布'}
-              disabled={!canSubmitApproval || !confirmed}
-              onClick={() => onDecision('approve')}
-            >
+        <div className="c-actions c-actions-split">
+          <button
+            type="button"
+            data-testid="proposal-approve"
+            aria-label={
+              isOrderAction
+                ? orderActionParsed.data.action === 'redeem'
+                  ? '确认核销'
+                  : '确认退款'
+                : financial
+                  ? '批准真实下单'
+                  : '批准公开发布'
+            }
+            disabled={!canSubmitApproval}
+            onClick={() => onDecision('approve')}
+          >
               {busy ? (
                 <>
                   <Spinner size={13} />
-                  <span>{financial ? '正在抢购…' : '正在发布…'}</span>
+                  <span>
+                    {isOrderAction
+                      ? '正在处理…'
+                      : financial
+                        ? '正在抢购…'
+                        : '正在发布…'}
+                  </span>
                 </>
+              ) : isOrderAction ? (
+                orderActionParsed.data.action === 'redeem' ? (
+                  '确认核销'
+                ) : (
+                  '确认退款'
+                )
               ) : financial ? (
                 '确认抢购'
               ) : (
@@ -503,10 +860,11 @@ export function ProposalCard({
               disabled={!permitted}
               onClick={() => onDecision('reject')}
             >
-              暂不{financial ? '购买' : '发布'}
+              {isOrderAction
+                ? '暂不办理'
+                : `暂不${financial ? '购买' : '发布'}`}
             </button>
           </div>
-        </>
       ) : (
         <p className="meta" style={{ marginTop: 12 }}>
           {proposal.status === 'executed'

@@ -34,6 +34,7 @@ import {
 import { recordRecentRun } from '../../lib/recent-runs';
 import { canDecide, proposalBlocksNewRun } from '../consumer/cards';
 import { CONSUMER_API, consumeRun } from '../consumer/stream';
+import { MerchantReplyTab, MerchantRetroTab } from './wave7-tabs';
 import {
   CheckMark,
   CopyButton,
@@ -170,10 +171,14 @@ export function MerchantWorkbench() {
   const [risk, setRisk] = useState<Risk | null>(null);
   const [proposal, setProposal] = useState<ActionProposal | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [consent, setConsent] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [activeTab, setActiveTab] = useState<'campaign' | 'reply' | 'retro'>(
+    'campaign',
+  );
+  const [replyLocked, setReplyLocked] = useState(false);
   const configRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLElement | null>(null);
   const payInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -211,7 +216,14 @@ export function MerchantWorkbench() {
   const ready = scenes.data?.scenes.some(
     (scene) => scene.sceneId === 'merchant.ops_workbench',
   );
+  const replyReady = scenes.data?.scenes.some(
+    (scene) => scene.sceneId === 'merchant.review_reply',
+  );
+  const retroReady = scenes.data?.scenes.some(
+    (scene) => scene.sceneId === 'merchant.campaign_retro',
+  );
   const locked = busy || uncertain || proposalBlocksNewRun(proposal, now);
+  const anyLocked = locked || replyLocked;
   const preview = discountPreview(pay, face, stock);
 
   function accept(event: AiStreamEvent) {
@@ -273,9 +285,11 @@ export function MerchantWorkbench() {
     setRisk(null);
     setProposal(null);
     setReceipt(null);
-    setConsent(false);
     setRunId('');
     setStatus('正在启动四角色诊断');
+    window.requestAnimationFrame(() => {
+      if (resultsRef.current) smoothScrollIntoView(resultsRef.current, 'start');
+    });
     const abort = new AbortController();
     controller.current?.abort();
     controller.current = abort;
@@ -360,7 +374,7 @@ export function MerchantWorkbench() {
       uncertain ||
       !canDecide(proposal, busy, uncertain, now) ||
       (decision === 'approve' &&
-        (!consent || !merchantProposalArgsSchema.safeParse(proposal.arguments).success))
+        !merchantProposalArgsSchema.safeParse(proposal.arguments).success)
     )
       return;
     busyRef.current = true;
@@ -462,6 +476,41 @@ export function MerchantWorkbench() {
 
   return (
     <>
+      <div className="od-tabs" role="tablist" aria-label="商家工作台场景">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'campaign'}
+          className="od-tab"
+          data-testid="merchant-tab-campaign"
+          disabled={anyLocked}
+          onClick={() => setActiveTab('campaign')}
+        >
+          策划上架
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'reply'}
+          className="od-tab"
+          data-testid="merchant-tab-reply"
+          disabled={anyLocked}
+          onClick={() => setActiveTab('reply')}
+        >
+          差评回复审批
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'retro'}
+          className="od-tab"
+          data-testid="merchant-tab-retro"
+          disabled={anyLocked}
+          onClick={() => setActiveTab('retro')}
+        >
+          活动复盘
+        </button>
+      </div>
       <section className="od-section">
         <div className="od-work-split">
           <div>
@@ -508,7 +557,7 @@ export function MerchantWorkbench() {
               <button
                 className="secondary"
                 data-testid="merchant-shop-search"
-                disabled={shops.isFetching || locked}
+                disabled={shops.isFetching || anyLocked}
               >
                 查询
               </button>
@@ -530,7 +579,7 @@ export function MerchantWorkbench() {
                   <li className="od-list-row" key={shop.id}>
                     <button
                       type="button"
-                      disabled={locked}
+                      disabled={anyLocked}
                       data-testid={`merchant-shop-${shop.id}`}
                       aria-pressed={selected?.id === shop.id}
                       onClick={() => setSelected(shop)}
@@ -547,6 +596,21 @@ export function MerchantWorkbench() {
           </div>
 
           <div ref={configRef} style={{ scrollMarginTop: 16 }}>
+            {activeTab === 'reply' ? (
+              <MerchantReplyTab
+                selected={selected}
+                ready={replyReady}
+                userId={currentUserId}
+                onBoundary={setReplyLocked}
+              />
+            ) : activeTab === 'retro' ? (
+              <MerchantRetroTab
+                selected={selected}
+                ready={retroReady}
+                userId={currentUserId}
+              />
+            ) : (
+              <>
             <div className="od-section-head">
               <div>
                 <h2>配置活动建议</h2>
@@ -675,11 +739,15 @@ export function MerchantWorkbench() {
                 </button>
               </div>
             </div>
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="od-section">
+      {activeTab === 'campaign' && (
+        <>
+      <section className="od-section" ref={resultsRef} style={{ scrollMarginTop: 16 }}>
         <div className="od-section-head">
           <div>
             <h2>诊断进度与依据</h2>
@@ -967,18 +1035,6 @@ export function MerchantWorkbench() {
               上架可能已完成，禁止重复批准。请先只读刷新服务端状态及门店券列表。
             </p>
           ) : null}
-          {canConfirmProposal && (
-            <label className="od-checkbox-row">
-              <input
-                type="checkbox"
-                data-testid="merchant-consent"
-                checked={consent}
-                disabled={!canSubmitMerchantApproval}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>我已核对上方门店、金额、库存、生效时段与使用规则，同意发布</span>
-            </label>
-          )}
           {!isUncertainState && !canConfirmProposal && (
             <p className="meta" style={{ marginBottom: 12 }}>
               {proposal.status === 'executed'
@@ -995,7 +1051,7 @@ export function MerchantWorkbench() {
                   <button
                     type="button"
                     data-testid="merchant-approve"
-                    disabled={busy || !consent || !canSubmitMerchantApproval}
+                    disabled={busy || !canSubmitMerchantApproval}
                     onClick={() => void decide('approve')}
                   >
                     {busy ? (
@@ -1065,6 +1121,8 @@ export function MerchantWorkbench() {
             优惠券已提交上架，实际可抢状态与库存展示请以消费端门店页为准。
           </p>
         </section>
+      )}
+        </>
       )}
     </>
   );

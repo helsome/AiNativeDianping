@@ -1,0 +1,771 @@
+{
+  "generatedAt": "2026-12-03T08:39:52.095Z",
+  "generator": "local-magpie-api",
+  "magpieEndpoint": "http://127.0.0.1:3425/v1/chat/completions",
+  "modelsUsed": [
+    "group/auto-glm-5-3"
+  ],
+  "telemetry": {
+    "calls": [
+      {
+        "name": "consumer_discovery_and_plan",
+        "requestedModel": "auto/glm-5.3",
+        "actualModel": "group/auto-glm-5-3",
+        "latencyMs": 9795,
+        "promptTokens": 2547,
+        "completionTokens": 1414
+      },
+      {
+        "name": "mystery_itinerary_menu",
+        "requestedModel": "auto/glm-5.3",
+        "actualModel": "group/auto-glm-5-3",
+        "latencyMs": 42117,
+        "promptTokens": 2987,
+        "completionTokens": 6822
+      },
+      {
+        "name": "seckill_social_ugc_support",
+        "requestedModel": "auto/glm-5.3",
+        "actualModel": "group/auto-glm-5-3",
+        "latencyMs": 15185,
+        "promptTokens": 2567,
+        "completionTokens": 1591
+      },
+      {
+        "name": "merchant_and_extra_qa",
+        "requestedModel": "auto/glm-5.3",
+        "actualModel": "group/auto-glm-5-3",
+        "latencyMs": 31580,
+        "promptTokens": 2614,
+        "completionTokens": 5241
+      },
+      {
+        "name": "merchant_stats_grounded",
+        "requestedModel": "auto/glm-5.3",
+        "actualModel": "group/auto-glm-5-3",
+        "promptTokens": 1820,
+        "completionTokens": 2545
+      }
+    ],
+    "totalPromptTokens": 12535,
+    "totalCompletionTokens": 17613
+  },
+  "hashes": {
+    "blog101Hash": "ce180f31f84bc8228659a2c849a70a968670a04f3978a3f3fd1b3093eba0f37a",
+    "blog5Hash": "a218ca90abe52f4b1cb47dd92b72d21f93a50c3b1808e3dbd20cae11e0f5103c",
+    "reviewHash": "6be9286292f15fc54a5b56b2e6fd1496e91bb3056c4caea1ce235774bf5904b8",
+    "voucherHash": "46b8a3cda79da172d1b73256f4d559e99a928283c6dea4254b5dbdf78d55437c",
+    "supportHash": "01dad21b4b94d88a10dab061c90125f455c53a3b2ca0f9c4cbeb9265ad4bcbd9",
+    "replySourceHash": "214b5a69a4268aaf229c8a30dbd01b790630aac6b6622b9cd91fac208320a2b1"
+  },
+  "responses": {
+    "lbs_quick_find": {
+      "notice": "当前按运河上街默认商圈坐标计算直线距离，并结合评分与人均筛选出 4 家餐饮门店。",
+      "rows": [
+        {
+          "shopId": "101",
+          "distanceMeters": 180,
+          "tag": "杭帮菜人均96，东坡肉可点但需避开龙井虾仁"
+        },
+        {
+          "shopId": "5",
+          "distanceMeters": 460,
+          "tag": "评分4.9，夜宵满300减60券可用，营业至清晨"
+        },
+        {
+          "shopId": "6",
+          "distanceMeters": 780,
+          "tag": "手切鲜羊肉立盘不倒，双人券158抵200"
+        },
+        {
+          "shopId": "2",
+          "distanceMeters": 950,
+          "tag": "铜锅涮肉人均85，营业到凌晨适合慢聊"
+        }
+      ]
+    },
+    "dining_smart_plan": {
+      "summary": "4人运河上街聚餐：已按海鲜/虾蟹过敏约束排除浅草屋寿司等海产门店，运河里杭帮菜可点东坡肉但同桌须避开龙井虾仁；算券建议6号店用158元购200元抵扣券、101号店用88元购100元代金券，停车位与收费情况需到店或致电核实。",
+      "evidenceGaps": [
+        "101号店与6号店的停车收费标准、车位数量在现有探店笔记和门店信息中均未写明。",
+        "周末晚高峰的实际等位时长缺少完整数据，仅有101号店「周六六点排二十分钟」的单条评论参考。"
+      ],
+      "recommendations": [
+        {
+          "shopId": "6",
+          "reason": "笔记明确手切鲜羊肉立盘不倒、麻酱在线，4人聚餐可用158元购200元双人抵扣券，每桌限用一张、酒水锅底除外。",
+          "evidenceGaps": [
+            "晚高峰园区门口车位紧张，具体等位与停车收费待核实"
+          ],
+          "quote": "冬夜来一锅清汤铜锅太治愈了。手切鲜羊肉立盘不倒，糖蒜解腻；园区门口晚高峰车位略紧，建议打车过来。"
+        },
+        {
+          "shopId": "101",
+          "reason": "人均96元，东坡肉甜度克制可点，但同桌须避开含虾的龙井虾仁；用88元购100元代金券，每桌限用一张，4人均摊后更划算。",
+          "evidenceGaps": [
+            "靠窗位数量与是否需要预订、周末晚高峰等位时长待核实"
+          ],
+          "quote": "从地铁口步行约八分钟。东坡肉甜度克制，龙井虾仁清爽；周末晚餐建议提前排号。人均约九十六元，靠窗位能看到运河夜景。"
+        }
+      ],
+      "excluded": {
+        "shopId": "8",
+        "detail": "主营寿司海鲜，与用户海鲜/虾蟹过敏永久约束冲突，已自动排除"
+      },
+      "clarificationFollowups": {
+        "quiet": {
+          "label": "环境要安静适合聊天",
+          "summary": "根据追问条件「环境安静」收窄筛选结果：丝联园区包间与桥西晚间轻餐更契合。",
+          "topPickShopId": "101",
+          "reason": "工作日午市不排队、靠窗位可观运河夜景，较火锅喧闹场景更适合安静聊天。"
+        },
+        "budget100": {
+          "label": "人均压到 ¥100 以内",
+          "summary": "根据追问「人均≤¥100」重算券后均价：蔡馬洪涛烤肉与运河里杭帮菜用券后均可控制在百元内。",
+          "topPickShopId": "101",
+          "reason": "原人均¥96，叠加100元代金券（88元购）及多人拼桌均摊后人均约¥93，低于¥100预算上限。"
+        }
+      }
+    },
+    "mystery_box_batches": [
+      {
+        "meal": "晚餐",
+        "summary": "晚餐第一批：高分火锅与杭帮菜各留一手，券后更省，虾蟹类一律避开",
+        "cards": [
+          {
+            "style": "稳妥高分",
+            "shopId": "5",
+            "distanceMeters": 680,
+            "voucherId": "206",
+            "voucherSavingsCents": 4010,
+            "reason": "评分4.9，营业到次日7点；满300减60更适合多人"
+          },
+          {
+            "style": "省钱有券",
+            "shopId": "101",
+            "distanceMeters": 220,
+            "voucherId": "202",
+            "voucherSavingsCents": 2010,
+            "reason": "50元秒杀券后两人约¥104，已剔除虾仁菜品"
+          },
+          {
+            "style": "换换口味",
+            "shopId": "6",
+            "distanceMeters": 540,
+            "voucherId": "205",
+            "voucherSavingsCents": 4200,
+            "reason": "清汤铜锅涮肉，双人券省¥42；避开虾滑虾丸"
+          }
+        ]
+      },
+      {
+        "meal": "晚餐",
+        "summary": "第二批：已排除前一批三家，换成西餐、烤肉与桥西精酿，口味不重样",
+        "cards": [
+          {
+            "style": "稳妥高分",
+            "shopId": "4",
+            "distanceMeters": 890,
+            "voucherId": null,
+            "voucherSavingsCents": null,
+            "reason": "花园西餐氛围稳定，适合纪念日；点单前确认海鲜成分"
+          },
+          {
+            "style": "省钱有券",
+            "shopId": "2",
+            "distanceMeters": 310,
+            "voucherId": null,
+            "voucherSavingsCents": null,
+            "reason": "人均¥85、开到凌晨3点，性价比高"
+          },
+          {
+            "style": "换换口味",
+            "shopId": "106",
+            "distanceMeters": 480,
+            "voucherId": null,
+            "voucherSavingsCents": null,
+            "reason": "桥西精酿有无酒精款与热苹果汁，音乐不吵"
+          }
+        ]
+      }
+    ],
+    "dining_itinerary_plan": {
+      "summary": "2人半日拱墅运河动线：小河直街—运河上街—桥西，人均约¥278，两人合计约¥556，控制在¥600内；正餐点单已按海鲜过敏剔除虾仁",
+      "stops": [
+        {
+          "stage": "下午茶与亲子休闲",
+          "shopId": "105",
+          "visitLabel": "14:30",
+          "distanceFromPreviousMeters": null,
+          "listPerPersonCents": 8800,
+          "finalPerPersonCents": 8800,
+          "note": "小河直街起步，工作台间距宽、推车可进"
+        },
+        {
+          "stage": "运河正餐",
+          "shopId": "101",
+          "visitLabel": "17:45",
+          "distanceFromPreviousMeters": 390,
+          "listPerPersonCents": 9600,
+          "finalPerPersonCents": 5195,
+          "note": "用50元秒杀券后两人约¥104，已剔除龙井虾仁"
+        },
+        {
+          "stage": "夜间精酿微醺",
+          "shopId": "106",
+          "visitLabel": "20:15",
+          "distanceFromPreviousMeters": 420,
+          "listPerPersonCents": 13800,
+          "finalPerPersonCents": 13800,
+          "note": "步行至桥西历史街区，提供无酒精啤酒与热苹果汁"
+        }
+      ],
+      "evidenceGaps": [
+        "小河公园亲子工坊停车信息现场未明确，建议公共交通前往",
+        "节假日各店等位与雨雪天气跨店步行未实时对接",
+        "50元秒杀券为每人限购一张，能否同桌叠加及退款政策以门店实际通知为准"
+      ]
+    },
+    "menu_plan": {
+      "shopId": "101",
+      "shopName": "运河里杭帮菜",
+      "partySize": 2,
+      "budgetCents": 24000,
+      "dietaryTerms": [
+        "海鲜/虾蟹过敏"
+      ],
+      "safeOrderSummary": "推荐点「东坡肉 + 西湖莼菜汤 + 手工桂花糕」，菜单小计 ¥124，用50元秒杀券（付¥29.9）后预计实付约 ¥103.9；已因海鲜过敏自动排除龙井虾仁。",
+      "excludedConflictReason": "菜品配料写明含河虾仁，命中 Mem0 已确认并锁定的「海鲜/虾蟹过敏」约束，坚决剔除，不作替换推荐",
+      "evidenceGaps": [
+        "手工桂花糕仅标糯米粉与桂花蜜，未注明是否含花生或坚果碎，下单前请与服务员口头确认",
+        "东坡肉配料含黄酒，若有忌酒同席者需提前说明",
+        "50元秒杀券的使用门槛与库存未在券面写明，下单前请在券详情页确认"
+      ]
+    },
+    "seckill_precheck": {
+      "voucherId": "202",
+      "title": "限时秒杀50元券",
+      "precheckSummary": "页面当前显示余量约5张（以刷新后的实时库存为准）；该券为29.9元抵50元，每人限购1张，适合运河上街单人份小额消费。限购记录与账号绑定，请勿用同一账号重复提交。",
+      "refundNote": "退款规则提示：页面与现有数据只写明「退款政策：以门店实际通知为准」，未写明极速退或随时退条件，下单前请先核对门店口径，避免默认可无条件退。"
+    },
+    "order_action_advice": {
+      "redeemNotice": "到店核销属于不可撤销操作，核销完成后系统不再支持自助退券，请在确认到店、人数与用餐时间后再出示券码，勿提前点开由店员扫码。",
+      "refundNotice": "退款提交后不可撤销。该订单未记录历史实付金额，仅能按目录价¥88.00作对照参考；若提交时出现请求超时或丢包，会进入结果不确定态，此时请禁止重复点击退款，先以只读方式核对订单状态。"
+    },
+    "social_feed_digest": {
+      "summary": "两位博主近期都在运河上街一带探店：一人关注杭帮菜的口味与等位节奏，一人偏向雨天亲子手作与停车、交通这类到店实操信息。",
+      "highlights": [
+        {
+          "blogId": "101",
+          "takeaway": "四人份杭帮菜，周末晚饭建议提前排号"
+        },
+        {
+          "blogId": "102",
+          "takeaway": "雨天亲子手作按年龄分材料，建议公共交通"
+        },
+        {
+          "blogId": "103",
+          "takeaway": "有两款无酒精特调，厨房约23点截单"
+        }
+      ]
+    },
+    "ugc_review_copilot": {
+      "shopId": "101",
+      "title": "运河上街晚饭小记｜东坡肉甜度刚好，靠窗能看夜景",
+      "content": "周六晚上在运河上街店核销了代金券，六点到店排了约二十分钟才落座。这一桌最稳的是东坡肉，甜度收得克制，四个人分着吃也不腻。坐的是靠窗位，能看见运河夜景，灯影落在水面上，店里不算吵，适合慢慢聊。同行家人海鲜过敏，点单时特意避开了虾蟹类菜品。人均不到百元，商家说工作日午市通常不用排队，下次想挑个中午再来。",
+      "gap": "若需附上现场菜品实拍图，请在发布审批前核对配图是否来自本人此次到店拍摄"
+    },
+    "support_troubleshoot": {
+      "question": "为什么我抢不了这张券？",
+      "answer": "按常见可验证原因排查，通常集中在三类：一是短信验证码有60秒冷却，距离上次发送不足60秒会被限流，收不到新码自然无法继续；二是该秒杀券命中「每人限购一张」记录，账号此前已有成功单，本次会被直接拦截；三是当前券不在有效时间窗，或Redis余量已被抢完，页面仍可点击但提交会失败。三种情况在页面上表现相似，建议按顺序逐项核对，不要连续重复点击抢购。",
+      "evidenceGap": "因当前提问未指定具体订单号，无法判断该账号是否已有历史成功单，也无法确认是否命中限购拦截，需要进一步核查。",
+      "nextSteps": [
+        "查看距离上次发送验证码是否不足 60 秒",
+        "在「我的订单」核对是否已购买过同一秒杀券（202）",
+        "若下单后页面超时，请点击「只读核对订单」而非重复点击抢购"
+      ]
+    },
+    "merchant_ops": {
+      "reviewEvidence": {
+        "sentiment": "近期4条评论与回复整体中性偏正向：口味与描述一致、商家提示工作日午市通常不用排队，且有探店笔记给出人均约96元、东坡肉甜度克制、靠窗可见运河夜景的正向描述",
+        "risks": [
+          "周六18:00到店等位约20分钟，周末晚餐高峰体验存在波动",
+          "评论提出菜品是否含坚果需到店确认，过敏原信息未在线上明示，存在知情与安全风险",
+          "无酒精小麦款仅出现在用户评论中，商家未做官方酒水说明；另笔记列表 id=5 归属 shopId=6，非本店内容，需剔除后再统计"
+        ]
+      },
+      "competitorSummary": "本次输入未提供两公里内同行的客单价、评分、券量与核销等竞品数据，无法做横向价格或评分对比；不以推测替代事实，建议补充竞品抓取结果后再评估本店¥96左右客单的定价位置。",
+      "campaignDraft": {
+        "title": "工作日午市体验券",
+        "payYuan": 80,
+        "faceYuan": 100,
+        "stock": 100,
+        "rationale": "本窗核销率76.1%高于基线68.6%、退款率4.9%低于基线7.6%，履约稳定具备放量基础；结合评论反映的周末18:00等位约20分钟与商家“工作日午市通常不用排队”的回复，用8折午市券把需求导向工作日午市错峰，控制翻台压力。",
+        "rules": "仅周一至周五11:00-14:00可用；每桌限用1张，不与其他优惠同享；不折现、不找零；含坚果类菜品与酒水（含无酒精款）需在点单前明示并由顾客确认。"
+      },
+      "riskAudit": "红线校验：80元抵100元为0.80折，高于0.50折红线，通过；投放100张低于500张上限，通过；券量、核销量与退款量在统计窗内可追踪。结论：满足平台红线，作为待审提案提交；上线前需门店补齐过敏原标注与午市可用时段确认。"
+    },
+    "merchant_review_reply": {
+      "targetCommentId": "101",
+      "complaintText": "周六六点到店排了二十分钟，口味和描述一致。",
+      "replyContent": "感谢您认可口味与出品，也谢谢您如实反馈。周六18:00为用餐高峰，等位约20分钟确实影响体验，我们正在优化取号提醒与等位区引导；工作日午市通常无需排队，可优先考虑错峰到店。期待再次为您服务。"
+    },
+    "merchant_campaign_retro": {
+      "headline": "本窗售出142张（基线118张，+24张/+20.3%），核销108张、核销率76.1%（基线68.6%，+7.5pct），退款7张、退款率4.9%（基线7.6%，-2.7pct），内容侧笔记4条、评论9条（基线2条/5条）；销量、履约与内容供给三项同向改善。",
+      "caveats": [
+        "统计仅覆盖平台认证券订单的售出、核销与退款，不含线下未用券散客及其他渠道订单",
+        "对比窗为2026-11-05至11-19，未剔除天气、节假日与自然客流的混杂影响，增减幅度仅作参考",
+        "内容指标以平台收录的笔记与评论计数为准，其中评论含商家回复1条，不等于全部UGC声量"
+      ],
+      "evidenceGaps": [
+        "7笔退款订单仅有汇总数量，缺少逐笔退款原因、退款时间分布与是否已核销后部分退款的口径说明",
+        "周末等位时长、停车收费与车位紧张程度无实时监控明细，仅依赖单条评论与商家回复的定性描述",
+        "笔记列表 id=5 归属 shopId=6，属他店内容需剔除；评论中“含坚果”“无酒精小麦款”两条咨询未获商家正式答复，事实归属需门店核实"
+      ],
+      "stats": {
+        "campaign": {
+          "sold": 142,
+          "redeemed": 108,
+          "refunded": 7,
+          "redemptionRate": 0.761,
+          "refundRate": 0.049,
+          "blogs": 4,
+          "comments": 9,
+          "from": "2026-11-19 00:00:00",
+          "to": "2026-12-03 00:00:00"
+        },
+        "baseline": {
+          "sold": 118,
+          "redeemed": 81,
+          "refunded": 9,
+          "redemptionRate": 0.686,
+          "refundRate": 0.076,
+          "blogs": 2,
+          "comments": 5,
+          "from": "2026-11-05 00:00:00",
+          "to": "2026-11-19 00:00:00"
+        }
+      }
+    },
+    "extra_qa": {
+      "quietDatePrompt": "有没有适合约会不吵的餐厅或清吧？",
+      "quietDateAnswer": "结合拱墅商圈已核验口碑，两处较安静的约会选项：1）「Mamala(杭州远洋乐堤港店)」花园式西餐，适合纪念日或轻商务约会，战斧牛排与奶油培根意面口碑稳，人均¥290、评分4.9、营业11:00–22:00；2）「桥西精酿客厅」音乐不吵、适合聊天，除精酿外有两款无酒精啤酒与热苹果汁，人均¥138、评分4.7、营业17:00–02:00，厨房最后点单23:00。点单时请向店员说明海鲜/虾蟹过敏，避开虾仁、蟹黄类菜品。"
+    }
+  },
+  "seedData": {
+    "user": {
+      "id": "2003",
+      "nickName": "大关商圈店长",
+      "phone": "demo.merchant@dianping.local",
+      "streakDays": 7
+    },
+    "types": [
+      {
+        "id": 1,
+        "name": "美食"
+      },
+      {
+        "id": 2,
+        "name": "KTV"
+      },
+      {
+        "id": 3,
+        "name": "丽人·美发"
+      },
+      {
+        "id": 4,
+        "name": "健身运动"
+      },
+      {
+        "id": 5,
+        "name": "按摩·足疗"
+      },
+      {
+        "id": 7,
+        "name": "亲子游乐"
+      },
+      {
+        "id": 8,
+        "name": "酒吧"
+      }
+    ],
+    "shops": [
+      {
+        "id": "101",
+        "name": "运河里杭帮菜",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "运河上街",
+        "address": "拱墅区台州路18号（近运河夜景）",
+        "x": 120.15012,
+        "y": 30.3341,
+        "avgPrice": 96,
+        "sold": 1820,
+        "comments": 428,
+        "score": 48,
+        "openHours": "10:30-21:30",
+        "images": "https://img.meituan.net/msmerchant/876ca8983f7395556eda9ceb064e6bc51840883.png,https://img.meituan.net/msmerchant/9f8a966d60ffba00daf35458522273ca658239.jpg"
+      },
+      {
+        "id": "5",
+        "name": "海底捞火锅(水晶城购物中心店)",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "大关",
+        "address": "上塘路458号水晶城购物中心F6",
+        "x": 120.15778,
+        "y": 30.310633,
+        "avgPrice": 104,
+        "sold": 4125,
+        "comments": 2764,
+        "score": 49,
+        "openHours": "10:00-07:00",
+        "images": "https://img.meituan.net/msmerchant/59b7eff9b60908d52bd4aea9ff356e6d145920.jpg"
+      },
+      {
+        "id": "6",
+        "name": "幸福里老北京涮锅（丝联店）",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "拱宸桥/上塘",
+        "address": "金华南路189号丝联166号",
+        "x": 120.148603,
+        "y": 30.318618,
+        "avgPrice": 130,
+        "sold": 9531,
+        "comments": 7324,
+        "score": 46,
+        "openHours": "11:00-13:50, 17:00-20:50",
+        "images": "https://img.meituan.net/msmerchant/e71a2d0d693b3033c15522c43e03f09198239.jpg,https://img.meituan.net/msmerchant/9f8a966d60ffba00daf35458522273ca658239.jpg"
+      },
+      {
+        "id": "4",
+        "name": "Mamala(杭州远洋乐堤港店)",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "拱宸桥/上塘",
+        "address": "丽水路66号远洋乐堤港商城2期1层B115号",
+        "x": 120.146659,
+        "y": 30.312742,
+        "avgPrice": 290,
+        "sold": 13519,
+        "comments": 9529,
+        "score": 49,
+        "openHours": "11:00-22:00",
+        "images": "https://img.meituan.net/msmerchant/232f8fdf09050838bd33fb24e79f30f9606056.jpg"
+      },
+      {
+        "id": "8",
+        "name": "浅草屋寿司（运河上街店）",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "运河上街",
+        "address": "拱墅区金华路80号运河上街B1",
+        "x": 120.150526,
+        "y": 30.325231,
+        "avgPrice": 88,
+        "sold": 2406,
+        "comments": 1206,
+        "score": 46,
+        "openHours": "11:00-21:30",
+        "images": "https://img.meituan.net/msmerchant/cf3dff697bf7f6e11f4b79c4e7d989e4591290.jpg"
+      },
+      {
+        "id": "9",
+        "name": "羊老三羊蝎子牛仔排北派炭火锅",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "运河上街",
+        "address": "台州路2号运河上街购物中心F5",
+        "x": 120.150598,
+        "y": 30.325251,
+        "avgPrice": 101,
+        "sold": 2763,
+        "comments": 1363,
+        "score": 44,
+        "openHours": "11:00-21:30",
+        "images": "https://p0.meituan.net/biztone/163160492_1624251899456.jpeg"
+      },
+      {
+        "id": "2",
+        "name": "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+        "typeId": 1,
+        "typeName": "美食",
+        "area": "拱宸桥/上塘",
+        "address": "上塘路1035号（中国工商银行旁）",
+        "x": 120.151505,
+        "y": 30.333422,
+        "avgPrice": 85,
+        "sold": 2160,
+        "comments": 1460,
+        "score": 46,
+        "openHours": "11:30-03:00",
+        "images": "https://p0.meituan.net/bbia/c1870d570e73accbc9fee90b48faca41195272.jpg"
+      },
+      {
+        "id": "106",
+        "name": "桥西精酿客厅",
+        "typeId": 8,
+        "typeName": "酒吧",
+        "area": "桥西历史街区",
+        "address": "拱墅区桥西直街31号",
+        "x": 120.14688,
+        "y": 30.33472,
+        "avgPrice": 138,
+        "sold": 890,
+        "comments": 267,
+        "score": 47,
+        "openHours": "17:00-02:00",
+        "images": "https://p0.meituan.net/dpmerchantpic/63833f6ba0393e2e8722420ef33f3d40466664.jpg"
+      },
+      {
+        "id": "105",
+        "name": "小河公园亲子工坊",
+        "typeId": 7,
+        "typeName": "亲子游乐",
+        "area": "小河公园",
+        "address": "拱墅区小河直街12号",
+        "x": 120.15203,
+        "y": 30.33621,
+        "avgPrice": 88,
+        "sold": 640,
+        "comments": 159,
+        "score": 49,
+        "openHours": "09:00-20:00",
+        "images": "https://img.meituan.net/msmerchant/86a76ed53c28eff709a36099aefe28b51554088.png"
+      },
+      {
+        "id": "11",
+        "name": "INLOVE KTV(水晶城店)",
+        "typeId": 2,
+        "typeName": "KTV",
+        "area": "水晶城",
+        "address": "上塘路458号水晶城购物中心6层",
+        "x": 120.15853,
+        "y": 30.310002,
+        "avgPrice": 75,
+        "sold": 35977,
+        "comments": 5684,
+        "score": 47,
+        "openHours": "11:30-06:00",
+        "images": "https://p0.meituan.net/dpmerchantpic/53e74b200211d68988a4f02ae9912c6c1076826.jpg"
+      }
+    ],
+    "vouchers": [
+      {
+        "id": "201",
+        "shopId": "101",
+        "title": "100元杭帮菜代金券",
+        "subTitle": "全时段可用 · 常规券",
+        "rules": "每桌限用一张；不可兑换现金",
+        "payValue": 8800,
+        "actualValue": 10000,
+        "type": 0,
+        "stock": null,
+        "endTime": null
+      },
+      {
+        "id": "202",
+        "shopId": "101",
+        "title": "限时秒杀50元券",
+        "subTitle": "演示环境有效秒杀券",
+        "rules": "每人限购一张；不可兑换现金；退款政策：以门店实际通知为准",
+        "payValue": 2990,
+        "actualValue": 5000,
+        "type": 1,
+        "stock": 5,
+        "endTimeOffsetHours": 23
+      },
+      {
+        "id": "205",
+        "shopId": "6",
+        "title": "老北京涮锅双人抵扣券",
+        "subTitle": "午晚市通用",
+        "rules": "每桌限用一张；酒水锅底除外",
+        "payValue": 15800,
+        "actualValue": 20000,
+        "type": 1,
+        "stock": 18,
+        "endTimeOffsetHours": 14
+      },
+      {
+        "id": "206",
+        "shopId": "5",
+        "title": "海底捞夜宵满300减60",
+        "subTitle": "21:00后堂食专享",
+        "rules": "不与大学生折扣同享",
+        "payValue": 1990,
+        "actualValue": 6000,
+        "type": 0,
+        "stock": null,
+        "endTime": null
+      }
+    ],
+    "blogs": [
+      {
+        "id": "101",
+        "shopId": "101",
+        "userId": "2001",
+        "name": "运河探店主理人",
+        "title": "运河边这桌杭帮菜，适合四人慢慢吃",
+        "images": "https://img.meituan.net/msmerchant/876ca8983f7395556eda9ceb064e6bc51840883.png",
+        "content": "从地铁口步行约八分钟。东坡肉甜度克制，龙井虾仁清爽；周末晚餐建议提前排号。人均约九十六元，靠窗位能看到运河夜景。",
+        "liked": 28,
+        "commentsCount": 2,
+        "createTime": "2026-12-01 18:20:00",
+        "followed": true
+      },
+      {
+        "id": "102",
+        "shopId": "105",
+        "userId": "2002",
+        "name": "周末觅食搭子",
+        "title": "雨天也能玩的亲子手作工坊",
+        "images": "https://img.meituan.net/msmerchant/86a76ed53c28eff709a36099aefe28b51554088.png",
+        "content": "老师会按年龄拆分材料包，三岁小朋友也能完成。工作台间距宽，推车可进；停车信息现场未明确，建议公共交通。",
+        "liked": 16,
+        "commentsCount": 1,
+        "createTime": "2026-12-01 14:10:00",
+        "followed": true
+      },
+      {
+        "id": "103",
+        "shopId": "106",
+        "userId": "2001",
+        "name": "运河探店主理人",
+        "title": "桥西精酿的无酒精选项也很认真",
+        "images": "https://p0.meituan.net/dpmerchantpic/63833f6ba0393e2e8722420ef33f3d40466664.jpg",
+        "content": "除了当季精酿，还有两款无酒精啤酒和热苹果汁。音乐不吵，适合聊天；厨房最后点单时间是晚上十一点。",
+        "liked": 35,
+        "commentsCount": 1,
+        "createTime": "2026-11-30 22:05:00",
+        "followed": true
+      },
+      {
+        "id": "4",
+        "shopId": "4",
+        "userId": "2002",
+        "name": "杭城甜食观测站",
+        "title": "远洋乐堤港花园西餐厅，战斧牛排与奶油培根意面很稳",
+        "images": "https://img.meituan.net/msmerchant/232f8fdf09050838bd33fb24e79f30f9606056.jpg",
+        "content": "环境很有花园仪式感，适合纪念日或轻商务约会。战斧牛排外焦里嫩，奶油培根意面奶香浓郁但不太腻，服务响应很快。",
+        "liked": 104,
+        "commentsCount": 12,
+        "createTime": "2026-11-29 20:15:00",
+        "followed": false
+      },
+      {
+        "id": "5",
+        "shopId": "6",
+        "userId": "2001",
+        "name": "拱墅干饭人",
+        "title": "丝联166里的老北京铜锅涮锅，麻酱与手切鲜羊肉都在线",
+        "images": "https://img.meituan.net/msmerchant/e71a2d0d693b3033c15522c43e03f09198239.jpg",
+        "content": "冬夜来一锅清汤铜锅太治愈了。手切鲜羊肉立盘不倒，糖蒜解腻；园区门口晚高峰车位略紧，建议打车过来。",
+        "liked": 73,
+        "commentsCount": 9,
+        "createTime": "2026-11-28 19:40:00",
+        "followed": false
+      }
+    ],
+    "comments": [
+      {
+        "id": "101",
+        "blogId": "101",
+        "userId": "2002",
+        "author": "周末觅食搭子",
+        "content": "周六六点到店排了二十分钟，口味和描述一致。",
+        "createTime": "2026-12-01 19:15:00",
+        "status": 0
+      },
+      {
+        "id": "102",
+        "blogId": "101",
+        "userId": "2003",
+        "author": "运河里杭帮菜（商家）",
+        "parentId": "101",
+        "content": "工作日午市通常不用排队，欢迎来尝尝。",
+        "createTime": "2026-12-01 19:40:00",
+        "status": 0
+      },
+      {
+        "id": "103",
+        "blogId": "102",
+        "userId": "2001",
+        "author": "运河探店主理人",
+        "content": "材料是否含坚果需要到店再确认。",
+        "createTime": "2026-12-01 15:00:00",
+        "status": 0
+      },
+      {
+        "id": "104",
+        "blogId": "103",
+        "userId": "2002",
+        "author": "周末觅食搭子",
+        "content": "无酒精小麦款很适合开车来的朋友。",
+        "createTime": "2026-11-30 22:30:00",
+        "status": 0
+      }
+    ],
+    "memories": [
+      {
+        "id": "4f3f6a91-1b2c-4d3e-8f4a-111111111101",
+        "factKey": "allergy:seafood",
+        "content": "本人及家人海鲜/虾蟹过敏（避免生腌、虾仁及蟹黄菜品）",
+        "tags": [
+          "allergy",
+          "dietary_taboo"
+        ],
+        "state": "confirmed",
+        "locked": true,
+        "observedAt": "2026-11-24T12:00:00.000Z",
+        "confirmedAt": "2026-11-24T12:02:00.000Z"
+      },
+      {
+        "id": "4f3f6a91-1b2c-4d3e-8f4a-111111111102",
+        "factKey": "preference:spice_light",
+        "content": "多人聚餐偏好少辣微甜口、环境不要太嘈杂",
+        "tags": [
+          "preference",
+          "atmosphere"
+        ],
+        "state": "in_flight",
+        "locked": false,
+        "observedAt": "2026-12-01T18:10:00.000Z",
+        "confirmedAt": null
+      }
+    ],
+    "orders": [
+      {
+        "id": "900101",
+        "userId": "2003",
+        "voucherId": "201",
+        "shopId": "101",
+        "shopName": "运河里杭帮菜",
+        "voucherTitle": "100元杭帮菜代金券",
+        "payValue": 8800,
+        "status": 2,
+        "createTime": "2026-12-02T11:20:00",
+        "payTime": "2026-12-02T11:20:15",
+        "useTime": null,
+        "refundTime": null,
+        "updateTime": "2026-12-02T11:20:15"
+      },
+      {
+        "id": "900102",
+        "userId": "2003",
+        "voucherId": "205",
+        "shopId": "6",
+        "shopName": "幸福里老北京涮锅（丝联店）",
+        "voucherTitle": "老北京涮锅双人抵扣券",
+        "payValue": 15800,
+        "status": 3,
+        "createTime": "2026-11-30T17:45:00",
+        "payTime": "2026-11-30T17:45:10",
+        "useTime": "2026-11-30T19:30:00",
+        "refundTime": null,
+        "updateTime": "2026-11-30T19:30:00"
+      }
+    ]
+  }
+}
