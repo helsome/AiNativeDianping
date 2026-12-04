@@ -1,12 +1,18 @@
 'use client';
 
 import {
+  IMAGE_MIME_TYPES,
+  MAX_IMAGE_ATTACHMENTS,
   actionProposalSchema,
   aiStreamEventSchema,
+  isImageMimeType,
   proposalStatusSchema,
   uuidSchema,
+  voucherOrderListResponseSchema,
   type ActionProposal,
   type AiStreamEvent,
+  type ImageMimeType,
+  type VoucherOrder,
 } from '@dianping/contracts';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -35,10 +41,15 @@ import {
 import { useToast } from '../ui/toast';
 import { BusinessResult, ProposalCard, proposalBlocksNewRun } from './cards';
 import {
+  clarificationChipsSchema,
+  memoryListResponseSchema,
   parseCard,
   seckillBuyResultSchema,
   supportTroubleshootOutputSchema,
+  userMemorySchema,
   type BusinessCard,
+  type ClarificationChip,
+  type UserMemoryItem,
 } from './schemas';
 import { CONSUMER_API, consumeRun } from './stream';
 
@@ -50,6 +61,14 @@ export const scenes = [
     '多约束组局',
     '运河上街4人聚餐，人均150元，需要停车，比较优惠券和探店口碑',
   ],
+  ['dining.mystery_box', '✦', '吃啥盲盒', '帮我推荐今天吃什么盲盒'],
+  [
+    'dining.itinerary_plan',
+    '↝',
+    '半日动线',
+    '下午喝咖啡，晚上吃正餐，再去精酿，2人，总预算600元',
+  ],
+  ['dining.menu_copilot', '▤', '拍菜单', '帮我看下菜单按预算和忌口点菜'],
   ['seckill.guarded_buy', '◈', '抢券助手', '帮我看看这家店的秒杀券'],
   ['growth.daily_checkin', '☀', '今日签到', '帮我今天签个到'],
   ['social.feed_digest', '≋', '关注简报', '总结我关注的博主最近发的探店'],
@@ -70,21 +89,69 @@ interface StepItem {
   state: 'working' | 'done' | 'stopped';
 }
 
-async function jsonRequest(path: string, body?: unknown): Promise<unknown> {
-  return (
-    await checkedResponse(
-      await fetch(`${CONSUMER_API}/${path}`, {
-        cache: 'no-store',
-        ...(body === undefined
-          ? {}
-          : {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify(body),
-            }),
-      }),
-    )
-  ).json();
+interface UploadedPhoto {
+  url: string;
+  mimeType: ImageMimeType;
+  preview: string;
+  name: string;
+}
+
+interface ConversationTurn {
+  id: string;
+  prompt: string;
+  sceneId?: string | undefined;
+  runId: string;
+  steps: StepItem[];
+  connection: string;
+  connectionTone: 'idle' | 'working' | 'warn' | 'done';
+  degraded: boolean;
+  cards: BusinessCard[];
+  proposal: ActionProposal | null;
+  uncertain: boolean;
+  receipt: string;
+  support: z.output<typeof supportTroubleshootOutputSchema> | null;
+  clarificationChips: ClarificationChip[];
+  error: {
+    message: string;
+    authRequired: boolean;
+    retryable: boolean;
+  } | null;
+  demoScene: string | null;
+  demoDecision: string;
+  settled: boolean;
+}
+
+function makeUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+async function jsonRequest(
+  path: string,
+  body?: unknown,
+  method?: 'GET' | 'POST' | 'DELETE',
+): Promise<unknown> {
+  const reqMethod = method ?? (body === undefined ? 'GET' : 'POST');
+  const response = await checkedResponse(
+    await fetch(`${CONSUMER_API}/${path}`, {
+      method: reqMethod,
+      cache: 'no-store',
+      ...(body === undefined
+        ? {}
+        : {
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body),
+          }),
+    }),
+  );
+  if (response.status === 204) return null;
+  return response.json();
 }
 
 export function AiDrawer({
@@ -98,6 +165,7 @@ export function AiDrawer({
   mobile = false,
   onLogin,
   onBoundary,
+  onEnableDemo,
 }: {
   open: boolean;
   onClose: () => void;
@@ -109,46 +177,52 @@ export function AiDrawer({
   mobile?: boolean | undefined;
   onLogin: (retryAsk?: Omit<Ask, 'serial'>) => void;
   onBoundary: (locked: boolean) => void;
+  onEnableDemo?: (() => void) | undefined;
 }) {
   const { pushToast } = useToast();
   const { mounted, state: presenceState } = usePresence(open, 240);
+  const [sessionId, setSessionId] = useState<string>(() => makeUuid());
+  const [turns, setTurns] = useState<ConversationTurn[]>([]);
   const [input, setInput] = useState('');
-  const [activePrompt, setActivePrompt] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{
-    message: string;
-    authRequired: boolean;
-    retryable: boolean;
-  } | null>(null);
-  const [connection, setConnection] = useState('准备好，陪你发现附近的好生活。');
-  const [connectionTone, setConnectionTone] = useState<
-    'idle' | 'working' | 'warn' | 'done'
-  >('idle');
-  const [steps, setSteps] = useState<StepItem[]>([]);
-  const [degraded, setDegraded] = useState(false);
-  const [cards, setCards] = useState<BusinessCard[]>([]);
-  const [proposal, setProposal] = useState<ActionProposal | null>(null);
-  const [uncertain, setUncertain] = useState(false);
-  const [receipt, setReceipt] = useState('');
-  const [support, setSupport] = useState<z.output<
-    typeof supportTroubleshootOutputSchema
-  > | null>(null);
-  const [contextOpen, setContextOpen] = useState(false);
-  const [contextShop, setContextShop] = useState('');
-  const [contextVoucher, setContextVoucher] = useState('');
-  const [contextOrder, setContextOrder] = useState('');
+
+  const [dismissedShopId, setDismissedShopId] = useState<string | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState('');
   const [fragments, setFragments] = useState('');
-  const [images, setImages] = useState('');
-  const [demoScene, setDemoScene] = useState<string | null>(null);
-  const [demoDecision, setDemoDecision] = useState('');
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [menuParamsOpen, setMenuParamsOpen] = useState(false);
+  const [menuPartySize, setMenuPartySize] = useState(2);
+  const [menuBudgetYuan, setMenuBudgetYuan] = useState(240);
+  const [uploadedImages, setUploadedImages] = useState<UploadedPhoto[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const [orderPickerOpen, setOrderPickerOpen] = useState(false);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersList, setOrdersList] = useState<VoucherOrder[]>([]);
+  const [ordersError, setOrdersError] = useState('');
+
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const [memoriesLoading, setMemoriesLoading] = useState(false);
+  const [memoriesError, setMemoriesError] = useState('');
+  const [memories, setMemories] = useState<UserMemoryItem[]>([]);
+
   const [confirmClear, setConfirmClear] = useState(false);
-  const [activeRunId, setActiveRunId] = useState('');
   const [now, setNow] = useState(Date.now());
   const [isSheetViewport, setIsSheetViewport] = useState(mobile);
+
   const drawerRef = useRef<HTMLElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const prevTurnCountRef = useRef(0);
   const lastAskRef = useRef<Omit<Ask, 'serial'> | null>(null);
+  const pendingDemoReplayRef = useRef<Omit<Ask, 'serial'> | null>(null);
   const clearTimerRef = useRef<number | null>(null);
+  const objectUrlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    setDismissedShopId(null);
+  }, [shopId]);
 
   useEffect(() => {
     if (mobile) {
@@ -170,20 +244,28 @@ export function AiDrawer({
     }
   }, [open, mounted]);
 
+  const activeProposalTurn = [...turns]
+    .reverse()
+    .find((turn) => turn.proposal !== null);
+  const activeProposal = activeProposalTurn?.proposal ?? null;
+  const activeUncertain = turns.some((turn) => turn.uncertain);
+
   useEffect(() => {
-    if (!proposal?.expiresAt) return;
+    if (!activeProposal?.expiresAt) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [proposal?.expiresAt]);
+  }, [activeProposal?.expiresAt]);
 
   useEffect(
     () => () => {
       if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
+      for (const u of objectUrlsRef.current) URL.revokeObjectURL(u);
     },
     [],
   );
 
-  const locked = busy || uncertain || proposalBlocksNewRun(proposal, now);
+  const locked =
+    busy || activeUncertain || proposalBlocksNewRun(activeProposal, now);
   useEffect(() => {
     onBoundary(locked);
   }, [locked, onBoundary]);
@@ -191,6 +273,8 @@ export function AiDrawer({
   const controller = useRef<AbortController | null>(null);
   const epoch = useRef(0);
   const busyRef = useRef(false);
+  const prevUserIdRef = useRef<string | undefined>(userId);
+  const prevDemoRef = useRef<boolean>(demo);
 
   useEffect(
     () => () => {
@@ -200,46 +284,74 @@ export function AiDrawer({
   );
 
   useEffect(() => {
+    const demoChanged = prevDemoRef.current !== demo;
+    const userSwitchedOrLoggedOut =
+      prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId;
+    prevDemoRef.current = demo;
+    prevUserIdRef.current = userId;
+    if (!demoChanged && !userSwitchedOrLoggedOut) return;
+
     controller.current?.abort();
     epoch.current++;
     busyRef.current = false;
     setBusy(false);
-    setActivePrompt('');
-    setCards([]);
-    setProposal(null);
-    setUncertain(false);
-    setReceipt('');
-    setSupport(null);
-    setDemoScene(null);
-    setDemoDecision('');
-    setSteps([]);
-    setDegraded(false);
-    setError(null);
+    setTurns([]);
+    setSessionId(makeUuid());
     setConfirmClear(false);
-    setActiveRunId('');
-    setConnectionTone('idle');
-    setConnection('准备好，陪你发现附近的好生活。');
-  }, [demo]);
+    const pending = pendingDemoReplayRef.current;
+    pendingDemoReplayRef.current = null;
+    if (demo && pending) {
+      queueMicrotask(() => {
+        void start(pending.input, pending.scene, pending.metadata);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo, userId]);
 
-  const hasActivity = Boolean(
-    activePrompt ||
-      steps.length ||
-      cards.length ||
-      proposal ||
-      support ||
-      receipt ||
-      demoScene ||
-      error ||
-      busy,
+  const hasActivity = turns.length > 0 || busy;
+  const hasRichResult = turns.some(
+    (t) =>
+      t.cards.length > 0 ||
+      Boolean(t.proposal) ||
+      Boolean(t.support) ||
+      Boolean(t.receipt),
   );
-  const hasRichResult = Boolean(cards.length || proposal || support || receipt);
 
   useEffect(() => {
-    if (cards.length || proposal || support || receipt || error) {
-      const container = resultsRef.current;
-      if (container) smoothScrollTo(container, container.scrollHeight);
+    if (turns.length === 0) {
+      prevTurnCountRef.current = 0;
+      return;
     }
-  }, [cards.length, proposal?.proposalId, support, receipt, error]);
+    if (turns.length > prevTurnCountRef.current) {
+      prevTurnCountRef.current = turns.length;
+      const container = resultsRef.current;
+      if (container) {
+        const turnEls = container.querySelectorAll('.c-turn');
+        const lastTurn = turnEls[turnEls.length - 1] as HTMLElement | undefined;
+        if (lastTurn && typeof container.getBoundingClientRect === 'function') {
+          const boxRect = container.getBoundingClientRect();
+          const turnRect = lastTurn.getBoundingClientRect();
+          const targetTop =
+            boxRect.height > 0 && turnRect.height > 0
+              ? Math.max(
+                  0,
+                  container.scrollTop + (turnRect.top - boxRect.top) - 10,
+                )
+              : lastTurn.offsetTop;
+          smoothScrollTo(container, targetTop);
+        } else {
+          smoothScrollTo(container, 0);
+        }
+      }
+    }
+  }, [turns.length]);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(96, Math.max(40, el.scrollHeight))}px`;
+  }, [input]);
 
   useEffect(() => {
     if (!open) return;
@@ -257,23 +369,28 @@ export function AiDrawer({
     onClose,
   });
 
+  const activeShopId =
+    shopId && dismissedShopId !== shopId ? shopId : undefined;
+  const activeShopLabel =
+    activeShopId && shopName
+      ? shopName
+      : activeShopId
+        ? `门店 #${activeShopId}`
+        : '';
+
+  function updateTurn(
+    turnId: string,
+    updater: (prev: ConversationTurn) => ConversationTurn,
+  ) {
+    setTurns((prev) => prev.map((t) => (t.id === turnId ? updater(t) : t)));
+  }
+
   function resetView() {
     if (locked) return;
-    setActivePrompt('');
-    setSteps([]);
-    setCards([]);
-    setProposal(null);
-    setReceipt('');
-    setSupport(null);
-    setDemoScene(null);
-    setDemoDecision('');
-    setDegraded(false);
-    setError(null);
+    setTurns([]);
+    setSessionId(makeUuid());
     setConfirmClear(false);
-    setActiveRunId('');
-    setConnectionTone('idle');
-    setConnection('准备好，陪你发现附近的好生活。');
-    pushToast('已清空当前对话', 'info');
+    pushToast('已开启新对话', 'info');
   }
 
   function handleClearClick() {
@@ -285,7 +402,10 @@ export function AiDrawer({
     }
     setConfirmClear(true);
     if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
-    clearTimerRef.current = window.setTimeout(() => setConfirmClear(false), 3000);
+    clearTimerRef.current = window.setTimeout(
+      () => setConfirmClear(false),
+      3000,
+    );
   }
 
   function stopCurrentRun() {
@@ -294,13 +414,181 @@ export function AiDrawer({
     epoch.current++;
     busyRef.current = false;
     setBusy(false);
-    setSteps((prev) =>
-      prev.map((step) =>
-        step.state === 'working' ? { ...step, state: 'stopped' } : step,
+    setTurns((prev) =>
+      prev.map((t, idx) =>
+        idx === prev.length - 1
+          ? {
+              ...t,
+              settled: true,
+              connectionTone: 'warn',
+              connection: '已断开实时等待（后台任务可能仍在运行）',
+              steps: t.steps.map((s) =>
+                s.state === 'working' ? { ...s, state: 'stopped' } : s,
+              ),
+            }
+          : t,
       ),
     );
-    setConnectionTone('warn');
-    setConnection('已断开实时等待（后台任务可能仍在运行）');
+  }
+
+  async function loadMemories() {
+    if (demo) return;
+    setMemoriesLoading(true);
+    setMemoriesError('');
+    try {
+      const parsed = memoryListResponseSchema.parse(
+        await jsonRequest('memories'),
+      );
+      setMemories(parsed.memories);
+    } catch (failure) {
+      setMemoriesError(
+        humanizeErrorMessage(
+          failure instanceof Error ? failure.message : '读取记忆失败',
+        ),
+      );
+    } finally {
+      setMemoriesLoading(false);
+    }
+  }
+
+  async function confirmMemory(memoryId: string) {
+    try {
+      const res = z
+        .object({ memory: userMemorySchema })
+        .parse(await jsonRequest(`memories/${memoryId}/confirm`, {}));
+      setMemories((prev) =>
+        prev.map((m) => (m.id === memoryId ? res.memory : m)),
+      );
+      pushToast('已固定为永久忌口', 'success');
+    } catch (failure) {
+      pushToast(
+        humanizeErrorMessage(
+          failure instanceof Error ? failure.message : '确认失败',
+        ),
+        'warn',
+      );
+    }
+  }
+
+  async function deleteMemory(memoryId: string) {
+    try {
+      await jsonRequest(`memories/${memoryId}`, undefined, 'DELETE');
+      setMemories((prev) => prev.filter((m) => m.id !== memoryId));
+      pushToast('已删除该条偏好记忆', 'info');
+    } catch (failure) {
+      pushToast(
+        humanizeErrorMessage(
+          failure instanceof Error ? failure.message : '删除失败',
+        ),
+        'warn',
+      );
+    }
+  }
+
+  async function toggleOrderPicker() {
+    const next = !orderPickerOpen;
+    setOrderPickerOpen(next);
+    if (next) {
+      setMemoryOpen(false);
+      setMenuParamsOpen(false);
+      setNoteOpen(false);
+    }
+    if (!next || demo) return;
+    setOrdersLoading(true);
+    setOrdersError('');
+    try {
+      const res = voucherOrderListResponseSchema.parse(
+        await jsonRequest('orders'),
+      );
+      if (!res.success) throw new Error(res.errorMsg ?? '读取订单失败');
+      setOrdersList((res.data ?? []).slice(0, 8));
+    } catch (failure) {
+      setOrdersError(
+        humanizeErrorMessage(
+          failure instanceof Error ? failure.message : '读取订单失败',
+        ),
+      );
+    } finally {
+      setOrdersLoading(false);
+    }
+  }
+
+  async function handleFilesSelected(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (files.length === 0) return;
+
+    const remaining = MAX_IMAGE_ATTACHMENTS - uploadedImages.length;
+    const batch = files.slice(0, Math.max(0, remaining));
+    if (files.length > remaining) {
+      pushToast(`最多可附带 ${MAX_IMAGE_ATTACHMENTS} 张图片`, 'warn');
+    }
+    if (batch.length === 0) return;
+
+    setUploading(true);
+    try {
+      for (const file of batch) {
+        if (!isImageMimeType(file.type)) {
+          pushToast(
+            `${file.name} 格式不支持（仅限 ${IMAGE_MIME_TYPES.join(', ')}）`,
+            'warn',
+          );
+          continue;
+        }
+        if (file.size <= 0 || file.size > 4 * 1024 * 1024) {
+          pushToast(`${file.name} 超过 4MB 大小限制`, 'warn');
+          continue;
+        }
+        const form = new FormData();
+        form.append('file', file);
+        const res = await checkedResponse(
+          await fetch(`${CONSUMER_API}/upload`, {
+            method: 'POST',
+            body: form,
+          }),
+        );
+        const json = z
+          .object({
+            success: z.boolean(),
+            data: z.string().nullable().optional(),
+            errorMsg: z.string().nullable().optional(),
+          })
+          .parse(await res.json());
+        if (!json.success || !json.data) {
+          throw new Error(json.errorMsg ?? '上传失败');
+        }
+        const preview = URL.createObjectURL(file);
+        objectUrlsRef.current.push(preview);
+        setUploadedImages((prev) => [
+          ...prev,
+          {
+            url: json.data!,
+            mimeType: file.type as ImageMimeType,
+            preview,
+            name: file.name,
+          },
+        ]);
+      }
+    } catch (failure) {
+      pushToast(
+        humanizeErrorMessage(
+          failure instanceof Error ? failure.message : '图片上传失败',
+        ),
+        'warn',
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function removeUploadedImage(index: number) {
+    setUploadedImages((prev) => {
+      const target = prev[index];
+      if (target) URL.revokeObjectURL(target.preview);
+      return prev.filter((_, i) => i !== index);
+    });
   }
 
   async function start(
@@ -310,45 +598,87 @@ export function AiDrawer({
     clearInput = false,
   ) {
     if (busyRef.current) return;
-    if (uncertain || proposalBlocksNewRun(proposal)) {
-      setError({
-        message: '请先处理当前确认卡片或完成订单核对。',
-        authRequired: false,
-        retryable: false,
-      });
+    if (activeUncertain || proposalBlocksNewRun(activeProposal)) {
+      pushToast('请先处理当前待确认卡片或完成订单核对', 'warn');
       return;
     }
-    lastAskRef.current = { input: text, scene, metadata };
-    setContextOpen(false);
+
+    const effectiveMetadata: Record<string, unknown> = {
+      ...(activeShopId ? { shopId: activeShopId } : {}),
+      ...(selectedOrderId ? { orderId: selectedOrderId } : {}),
+      ...(fragments.trim()
+        ? { fragments: { extras: [fragments.trim()] } }
+        : {}),
+      ...(uploadedImages.length > 0
+        ? {
+            images: uploadedImages.map((u) => u.url),
+            imageAttachments: uploadedImages.map((u) => ({
+              url: u.url,
+              mimeType: u.mimeType,
+            })),
+          }
+        : {}),
+      ...metadata,
+    };
+
+    if (scene === 'dining.menu_copilot') {
+      const targetShop = effectiveMetadata['shopId'];
+      const imgs = effectiveMetadata['imageAttachments'];
+      if (!targetShop) {
+        pushToast('请先在左侧点击一家门店，再使用拍菜单点菜', 'warn');
+        return;
+      }
+      if (!Array.isArray(imgs) || imgs.length === 0) {
+        setMenuParamsOpen(true);
+        pushToast('请点击「📷 传图」上传菜单照片后，再发送或点选推荐', 'info');
+        return;
+      }
+      effectiveMetadata['partySize'] =
+        effectiveMetadata['partySize'] ?? menuPartySize;
+      effectiveMetadata['budgetCents'] =
+        effectiveMetadata['budgetCents'] ?? menuBudgetYuan * 100;
+    }
+
+    lastAskRef.current = { input: text, scene, metadata: effectiveMetadata };
     setConfirmClear(false);
-    setActivePrompt(text);
+    setOrderPickerOpen(false);
+    setMemoryOpen(false);
+    setMenuParamsOpen(false);
+    setNoteOpen(false);
     if (clearInput) setInput('');
 
-    if (demo) {
-      setDemoScene(scene ?? 'lbs.quick_find');
-      setDemoDecision('');
-      setError(null);
-      setConnectionTone('done');
-      setConnection('本地示例已生成');
-      setSteps([
-        { id: 'demo-1', text: '使用本地示例数据推演', state: 'done' },
-        { id: 'demo-2', text: '不会产生真实签到、下单或发布', state: 'done' },
-      ]);
-      return;
-    }
+    const turnId = makeUuid();
+    const initialTurn: ConversationTurn = {
+      id: turnId,
+      prompt: text,
+      sceneId: scene,
+      runId: '',
+      steps: demo
+        ? [
+            { id: 'demo-1', text: '使用本地示例数据推演', state: 'done' },
+            { id: 'demo-2', text: '不会产生真实签到、下单或发布', state: 'done' },
+          ]
+        : [],
+      connection: demo ? '本地示例已生成' : '正在连接助手…',
+      connectionTone: demo ? 'done' : 'working',
+      degraded: false,
+      cards: [],
+      proposal: null,
+      uncertain: false,
+      receipt: '',
+      support: null,
+      clarificationChips: [],
+      error: null,
+      demoScene: demo ? (scene ?? 'lbs.quick_find') : null,
+      demoDecision: '',
+      settled: demo,
+    };
+    setTurns((prev) => [...prev, initialTurn]);
+
+    if (demo) return;
 
     busyRef.current = true;
     setBusy(true);
-    setActiveRunId('');
-    setError(null);
-    setCards([]);
-    setProposal(null);
-    setReceipt('');
-    setSupport(null);
-    setSteps([]);
-    setDegraded(false);
-    setConnectionTone('working');
-    setConnection('正在连接助手…');
 
     controller.current?.abort();
     const abort = new AbortController();
@@ -360,73 +690,86 @@ export function AiDrawer({
       if (current !== epoch.current) return;
       if (event.eventType === 'route_decided') {
         resolvedScene = event.payload.sceneId;
-        setDegraded(event.payload.degraded);
-        setSteps((prev) => [
-          ...prev.map((s) =>
-            s.state === 'working' ? { ...s, state: 'done' as const } : s,
-          ),
-          {
-            id: event.eventId,
-            text: `${strategyLabel(event.payload.strategy)} · ${sceneLabel(event.payload.sceneId)}`,
-            state: 'done',
-          },
-        ]);
+        updateTurn(turnId, (t) => ({
+          ...t,
+          sceneId: event.payload.sceneId,
+          degraded: event.payload.degraded,
+          steps: [
+            ...t.steps.map((s) =>
+              s.state === 'working' ? { ...s, state: 'done' as const } : s,
+            ),
+            {
+              id: event.eventId,
+              text: `${strategyLabel(event.payload.strategy)} · ${sceneLabel(event.payload.sceneId)}`,
+              state: 'done',
+            },
+          ],
+        }));
       }
       if (
         event.eventType === 'tool_called' ||
         event.eventType === 'tool.started'
       ) {
         const textLabel = `正在${toolLabel(event.payload.toolName)}`;
-        setSteps((prev) => {
-          const last = prev[prev.length - 1];
-          if (last && last.text === textLabel) return prev;
-          return [
-            ...prev.map((s) =>
-              s.state === 'working' ? { ...s, state: 'done' as const } : s,
-            ),
-            {
-              id: event.eventId,
-              text: textLabel,
-              state: 'working',
-            },
-          ];
+        updateTurn(turnId, (t) => {
+          const last = t.steps[t.steps.length - 1];
+          if (last && last.text === textLabel) return t;
+          return {
+            ...t,
+            steps: [
+              ...t.steps.map((s) =>
+                s.state === 'working' ? { ...s, state: 'done' as const } : s,
+              ),
+              { id: event.eventId, text: textLabel, state: 'working' },
+            ],
+          };
         });
       }
       if (
         event.eventType === 'proposal_created' ||
         event.eventType === 'proposal.created'
       ) {
-        setSteps((prev) => prev.map((s) => ({ ...s, state: 'done' })));
-        setProposal(event.payload);
+        updateTurn(turnId, (t) => ({
+          ...t,
+          proposal: event.payload,
+          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
+        }));
       }
       if (event.eventType === 'run.failed') {
-        setSteps((prev) => prev.map((s) => ({ ...s, state: 'done' })));
-        setError({
-          message: humanizeErrorMessage(event.payload.message),
-          authRequired: isAuthError(null, event.payload.message),
-          retryable: Boolean(event.payload.retryable),
-        });
-        setConnectionTone('warn');
+        updateTurn(turnId, (t) => ({
+          ...t,
+          settled: true,
+          connectionTone: 'warn',
+          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
+          error: {
+            message: humanizeErrorMessage(event.payload.message),
+            authRequired: isAuthError(null, event.payload.message),
+            retryable: Boolean(event.payload.retryable),
+          },
+        }));
       }
       if (
         event.eventType === 'run_finished' &&
         event.payload.status === 'failed'
       ) {
-        setSteps((prev) => prev.map((s) => ({ ...s, state: 'done' })));
         const msg = event.payload.message ?? '本次运行未能完成，请检查条件。';
-        setError({
-          message: humanizeErrorMessage(msg),
-          authRequired: isAuthError(null, msg),
-          retryable: false,
-        });
-        setConnectionTone('warn');
+        updateTurn(turnId, (t) => ({
+          ...t,
+          settled: true,
+          connectionTone: 'warn',
+          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
+          error: {
+            message: humanizeErrorMessage(msg),
+            authRequired: isAuthError(null, msg),
+            retryable: false,
+          },
+        }));
       }
       if (
         event.eventType === 'tool.completed' ||
         event.eventType === 'result_submitted' ||
         event.eventType === 'run.completed'
       ) {
-        setSteps((prev) => prev.map((s) => ({ ...s, state: 'done' })));
         let output: unknown =
           event.eventType === 'tool.completed'
             ? event.payload.result
@@ -434,13 +777,24 @@ export function AiDrawer({
         if (output && typeof output === 'object' && 'data' in output)
           output = output.data;
         const card = parseCard(output);
-        if (card)
-          setCards((previous) => [
-            ...previous.filter((c) => c.kind !== card.kind),
-            card,
-          ]);
         const diagnosis = supportTroubleshootOutputSchema.safeParse(output);
-        if (diagnosis.success) setSupport(diagnosis.data);
+        const chipsRaw =
+          event.eventType !== 'tool.completed' &&
+          'clarificationChips' in event.payload
+            ? clarificationChipsSchema.safeParse(event.payload.clarificationChips)
+            : null;
+        const parsedChips = chipsRaw?.success ? chipsRaw.data : [];
+
+        updateTurn(turnId, (t) => ({
+          ...t,
+          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
+          cards: card
+            ? [...t.cards.filter((c) => c.kind !== card.kind), card]
+            : t.cards,
+          support: diagnosis.success ? diagnosis.data : t.support,
+          clarificationChips:
+            parsedChips.length > 0 ? parsedChips : t.clarificationChips,
+        }));
       }
     };
 
@@ -452,30 +806,15 @@ export function AiDrawer({
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             input: text,
+            sessionId,
             ...(scene ? { sceneId: scene } : {}),
-            metadata: {
-              ...(shopId || contextShop
-                ? { shopId: contextShop || shopId }
-                : {}),
-              ...(contextVoucher ? { voucherId: contextVoucher } : {}),
-              ...(contextOrder ? { orderId: contextOrder } : {}),
-              ...(fragments ? { fragments: { extras: [fragments] } } : {}),
-              ...(images.trim()
-                ? {
-                    images: images
-                      .split('\n')
-                      .map((image) => image.trim())
-                      .filter(Boolean),
-                  }
-                : {}),
-              ...metadata,
-            },
+            metadata: effectiveMetadata,
           }),
         }),
       );
       const headerRunId = response.headers.get('x-run-id');
       if (headerRunId && uuidSchema.safeParse(headerRunId).success) {
-        setActiveRunId(headerRunId);
+        updateTurn(turnId, (t) => ({ ...t, runId: headerRunId }));
         recordRecentRun(userId, {
           runId: headerRunId,
           sceneId: resolvedScene ?? scene,
@@ -485,17 +824,21 @@ export function AiDrawer({
       }
       await consumeRun(response, abort.signal, accept, (msg) => {
         if (current !== epoch.current) return;
-        setConnection(msg);
-        if (msg.includes('重连') || msg.includes('续传')) {
-          setConnectionTone('warn');
-        } else {
-          setConnectionTone('working');
-        }
+        updateTurn(turnId, (t) => ({
+          ...t,
+          connection: msg,
+          connectionTone:
+            msg.includes('重连') || msg.includes('续传') ? 'warn' : 'working',
+        }));
       });
       if (current === epoch.current) {
-        setSteps((prev) => prev.map((s) => ({ ...s, state: 'done' })));
-        setConnectionTone('done');
-        setConnection('已同步最新结果');
+        updateTurn(turnId, (t) => ({
+          ...t,
+          settled: true,
+          connectionTone: 'done',
+          connection: '已同步最新结果',
+          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
+        }));
       }
     } catch (failure) {
       if (!abort.signal.aborted && current === epoch.current) {
@@ -505,12 +848,16 @@ export function AiDrawer({
         if (authRequired && clearInput) {
           setInput(text);
         }
-        setError({
-          message: humanizeErrorMessage(rawMessage),
-          authRequired,
-          retryable: isRetryableError(failure, rawMessage),
-        });
-        setConnectionTone('warn');
+        updateTurn(turnId, (t) => ({
+          ...t,
+          settled: true,
+          connectionTone: 'warn',
+          error: {
+            message: humanizeErrorMessage(rawMessage),
+            authRequired,
+            retryable: isRetryableError(failure, rawMessage),
+          },
+        }));
       }
     } finally {
       if (current === epoch.current) {
@@ -526,9 +873,10 @@ export function AiDrawer({
       lastAsk.current = ask.serial;
       void start(ask.input, ask.scene, ask.metadata);
     }
-  }, [ask]); // start reads the selected mode and current proposal boundary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ask]);
 
-  async function refreshProposal(active: ActionProposal) {
+  async function refreshProposal(active: ActionProposal, turnId: string) {
     const result = z
       .object({ proposals: z.array(actionProposalSchema) })
       .parse(await jsonRequest(`runs/${active.runId}/proposals`));
@@ -536,20 +884,26 @@ export function AiDrawer({
       (p) => p.proposalId === active.proposalId,
     );
     if (latest) {
-      setProposal(latest);
-      setUncertain(
-        latest.status === 'effect_may_have_completed' ||
+      updateTurn(turnId, (t) => ({
+        ...t,
+        proposal: latest,
+        uncertain:
+          latest.status === 'effect_may_have_completed' ||
           ['approved', 'executing'].includes(latest.status),
-      );
+      }));
     }
     return latest;
   }
 
-  async function decision(choice: 'approve' | 'reject') {
-    if (!proposal || busyRef.current || uncertain) return;
+  async function decision(
+    turn: ConversationTurn,
+    choice: 'approve' | 'reject',
+  ) {
+    const targetProposal = turn.proposal;
+    if (!targetProposal || busyRef.current || turn.uncertain) return;
     busyRef.current = true;
     setBusy(true);
-    setError(null);
+    updateTurn(turn.id, (t) => ({ ...t, error: null }));
     try {
       const result = z
         .object({
@@ -558,16 +912,16 @@ export function AiDrawer({
           events: z.array(aiStreamEventSchema),
         })
         .parse(
-          await jsonRequest(`proposals/${proposal.proposalId}/decision`, {
+          await jsonRequest(`proposals/${targetProposal.proposalId}/decision`, {
             decision: choice,
           }),
         );
-      if (result.proposalId !== proposal.proposalId)
+      if (result.proposalId !== targetProposal.proposalId)
         throw new Error('操作回执不匹配，请先核对记录。');
-      const latest = await refreshProposal(proposal);
+      const latest = await refreshProposal(targetProposal, turn.id);
       let displayed = false;
       for (const event of result.events) {
-        if (event.runId !== proposal.runId)
+        if (event.runId !== targetProposal.runId)
           throw new Error('操作记录不匹配，请先核对记录。');
         if (
           event.eventType === 'result_submitted' ||
@@ -576,96 +930,106 @@ export function AiDrawer({
           const buy = seckillBuyResultSchema.safeParse(event.payload.output);
           if (buy.success) {
             displayed = true;
-            setReceipt(
-              buy.data.persistence === 'persisted'
-                ? `${buy.data.summary}（已确认保存）`
-                : `${buy.data.summary}（订单记录同步中，可稍后点击核对）`,
-            );
+            updateTurn(turn.id, (t) => ({
+              ...t,
+              receipt:
+                buy.data.persistence === 'persisted'
+                  ? `${buy.data.summary}（已确认保存）`
+                  : `${buy.data.summary}（订单记录同步中，可稍后点击核对）`,
+            }));
           }
           const card = parseCard(event.payload.output);
           if (card) {
             displayed = true;
-            setCards((previous) => [
-              ...previous.filter((c) => c.kind !== card.kind),
-              card,
-            ]);
+            updateTurn(turn.id, (t) => ({
+              ...t,
+              cards: [...t.cards.filter((c) => c.kind !== card.kind), card],
+            }));
           }
         }
       }
-      if (!displayed && latest?.status === 'executed')
-        setReceipt('操作已完成，最新状态请以你的订单或笔记记录为准。');
-      if (latest?.status === 'rejected')
-        setReceipt(
-          proposal.riskLevel === 'financial_write'
-            ? '已取消本次操作，未扣款也未锁券。'
-            : '已取消本次发布，未公开任何笔记内容。',
-        );
+      if (!displayed && latest?.status === 'executed') {
+        updateTurn(turn.id, (t) => ({
+          ...t,
+          receipt: '操作已完成，最新状态请以你的订单或笔记记录为准。',
+        }));
+      }
+      if (latest?.status === 'rejected') {
+        updateTurn(turn.id, (t) => ({
+          ...t,
+          receipt:
+            targetProposal.riskLevel === 'financial_write'
+              ? '已取消本次操作，未扣款也未锁券。'
+              : '已取消本次发布，未公开任何笔记内容。',
+        }));
+      }
     } catch (failure) {
-      setUncertain(true);
-      setError({
-        message: `操作结果尚未确认，请先点击核对。${humanizeErrorMessage(failure instanceof Error ? failure.message : '')}`,
-        authRequired: false,
-        retryable: false,
-      });
+      updateTurn(turn.id, (t) => ({
+        ...t,
+        uncertain: true,
+        error: {
+          message: `操作结果尚未确认，请先点击核对。${humanizeErrorMessage(
+            failure instanceof Error ? failure.message : '',
+          )}`,
+          authRequired: false,
+          retryable: false,
+        },
+      }));
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
   }
 
-  async function reconcile() {
-    if (!proposal || busyRef.current) return;
+  async function reconcile(turn: ConversationTurn) {
+    const targetProposal = turn.proposal;
+    if (!targetProposal || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
-    setError(null);
+    updateTurn(turn.id, (t) => ({ ...t, error: null }));
     try {
-      const latest = await refreshProposal(proposal);
-      if (proposal.riskLevel === 'financial_write') {
-        const { voucherOrderListResponseSchema } =
-          await import('@dianping/contracts');
+      const latest = await refreshProposal(targetProposal, turn.id);
+      if (targetProposal.riskLevel === 'financial_write') {
         const orders = voucherOrderListResponseSchema.parse(
           await jsonRequest('orders'),
         );
         if (!orders.success) throw new Error(orders.errorMsg ?? '查单失败');
-        const voucherId = proposal.arguments['voucherId'];
-        const match = orders.data?.find((o) => o.voucherId === voucherId);
-        setReceipt(
-          match
-            ? `已查到你的订单 ${match.id}，当前状态：${orderStatusLabel(match.status)}。实际支付与核销请以订单页为准。`
+        const targetOrderId = targetProposal.arguments['orderId'];
+        const targetVoucherId = targetProposal.arguments['voucherId'];
+        const match =
+          typeof targetOrderId === 'string'
+            ? orders.data?.find((o) => o.id === targetOrderId)
+            : orders.data?.find((o) => o.voucherId === targetVoucherId);
+        updateTurn(turn.id, (t) => ({
+          ...t,
+          receipt: match
+            ? `已查到你的订单 ${match.id}，当前状态：${orderStatusLabel(match.status)}。实际状态请以订单页为准。`
             : '当前暂未查到订单记录，可能仍在异步处理中，请稍后再查，勿重复下单。',
-        );
-      } else
-        setReceipt(
-          `当前发布状态：${latest ? proposalStatusMeta(latest.status).label : '未知'}。不确定时请核对个人探店笔记，避免重复发布。`,
-        );
+        }));
+      } else {
+        updateTurn(turn.id, (t) => ({
+          ...t,
+          receipt: `当前发布状态：${
+            latest ? proposalStatusMeta(latest.status).label : '未知'
+          }。不确定时请核对个人探店笔记，避免重复发布。`,
+        }));
+      }
     } catch (failure) {
-      setError({
-        message: humanizeErrorMessage(
-          failure instanceof Error ? failure.message : '核对失败',
-        ),
-        authRequired: isAuthError(failure),
-        retryable: true,
-      });
+      updateTurn(turn.id, (t) => ({
+        ...t,
+        error: {
+          message: humanizeErrorMessage(
+            failure instanceof Error ? failure.message : '核对失败',
+          ),
+          authRequired: isAuthError(failure),
+          retryable: true,
+        },
+      }));
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
   }
-
-  const activeShopId = contextShop || shopId;
-  const activeShopLabel =
-    !contextShop && shopId && shopName
-      ? shopName
-      : activeShopId
-        ? `门店 #${activeShopId}`
-        : '';
-  const filledContextCount = [
-    contextShop,
-    contextVoucher,
-    contextOrder,
-    fragments,
-    images.trim(),
-  ].filter(Boolean).length;
 
   if (!mounted) return null;
 
@@ -689,21 +1053,41 @@ export function AiDrawer({
       }
     >
       <header {...sheetDrag.handleProps} className="c-drawer-header">
-        {isSheetViewport && <span className="c-drawer-grabber" aria-hidden="true" />}
+        {isSheetViewport && (
+          <span className="c-drawer-grabber" aria-hidden="true" />
+        )}
         <div className="c-drawer-header-row">
           <div className="c-drawer-brand">
             <h2>随行 AI</h2>
             {activeShopLabel && <span className="c-pill">{activeShopLabel}</span>}
           </div>
           <div className="c-drawer-head-actions">
+            <button
+              type="button"
+              data-testid="memory-toggle"
+              aria-label="查看或管理饮食记忆"
+              className={memoryOpen ? 'active-chip' : undefined}
+              onClick={() => {
+                const next = !memoryOpen;
+                setMemoryOpen(next);
+                if (next) {
+                  setOrderPickerOpen(false);
+                  setMenuParamsOpen(false);
+                  setNoteOpen(false);
+                  void loadMemories();
+                }
+              }}
+            >
+              {isSheetViewport ? '记忆' : '饮食记忆'}
+            </button>
             {hasActivity && !locked && (
               <button
                 type="button"
                 className={confirmClear ? 'danger-soft' : undefined}
-                aria-label="清空当前结果"
+                aria-label="开启新对话"
                 onClick={handleClearClick}
               >
-                {confirmClear ? '确认清空？' : '清空'}
+                {confirmClear ? '确认新对话？' : '新对话'}
               </button>
             )}
             <button
@@ -718,109 +1102,35 @@ export function AiDrawer({
         </div>
       </header>
 
-      {hasActivity && (
-        <div className="c-capsules compact">
-          {scenes.map(([id, icon, label, prompt]) => (
-            <button
-              type="button"
-              key={id}
-              data-testid={`scene-${id}`}
-              aria-label={label}
-              disabled={busy}
-              onClick={() => {
-                void start(prompt, id);
-              }}
-            >
-              {icon} {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="c-context">
-        <SmoothDisclosure
-          open={contextOpen}
-          onOpenChange={setContextOpen}
-          ariaLabel="填写门店和探店素材"
-          summary={
-            <span className="c-context-summary">
-              <span>补充门店或素材（可选）</span>
-              {filledContextCount > 0 && (
-                <span className="od-badge accent tabular">
-                  已关联 {filledContextCount} 项
-                </span>
-              )}
-            </span>
-          }
-        >
-          <div className="c-context-grid">
-            <label>
-              门店编号
-              <input
-                aria-label="门店编号"
-                data-testid="context-shop"
-                inputMode="numeric"
-                pattern="[0-9]+"
-                value={contextShop}
-                placeholder={shopId ?? '点门店自动带入'}
-                onChange={(e) => setContextShop(e.target.value)}
-              />
-            </label>
-            <label>
-              优惠券编号
-              <input
-                aria-label="优惠券编号"
-                data-testid="context-voucher"
-                inputMode="numeric"
-                value={contextVoucher}
-                placeholder="可选"
-                onChange={(e) => setContextVoucher(e.target.value)}
-              />
-            </label>
-            <label className="c-context-full">
-              核销订单编号（可选）
-              <input
-                aria-label="核销订单编号"
-                data-testid="context-order"
-                inputMode="numeric"
-                value={contextOrder}
-                onChange={(e) => setContextOrder(e.target.value)}
-              />
-            </label>
-            <label className="c-context-full">
-              真实体验碎片
-              <textarea
-                aria-label="真实探店素材"
-                data-testid="review-fragments"
-                maxLength={200}
-                value={fragments}
-                placeholder="只填写亲历感受，不编造消费或核销"
-                onChange={(e) => setFragments(e.target.value)}
-              />
-            </label>
-            <label className="c-context-full">
-              图片链接（每行一个）
-              <textarea
-                aria-label="探店图片链接"
-                data-testid="review-images"
-                maxLength={2048}
-                value={images}
-                onChange={(e) => setImages(e.target.value)}
-              />
-            </label>
+      <div className="c-drawer-body">
+        {hasActivity && (
+          <div className="c-capsules compact">
+            {scenes.map(([id, icon, label, prompt]) => (
+              <button
+                type="button"
+                key={id}
+                data-testid={`scene-${id}`}
+                aria-label={label}
+                disabled={busy}
+                onClick={() => {
+                  void start(prompt, id);
+                }}
+              >
+                {icon} {label}
+              </button>
+            ))}
           </div>
-        </SmoothDisclosure>
-      </div>
+        )}
 
-      {demo && (
-        <div style={{ padding: '8px 20px 0' }}>
-          <p className="c-gap" data-testid="demo-warning">
-            演示模式已开启 · 以下为本地示例体验，不会真正签到、下单或发布内容。
-          </p>
-        </div>
-      )}
+        {demo && (
+          <div style={{ padding: '8px 16px 0', flexShrink: 0 }}>
+            <p className="c-gap" data-testid="demo-warning">
+              演示模式已开启 · 以下为本地示例体验，不会真正签到、下单或发布内容。
+            </p>
+          </div>
+        )}
 
-      <div className="c-drawer-results" aria-live="polite" ref={resultsRef}>
+        <div className="c-drawer-results" aria-live="polite" ref={resultsRef}>
         {!hasActivity ? (
           <div className="c-greeting-empty">
             <h3>今天需要我帮你找什么？</h3>
@@ -843,218 +1153,586 @@ export function AiDrawer({
             </div>
           </div>
         ) : (
-          <>
-            {activePrompt && (
-              <div className="c-user-bubble od-item-enter">{activePrompt}</div>
-            )}
-            <p className="c-connection">
-              <span
-                className={`od-dot ${
-                  connectionTone === 'working'
-                    ? 'working'
-                    : connectionTone === 'done'
-                      ? 'done'
-                      : connectionTone === 'warn'
-                        ? 'warn'
-                        : ''
-                }`}
-                aria-hidden="true"
-              />
-              <span>{connection}</span>
-            </p>
-            {!busy && activeRunId && connection.includes('已断开') && (
-              <p className="meta" style={{ margin: '0 0 8px' }}>
-                <Link
-                  href={`/xray?runId=${encodeURIComponent(activeRunId)}`}
-                  prefetch={false}
-                  className="c-source"
-                >
-                  去运行透视只读查看本次记录 →
-                </Link>
-              </p>
-            )}
-          </>
-        )}
-        {steps.length > 0 && (
-          <ol className="c-steps">
-            {steps.map((step) => (
-              <li key={step.id} className="od-item-enter">
-                {step.state === 'working' ? (
-                  <span className="od-dot working" aria-hidden="true" />
-                ) : step.state === 'stopped' ? (
-                  <span className="od-dot" aria-hidden="true" />
-                ) : (
-                  <span className="c-step-done" aria-hidden="true">
-                    <CheckMark size={12} />
-                  </span>
+          turns.map((turn, turnIndex) => {
+            const turnChips = turn.clarificationChips.filter(
+              (chip) =>
+                !turn.cards.some(
+                  (c) =>
+                    c.kind === 'dining_plan_card' &&
+                    c.clarificationChips?.some((x) => x.value === chip.value),
+                ),
+            );
+            const isLastTurn = turnIndex === turns.length - 1;
+            return (
+              <div className="c-turn" key={turn.id} data-testid="ai-turn">
+                {turn.prompt && (
+                  <div className="c-user-bubble od-item-enter">{turn.prompt}</div>
                 )}
-                <span>{step.text}</span>
-              </li>
-            ))}
-          </ol>
+                {(!turn.settled || turn.connectionTone === 'warn') && (
+                  <p className="c-connection">
+                    <span
+                      className={`od-dot ${
+                        turn.connectionTone === 'working'
+                          ? 'working'
+                          : turn.connectionTone === 'done'
+                            ? 'done'
+                            : turn.connectionTone === 'warn'
+                              ? 'warn'
+                              : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{turn.connection}</span>
+                  </p>
+                )}
+                {!busy &&
+                  turn.runId &&
+                  turn.connection.includes('已断开') && (
+                    <p className="meta" style={{ margin: '0 0 8px' }}>
+                      <Link
+                        href={`/xray?runId=${encodeURIComponent(turn.runId)}`}
+                        prefetch={false}
+                        className="c-source"
+                      >
+                        去运行透视只读查看本次记录 →
+                      </Link>
+                    </p>
+                  )}
+                {turn.steps.length > 0 &&
+                  (turn.settled ? (
+                    <SmoothDisclosure
+                      ariaLabel="查看本轮执行步骤"
+                      summary={
+                        <span className="c-steps-summary">
+                          已完成 · {turn.steps.length} 步推理与工具核验
+                        </span>
+                      }
+                    >
+                      <ol className="c-steps">
+                        {turn.steps.map((step) => (
+                          <li key={step.id}>
+                            <span className="c-step-done" aria-hidden="true">
+                              <CheckMark size={12} />
+                            </span>
+                            <span>{step.text}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </SmoothDisclosure>
+                  ) : (
+                    <ol className="c-steps">
+                      {turn.steps.map((step) => (
+                        <li key={step.id} className="od-item-enter">
+                          {step.state === 'working' ? (
+                            <span className="od-dot working" aria-hidden="true" />
+                          ) : step.state === 'stopped' ? (
+                            <span className="od-dot" aria-hidden="true" />
+                          ) : (
+                            <span className="c-step-done" aria-hidden="true">
+                              <CheckMark size={12} />
+                            </span>
+                          )}
+                          <span>{step.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  ))}
+                {turn.degraded && (
+                  <p
+                    className="c-gap"
+                    role="status"
+                    data-testid="degradation-warning"
+                  >
+                    当前已降级为基础找店，仅提供附近门店参考。尚未核验忌口、过敏原、停车与优惠券条件，不构成符合这些条件的聚餐推荐，请恢复后重新规划。
+                  </p>
+                )}
+                {turn.cards.map((card) => (
+                  <BusinessResult
+                    key={card.kind}
+                    card={card}
+                    onAsk={(text, scene, metadata) =>
+                      void start(text, scene, metadata)
+                    }
+                  />
+                ))}
+                {turnChips.length > 0 && (
+                  <div className="c-chips-row" aria-label="快速追问">
+                    {turnChips.map((chip) => (
+                      <button
+                        type="button"
+                        key={`${chip.label}-${chip.value}`}
+                        className="c-chip"
+                        data-testid="clarification-chip"
+                        disabled={busy}
+                        onClick={() => void start(chip.value, turn.sceneId)}
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {turn.support && (
+                  <section
+                    className="c-result od-item-enter"
+                    data-testid="support-diagnosis"
+                  >
+                    <h3>排障建议</h3>
+                    <p>{turn.support.answer}</p>
+                    {turn.support.evidenceGap && (
+                      <p className="c-gap">
+                        待核实项 · {turn.support.evidenceGap.reason}
+                      </p>
+                    )}
+                    {turn.support.order && (
+                      <p className="tabular">
+                        订单 {turn.support.order.orderId} ·{' '}
+                        {turn.support.order.statusLabel}
+                      </p>
+                    )}
+                    {turn.support.evidence.map((hash) => (
+                      <SmoothDisclosure
+                        key={hash}
+                        ariaLabel="查看排障依据版本"
+                        summary={<span>依据版本校验码</span>}
+                      >
+                        <code>{hash}</code>
+                      </SmoothDisclosure>
+                    ))}
+                    <ul>
+                      {turn.support.nextSteps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {turn.proposal && (
+                  <ProposalCard
+                    key={turn.proposal.proposalId}
+                    proposal={turn.proposal}
+                    busy={busy}
+                    uncertain={turn.uncertain}
+                    onDecision={(choice) => void decision(turn, choice)}
+                    onReconcile={() => void reconcile(turn)}
+                  />
+                )}
+                {turn.receipt && (
+                  <p className="c-gap od-fade-in" data-testid="business-receipt">
+                    {turn.receipt}
+                  </p>
+                )}
+                {turn.demoScene && (
+                  <section
+                    className="c-result od-item-enter"
+                    data-testid="demo-result"
+                  >
+                    <span className="od-badge accent">
+                      演示样例 · {sceneLabel(turn.demoScene)}
+                    </span>
+                    <h3>{sceneLabel(turn.demoScene)}</h3>
+                    {turn.demoScene === 'dining.smart_plan' ? (
+                      <>
+                        <p className="tabular">演示门店 A · 券后 ¥98 / 人</p>
+                        <SmoothDisclosure
+                          testId="demo-evidence"
+                          ariaLabel="查看演示证据"
+                          summary={<span>演示引用与版本校验码</span>}
+                        >
+                          <code>{'a'.repeat(64)}</code>
+                          <p>本地示意哈希，无真实来源笔记。</p>
+                        </SmoothDisclosure>
+                        <p className="c-gap">待核实项示例 · 停车条件尚未核实。</p>
+                      </>
+                    ) : turn.demoScene === 'dining.mystery_box' ? (
+                      <p>演示盲盒 · [稳妥高分] 外婆家 / [省钱有券] 茶颜悦色。不会写入真实数据。</p>
+                    ) : turn.demoScene === 'dining.itinerary_plan' ? (
+                      <p>演示动线 · 第1站咖啡 → 第2站正餐 → 第3站精酿，预计人均 ¥210。</p>
+                    ) : turn.demoScene === 'dining.menu_copilot' ? (
+                      <p>演示拍菜单点菜 · 已避开海鲜过敏菜品，推荐 3 菜并匹配满 200 减 30 券。</p>
+                    ) : turn.demoScene === 'lbs.quick_find' ? (
+                      <p className="tabular">
+                        演示门店 A · ★ 4.8 · 680m
+                        <br />
+                        演示门店 B · ★ 4.6 · 900m
+                      </p>
+                    ) : turn.demoScene === 'growth.daily_checkin' ? (
+                      <p className="tabular">
+                        演示连签 3 天，真实签到状态未改变。
+                      </p>
+                    ) : turn.demoScene === 'social.feed_digest' ? (
+                      <p>
+                        演示博主发现了一家街角咖啡馆。此内容为本地样例。
+                      </p>
+                    ) : turn.demoScene === 'ugc.review_copilot' ? (
+                      <p>
+                        演示草稿 · 今天和朋友的小聚。没有核销声明，也尚未发布。
+                      </p>
+                    ) : (
+                      <p>演示预检已完成，真实库存和订单未被查询。</p>
+                    )}
+                    {[
+                      'seckill.guarded_buy',
+                      'seckill.order_redeem',
+                      'seckill.order_refund',
+                      'ugc.review_copilot',
+                    ].includes(turn.demoScene) && (
+                      <div className="c-actions">
+                        <button
+                          type="button"
+                          data-testid="demo-approve"
+                          aria-label="演示批准，不执行真实操作"
+                          onClick={() =>
+                            updateTurn(turn.id, (t) => ({
+                              ...t,
+                              demoDecision: '已演示批准；未执行真实写操作。',
+                            }))
+                          }
+                        >
+                          演示批准
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          data-testid="demo-reject"
+                          aria-label="演示拒绝"
+                          onClick={() =>
+                            updateTurn(turn.id, (t) => ({
+                              ...t,
+                              demoDecision: '已演示拒绝。',
+                            }))
+                          }
+                        >
+                          演示拒绝
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          aria-label="演示不确定态"
+                          data-testid="demo-uncertain"
+                          onClick={() =>
+                            updateTurn(turn.id, (t) => ({
+                              ...t,
+                              demoDecision:
+                                '演示不确定态：应先只读查单，不可重试下单。',
+                            }))
+                          }
+                        >
+                          演示不确定态
+                        </button>
+                      </div>
+                    )}
+                    {turn.demoDecision && <p>{turn.demoDecision}</p>}
+                  </section>
+                )}
+                {turn.error && isLastTurn && (
+                  <div role="alert" className="c-gap od-error-shake">
+                    <p>{turn.error.message}</p>
+                    <div className="c-actions">
+                      {turn.error.authRequired ? (
+                        <>
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() =>
+                              onLogin(lastAskRef.current ?? undefined)
+                            }
+                          >
+                            立即登录继续
+                          </button>
+                          {onEnableDemo && (
+                            <button
+                              type="button"
+                              className="ghost"
+                              data-testid="enable-demo-fallback"
+                              onClick={() => {
+                                pendingDemoReplayRef.current =
+                                  lastAskRef.current;
+                                onEnableDemo();
+                              }}
+                            >
+                              先用演示示例体验
+                            </button>
+                          )}
+                        </>
+                      ) : turn.error.retryable && lastAskRef.current ? (
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => {
+                            const prior = lastAskRef.current;
+                            if (prior) {
+                              void start(
+                                prior.input,
+                                prior.scene,
+                                prior.metadata,
+                              );
+                            }
+                          }}
+                        >
+                          重新尝试
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })
         )}
-        {degraded && (
-          <p className="c-gap" role="status" data-testid="degradation-warning">
-            当前已降级为基础找店，仅提供附近门店参考。尚未核验忌口、过敏原、停车与优惠券条件，不构成符合这些条件的聚餐推荐，请恢复后重新规划。
-          </p>
-        )}
-        {cards.map((card) => (
-          <BusinessResult
-            key={card.kind}
-            card={card}
-            onAsk={(text, scene, metadata) => void start(text, scene, metadata)}
+        </div>
+
+        {(memoryOpen || orderPickerOpen || menuParamsOpen || noteOpen) && (
+          <div
+            className="c-drawer-sheet-backdrop"
+            aria-hidden="true"
+            onClick={() => {
+              setMemoryOpen(false);
+              setOrderPickerOpen(false);
+              setMenuParamsOpen(false);
+              setNoteOpen(false);
+            }}
           />
-        ))}
-        {support && (
-          <section
-            className="c-result od-item-enter"
-            data-testid="support-diagnosis"
-          >
-            <h3>排障建议</h3>
-            <p>{support.answer}</p>
-            {support.evidenceGap && (
-              <p className="c-gap">待核实项 · {support.evidenceGap.reason}</p>
-            )}
-            {support.order && (
-              <p className="tabular">
-                订单 {support.order.orderId} · {support.order.statusLabel}
-              </p>
-            )}
-            {support.evidence.map((hash) => (
-              <SmoothDisclosure
-                key={hash}
-                ariaLabel="查看排障依据版本"
-                summary={<span>依据版本校验码</span>}
+        )}
+
+        {memoryOpen && (
+          <section className="c-memory-panel" data-testid="memory-panel">
+            <div className="c-memory-head">
+              <strong>我的饮食记忆（Mem0）</strong>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => setMemoryOpen(false)}
               >
-                <code>{hash}</code>
-              </SmoothDisclosure>
-            ))}
-            <ul>
-              {support.nextSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ul>
+                收起
+              </button>
+            </div>
+            {demo ? (
+              <p className="muted">
+                演示模式下请登录后查看、固定或删除您的真实过敏与忌口记忆。
+              </p>
+            ) : memoriesLoading ? (
+              <p className="muted">正在读取记忆…</p>
+            ) : memoriesError ? (
+              <p className="c-gap">{memoriesError}</p>
+            ) : memories.length === 0 ? (
+              <p className="muted">
+                暂无保存的饮食偏好。对话中提到忌口（如「不要香菜」「海鲜过敏」）后会自动记录。
+              </p>
+            ) : (
+              <div className="c-memory-list">
+                {memories.map((mem) => (
+                  <article className="c-memory-item" key={mem.id}>
+                    <div className="c-memory-body">
+                      <p>{mem.content}</p>
+                      <div className="c-memory-tags">
+                        <span
+                          className={`od-badge ${
+                            mem.state === 'confirmed' ? 'success' : 'warn'
+                          }`}
+                        >
+                          {mem.state === 'confirmed' ? '已固定生效' : '待确认偏好'}
+                        </span>
+                        {mem.locked && <span className="od-badge accent">强安全约束</span>}
+                        {mem.tags.map((tag) => (
+                          <span className="od-badge neutral" key={tag}>
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="c-memory-actions">
+                      {mem.state === 'in_flight' && (
+                        <button
+                          type="button"
+                          onClick={() => void confirmMemory(mem.id)}
+                        >
+                          固定
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={() => void deleteMemory(mem.id)}
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         )}
-        {proposal && (
-          <ProposalCard
-            key={proposal.proposalId}
-            proposal={proposal}
-            busy={busy}
-            uncertain={uncertain}
-            onDecision={(choice) => void decision(choice)}
-            onReconcile={() => void reconcile()}
-          />
-        )}
-        {receipt && (
-          <p className="c-gap od-fade-in" data-testid="business-receipt">
-            {receipt}
-          </p>
-        )}
-        {demoScene && (
-          <section
-            className="c-result od-item-enter"
-            data-testid="demo-result"
-          >
-            <span className="od-badge accent">
-              演示样例 · {sceneLabel(demoScene)}
-            </span>
-            <h3>{sceneLabel(demoScene)}</h3>
-            {demoScene === 'dining.smart_plan' ? (
-              <>
-                <p className="tabular">演示门店 A · 券后 ¥98 / 人</p>
-                <SmoothDisclosure
-                  testId="demo-evidence"
-                  ariaLabel="查看演示证据"
-                  summary={<span>演示引用与版本校验码</span>}
-                >
-                  <code>{'a'.repeat(64)}</code>
-                  <p>本地示意哈希，无真实来源笔记。</p>
-                </SmoothDisclosure>
-                <p className="c-gap">待核实项示例 · 停车条件尚未核实。</p>
-              </>
-            ) : demoScene === 'lbs.quick_find' ? (
-              <p className="tabular">
-                演示门店 A · ★ 4.8 · 680m
-                <br />
-                演示门店 B · ★ 4.6 · 900m
-              </p>
-            ) : demoScene === 'growth.daily_checkin' ? (
-              <p className="tabular">演示连签 3 天，真实签到状态未改变。</p>
-            ) : demoScene === 'social.feed_digest' ? (
-              <p>演示博主发现了一家街角咖啡馆。此内容为本地样例。</p>
-            ) : demoScene === 'ugc.review_copilot' ? (
-              <p>演示草稿 · 今天和朋友的小聚。没有核销声明，也尚未发布。</p>
+
+        {orderPickerOpen && (
+          <div className="c-order-picker" data-testid="order-picker">
+            <div className="c-memory-head">
+              <strong>我的订单</strong>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => setOrderPickerOpen(false)}
+              >
+                收起
+              </button>
+            </div>
+            {demo ? (
+              <p className="muted">演示模式下请登录后查看真实订单。</p>
+            ) : ordersLoading ? (
+              <p className="muted">正在读取订单…</p>
+            ) : ordersError ? (
+              <p className="c-gap">{ordersError}</p>
+            ) : ordersList.length === 0 ? (
+              <p className="muted">暂无优惠券订单。</p>
             ) : (
-              <p>演示预检已完成，真实库存和订单未被查询。</p>
+              ordersList.map((order) => (
+                <div className="c-order-row" key={order.id}>
+                  <div className="c-order-meta">
+                    <strong className="tabular">订单 #{order.id}</strong>
+                    <small>{orderStatusLabel(order.status)}</small>
+                  </div>
+                  <div className="c-order-actions">
+                    <button
+                      type="button"
+                      className="c-ctx-btn"
+                      onClick={() => {
+                        setSelectedOrderId(order.id);
+                        setOrderPickerOpen(false);
+                      }}
+                    >
+                      关联
+                    </button>
+                    {[1, 2].includes(order.status) && (
+                      <>
+                        <button
+                          type="button"
+                          className="c-ctx-btn"
+                          disabled={busy}
+                          onClick={() =>
+                            void start(
+                              `帮我核销订单 #${order.id}`,
+                              'seckill.order_redeem',
+                              { orderId: order.id },
+                            )
+                          }
+                        >
+                          核销
+                        </button>
+                        <button
+                          type="button"
+                          className="c-ctx-btn"
+                          disabled={busy}
+                          onClick={() =>
+                            void start(
+                              `申请退券订单 #${order.id}`,
+                              'seckill.order_refund',
+                              { orderId: order.id },
+                            )
+                          }
+                        >
+                          退款
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="c-ctx-btn"
+                      disabled={busy}
+                      onClick={() =>
+                        void start(
+                          `查询订单 #${order.id} 并对账`,
+                          'support.order_action_reconcile',
+                          { orderId: order.id },
+                        )
+                      }
+                    >
+                      对账
+                    </button>
+                  </div>
+                </div>
+              ))
             )}
-            {['seckill.guarded_buy', 'ugc.review_copilot'].includes(
-              demoScene,
-            ) && (
-              <div className="c-actions">
+          </div>
+        )}
+        {(menuParamsOpen || noteOpen) && (
+          <section
+            className="c-composer-sheet"
+            aria-label="点菜参数与体验备注"
+          >
+            <div className="c-memory-head">
+              <strong>点菜参数与备注</strong>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => {
+                  setMenuParamsOpen(false);
+                  setNoteOpen(false);
+                }}
+              >
+                收起
+              </button>
+            </div>
+            {menuParamsOpen && (
+              <div className="c-menu-params">
+                <label>
+                  人数
+                  <input
+                    type="number"
+                    min={1}
+                    max={12}
+                    value={menuPartySize}
+                    onChange={(e) =>
+                      setMenuPartySize(
+                        Math.max(1, Math.min(12, Number(e.target.value) || 1)),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  总预算 (元)
+                  <input
+                    type="number"
+                    min={10}
+                    max={2000}
+                    value={menuBudgetYuan}
+                    onChange={(e) =>
+                      setMenuBudgetYuan(
+                        Math.max(
+                          10,
+                          Math.min(2000, Number(e.target.value) || 100),
+                        ),
+                      )
+                    }
+                  />
+                </label>
                 <button
                   type="button"
-                  data-testid="demo-approve"
-                  aria-label="演示批准，不执行真实操作"
+                  className="c-ctx-btn"
+                  disabled={busy}
                   onClick={() =>
-                    setDemoDecision('已演示批准；未执行真实写操作。')
-                  }
-                >
-                  演示批准
-                </button>
-                <button
-                  type="button"
-                  className="secondary"
-                  data-testid="demo-reject"
-                  aria-label="演示拒绝"
-                  onClick={() => setDemoDecision('已演示拒绝。')}
-                >
-                  演示拒绝
-                </button>
-                <button
-                  type="button"
-                  className="secondary"
-                  aria-label="演示不确定态"
-                  data-testid="demo-uncertain"
-                  onClick={() =>
-                    setDemoDecision(
-                      '演示不确定态：应先只读查单，不可重试下单。',
+                    void start(
+                      '帮我看菜单按人数和预算避忌点菜',
+                      'dining.menu_copilot',
                     )
                   }
                 >
-                  演示不确定态
+                  用当前照片点菜 →
                 </button>
               </div>
             )}
-            {demoDecision && <p>{demoDecision}</p>}
+            {noteOpen && (
+              <div className="c-note-bar">
+                <input
+                  type="text"
+                  maxLength={200}
+                  data-testid="review-fragments"
+                  aria-label="真实体验碎片"
+                  value={fragments}
+                  placeholder="填写亲历菜品或感受（最多200字，不编造事实）"
+                  onChange={(e) => setFragments(e.target.value)}
+                />
+              </div>
+            )}
           </section>
-        )}
-        {error && (
-          <div role="alert" className="c-gap od-error-shake">
-            <p>{error.message}</p>
-            {error.authRequired ? (
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => onLogin(lastAskRef.current ?? undefined)}
-              >
-                立即登录继续
-              </button>
-            ) : error.retryable && lastAskRef.current ? (
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => {
-                  const prior = lastAskRef.current;
-                  if (prior) {
-                    void start(prior.input, prior.scene, prior.metadata);
-                  }
-                }}
-              >
-                重新尝试
-              </button>
-            ) : null}
-          </div>
         )}
       </div>
 
@@ -1062,44 +1740,142 @@ export function AiDrawer({
         className="c-composer"
         onSubmit={(e) => {
           e.preventDefault();
-          if (input.trim() && !busy) void start(input, undefined, undefined, true);
+          if (input.trim() && !busy)
+            void start(input, undefined, undefined, true);
         }}
       >
-        <textarea
-          aria-label="告诉 AI 你的需求"
-          data-testid="ai-input"
-          value={input}
-          maxLength={8000}
-          onFocus={(e) =>
-            e.currentTarget.scrollIntoView({ block: 'nearest' })
-          }
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (
-              e.key === 'Enter' &&
-              !e.shiftKey &&
-              !e.nativeEvent.isComposing
-            ) {
-              e.preventDefault();
-              if (!busy && input.trim()) {
-                void start(input, undefined, undefined, true);
-              }
-            }
-          }}
-          placeholder="想吃什么？有什么忌口或预算？"
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={IMAGE_MIME_TYPES.join(',')}
+          multiple
+          hidden
+          data-testid="upload-image-input"
+          onChange={(e) => void handleFilesSelected(e)}
         />
-        <div className="c-composer-foot">
-          <span className="c-composer-hint">
-            {contextVoucher
-              ? `已关联券 #${contextVoucher}`
-              : activeShopLabel
-                ? `当前门店：${activeShopLabel}`
-                : 'Enter 发送 · Shift + Enter 换行'}
-          </span>
-          {busy && !proposal ? (
+        <div className="c-composer-ctx">
+          <div className="c-ctx-chips">
+            {activeShopLabel && (
+              <span className="c-ctx-chip" data-testid="ctx-shop-chip">
+                @ {activeShopLabel}
+                <button
+                  type="button"
+                  aria-label="移除当前门店关联"
+                  onClick={() => setDismissedShopId(shopId ?? null)}
+                >
+                  ×
+                </button>
+              </span>
+            )}
+            {selectedOrderId && (
+              <span className="c-ctx-chip">
+                订单 #{selectedOrderId}
+                <button
+                  type="button"
+                  aria-label="清除关联订单"
+                  onClick={() => setSelectedOrderId('')}
+                >
+                  ×
+                </button>
+              </span>
+            )}
             <button
               type="button"
-              className="secondary c-stop-btn"
+              className="c-ctx-btn"
+              disabled={uploading || uploadedImages.length >= MAX_IMAGE_ATTACHMENTS}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploading ? '上传中…' : `📷 传图 (${uploadedImages.length}/4)`}
+            </button>
+            <button
+              type="button"
+              className={`c-ctx-btn ${orderPickerOpen ? 'is-active' : ''}`}
+              data-testid="order-picker-toggle"
+              onClick={() => void toggleOrderPicker()}
+            >
+              🧾 订单
+            </button>
+            <button
+              type="button"
+              className={`c-ctx-btn ${menuParamsOpen ? 'is-active' : ''}`}
+              data-testid="menu-params-toggle"
+              onClick={() => {
+                const next = !menuParamsOpen;
+                setMenuParamsOpen(next);
+                if (next) {
+                  setMemoryOpen(false);
+                  setOrderPickerOpen(false);
+                }
+              }}
+            >
+              👥 {menuPartySize}人 · ¥{menuBudgetYuan}
+            </button>
+            <button
+              type="button"
+              className={`c-ctx-btn ${noteOpen ? 'is-active' : ''}`}
+              data-testid="note-chip-toggle"
+              onClick={() => {
+                const next = !noteOpen;
+                setNoteOpen(next);
+                if (next) {
+                  setMemoryOpen(false);
+                  setOrderPickerOpen(false);
+                }
+              }}
+            >
+              ✎ 备注
+            </button>
+          </div>
+
+          {uploadedImages.length > 0 && (
+            <div className="c-upload-thumbs" aria-label="已上传图片预览">
+              {uploadedImages.map((img, index) => (
+                <div className="c-upload-thumb" key={`${img.url}-${index}`}>
+                  <img src={img.preview} alt={img.name} />
+                  <button
+                    type="button"
+                    className="c-upload-remove"
+                    aria-label={`移除 ${img.name}`}
+                    onClick={() => removeUploadedImage(index)}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="c-composer-row">
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            aria-label="告诉 AI 你的需求"
+            data-testid="ai-input"
+            value={input}
+            maxLength={8000}
+            onFocus={(e) =>
+              e.currentTarget.scrollIntoView({ block: 'nearest' })
+            }
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (
+                e.key === 'Enter' &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
+                e.preventDefault();
+                if (!busy && input.trim()) {
+                  void start(input, undefined, undefined, true);
+                }
+              }
+            }}
+            placeholder="问我：找店、避忌配菜或抢优惠券"
+          />
+          {busy && !activeProposal ? (
+            <button
+              type="button"
+              className="secondary c-stop-btn c-send-btn"
               aria-label="停止等待"
               data-testid="ai-stop"
               title="停止等待实时更新"
@@ -1109,6 +1885,7 @@ export function AiDrawer({
             </button>
           ) : (
             <button
+              className="c-send-btn"
               aria-label="发送 AI 请求"
               data-testid="ai-send"
               disabled={busy || !input.trim()}
@@ -1117,6 +1894,13 @@ export function AiDrawer({
               {busy ? <Spinner size={14} /> : '↑'}
             </button>
           )}
+        </div>
+        <div className="c-composer-foot">
+          <span className="c-composer-hint">
+            {activeShopLabel
+              ? `@ ${activeShopLabel} · Enter 发送`
+              : '支持多轮追问 · Enter 发送'}
+          </span>
         </div>
       </form>
     </aside>

@@ -86,6 +86,22 @@ export function sceneLabel(sceneId: string): string {
       return '异常排障';
     case 'merchant.ops_workbench':
       return '商家诊断';
+    case 'merchant.review_reply':
+      return '差评回复审批';
+    case 'merchant.campaign_retro':
+      return '活动复盘';
+    case 'dining.mystery_box':
+      return '吃什么盲盒';
+    case 'dining.itinerary_plan':
+      return '半日探店动线';
+    case 'dining.menu_copilot':
+      return '拍菜单点菜';
+    case 'seckill.order_redeem':
+      return '到店核销';
+    case 'seckill.order_refund':
+      return '订单退款';
+    case 'support.order_action_reconcile':
+      return '订单对账';
     case 'kernel.self_check':
       return '系统自检';
     default:
@@ -142,6 +158,18 @@ export function toolLabel(toolName: string): string {
     merchant_campaign_risk: '独立风控与资损审核',
     merchant_campaign_publish: '上架活动券',
     voucher_seckill_create: '上架活动券',
+    merchant_reply_source: '读取差评原帖与口碑证据',
+    merchant_reply_compliance: '合规审核回复草稿',
+    merchant_reply_publish: '发布商家回复',
+    merchant_campaign_retro_stats: '汇总活动核销与退款统计',
+    dining_mystery_box: '生成今日饮食盲盒',
+    dining_itinerary_compose: '规划半日探店动线',
+    menu_build_plan: '识别菜单与避忌配菜',
+    menu_voucher_reference: '匹配门店优惠券参考',
+    voucher_order_action_precheck: '核验订单状态与券规则',
+    voucher_order_action_reconcile: '核对订单与库存状态',
+    voucher_order_redeem: '执行到店核销',
+    voucher_order_refund: '执行受控退款',
   };
   if (toolName in exact) return exact[toolName]!;
   if (toolName.includes('shop')) return '查询门店信息';

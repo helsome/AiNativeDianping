@@ -166,6 +166,7 @@ flowchart TD
 | **W7** | [#26 澄清、盲盒与聚餐动线](https://github.com/helsome/AiNativeDianping/issues/26) | 并行 B | S1 / S2 / S12 / S13 | #23 | #25、#27、#28 | 动态商圈、同会话澄清、三类盲盒和动线 | 联合 Docker 实机验收通过，待合入 |
 | **W7** | [#27 商家回复、复盘与常规券](https://github.com/helsome/AiNativeDianping/issues/27) | 并行 C | 商家场景 | #23、#24 | #25、#26、#28 | 授权与人工审批、真实券统计、常规券发布 | 联合 Docker 实机验收通过，待合入 |
 | **W7** | [#28 核销与退款审批](https://github.com/helsome/AiNativeDianping/issues/28) | 并行 D | S3 / S9 | #23、#24 | #25–#27 | 仅本人审批写入、退款不确定态对账、核销后联动 S6 | 联合 Docker 实机验收通过，待合入 |
+| **W8** | [#37 Wave 8 前端 UX 全面重做与 Wave 6/7 场景全量接线](https://github.com/helsome/AiNativeDianping/issues/37) | 串行收口 | Web UX | #23–#28 | — | 多轮对话/澄清芯片、自然上下文栏+真图片上传、Mem0记忆抽屉、C端盲盒/动线/拍菜单/核销退款、B端3合1工作台 | 真实 Next.js 生产服务 8/8 浏览器 UX 校验 + 展示页 16/16 检查点 / 29/29 断言门禁通过，证据见 [#37](docs/verification/issue-37/)；人工体验终验待进行 |
 
 ### 外环巡检独立发现并根治的缺陷 Issue（`#19`–`#22`）
 
@@ -240,3 +241,4 @@ flowchart TD
 | **2026-11-30** | Wave 6 #23、#24 | 前置集成 | #23 完成同会话续问、跨账号隔离、确定性语义分类和 Mem0 自管理。#24 完成核销退款、HMAC 与门店授权、券统计和商家回复。真实 Docker 栈及 Java 179 项测试通过。在线模型验收待有可用凭据后运行。证据见 [#23](docs/verification/issue-23/) 和 [#24](docs/verification/issue-24/) | 本地已验收 |
 | **2026-11-30** | Wave 7 #25–#28 | 四个独立 worktree | #23、#24 对应实机验收通过后，GitHub #25–#28 分配给 helsome 并开始并行开发 | 开发中 |
 | **2026-11-30** | Wave 7 #25–#28 | 四路开发与联合验收 | 真实 Java 图片上传、S6 审批发布与 S11 过敏算券。S2 同会话澄清、S12 历史排重、S13 动线。商家授权和审批写入、券复盘。退款中断对账和核销探店联动。证据见 [#25](docs/verification/issue-25/) 、[#26](docs/verification/issue-26/) 、[#27](docs/verification/issue-27/) 和 [#28](docs/verification/issue-28/) | 本地已验收 |
+| **2026-12-02** | Wave 8 [#37](https://github.com/helsome/AiNativeDianping/issues/37) | Web UX 全面重做与 Wave 6/7 接线 | 保留现有视觉设计与真实摄影，重构多轮 `AiDrawer`（`sessionId` + 澄清芯片 + 工具折叠 + 饮食记忆面板）、自然上下文栏（`@门店` + 真实多图上传 `/api/consumer/upload` + 订单Picker）、C 端盲盒/动线/拍菜单/核销退款与 B 端 3 合 1 商家工作台（策划上架/差评回复审批/活动复盘）；`@dianping/web` 58/58 单测与真实 Docker 7 容器实机冒烟全通过 | 真实 Next.js 生产服务 8/8 浏览器 UX 校验 + 展示页 16/16 检查点 / 29/29 断言门禁通过，证据见 [#37](docs/verification/issue-37/) |

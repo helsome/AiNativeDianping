@@ -1,5 +1,6 @@
 import {
   aiRunRequestSchema,
+  isImageMimeType,
   javaIdSchema,
   shopSearchQuerySchema,
   uuidSchema,
@@ -7,7 +8,7 @@ import {
 import { z } from 'zod';
 import { handleWebApi, originAllowed } from '../../lib/server-api';
 
-const startSchema = aiRunRequestSchema.omit({ userId: true, sessionId: true });
+const startSchema = aiRunRequestSchema.omit({ userId: true });
 const decisionSchema = z
   .object({ decision: z.enum(['approve', 'reject']) })
   .strict();
@@ -24,9 +25,9 @@ export async function consumerGateway(
   fetcher: typeof fetch = fetch,
 ): Promise<Response> {
   if (path[0] === 'auth') return handleWebApi(request, path, env, fetcher);
-  if (!['GET', 'POST'].includes(request.method))
+  if (!['GET', 'POST', 'DELETE'].includes(request.method))
     return fail(405, '不支持此请求方法。');
-  if (request.method === 'POST' && !originAllowed(request))
+  if (['POST', 'DELETE'].includes(request.method) && !originAllowed(request))
     return fail(403, '请求来源校验失败。');
   const token = request.headers
     .get('cookie')
@@ -129,6 +130,66 @@ export async function consumerGateway(
       body = JSON.stringify(decisionSchema.parse(await request.json()));
       endpoint = `/api/v1/ai/${route}`;
       ai = true;
+    } else if (request.method === 'POST' && route === 'upload') {
+      if (!authenticated) return fail(401, '请先登录后上传图片。');
+      const form = await request.formData().catch(() => null);
+      const file = form?.get('file');
+      if (
+        !(file instanceof File) ||
+        file.size <= 0 ||
+        file.size > 4 * 1024 * 1024 ||
+        !isImageMimeType(file.type)
+      ) {
+        return fail(400, '请上传 4MB 以内的 JPG、PNG 或 WebP 图片。');
+      }
+      const uploadForm = new FormData();
+      uploadForm.append('file', file, file.name || 'image.png');
+      const response = await fetcher(
+        new URL(
+          '/upload/blog',
+          env.WEB_JAVA_SERVICE_URL ?? 'http://127.0.0.1:8081',
+        ),
+        {
+          method: 'POST',
+          redirect: 'error',
+          cache: 'no-store',
+          signal: AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]),
+          headers: { authorization: token },
+          body: uploadForm,
+        },
+      );
+      if (response.status >= 500)
+        return fail(response.status, '图片上传服务暂时不可用，请稍后重试。');
+      const type = response.headers.get('content-type') ?? '';
+      if (!type.includes('application/json'))
+        return fail(response.ok ? 502 : response.status, '图片上传响应无效。');
+      return new Response(response.body, {
+        status: response.status,
+        headers: {
+          'content-type': type,
+          'cache-control': 'no-store, no-transform',
+        },
+      });
+    } else if (request.method === 'GET' && route === 'memories') {
+      endpoint = '/api/v1/ai/memories';
+      ai = true;
+    } else if (
+      request.method === 'POST' &&
+      path.length === 3 &&
+      path[0] === 'memories' &&
+      uuidSchema.safeParse(path[1]).success &&
+      path[2] === 'confirm'
+    ) {
+      endpoint = `/api/v1/ai/memories/${path[1]}/confirm`;
+      ai = true;
+    } else if (
+      request.method === 'DELETE' &&
+      path.length === 2 &&
+      path[0] === 'memories' &&
+      uuidSchema.safeParse(path[1]).success
+    ) {
+      endpoint = `/api/v1/ai/memories/${path[1]}`;
+      ai = true;
     } else return fail(404, '接口不存在。');
     if ((ai || ['feed', 'orders', 'checkin'].includes(route)) && !authenticated)
       return fail(401, '请先登录。');
@@ -158,6 +219,12 @@ export async function consumerGateway(
     );
     if (response.status >= 500)
       return fail(response.status, '服务暂时不可用，请稍后重试。');
+    if (response.status === 204) {
+      return new Response(null, {
+        status: 204,
+        headers: { 'cache-control': 'no-store, no-transform' },
+      });
+    }
     const type = response.headers.get('content-type') ?? '';
     if (
       !type.includes('application/json') &&

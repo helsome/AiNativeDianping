@@ -6,6 +6,7 @@ import {
   shopSchema,
   shopTypeListResponseSchema,
   userDtoSchema,
+  voucherOrderListResponseSchema,
   voucherSchema,
   type Blog,
   type Shop,
@@ -18,6 +19,7 @@ import { checkedResponse } from '../../lib/api';
 import {
   formatRemainingCountdown,
   humanizeErrorMessage,
+  orderStatusLabel,
 } from '../../lib/labels';
 import { clearRecentRuns } from '../../lib/recent-runs';
 import { AppShell } from '../shell/app-shell';
@@ -289,6 +291,18 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
     },
   });
 
+  const orders = useQuery({
+    queryKey: ['consumer-orders', session.data?.id],
+    enabled: Boolean(accountSheet && session.data),
+    queryFn: async () => {
+      const parsed = voucherOrderListResponseSchema.parse(
+        await consumerJson('orders'),
+      );
+      if (!parsed.success) throw new Error(parsed.errorMsg ?? '读取订单失败');
+      return parsed.data ?? [];
+    },
+  });
+
   const categoryIndicator = useSlidingIndicator(
     categoryBarRef,
     `${category}:${categories.data?.length ?? 0}`,
@@ -465,13 +479,31 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
 
   const railUserSlot = session.data ? (
     <div className="od-user-row">
-      <span className="od-user-avatar" aria-hidden="true">
-        {session.data.nickName.slice(0, 1).toUpperCase()}
-      </span>
-      <div className="od-user-info">
-        <span className="od-user-name">{session.data.nickName}</span>
-        <span className="od-user-id">#{session.data.id}</span>
-      </div>
+      <button
+        type="button"
+        className="ghost"
+        data-testid="open-account"
+        aria-label="查看我的账号与订单"
+        onClick={() => setAccountSheet(true)}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          minWidth: 0,
+          flex: 1,
+          padding: '4px 6px',
+          textAlign: 'left',
+          justifyContent: 'flex-start',
+        }}
+      >
+        <span className="od-user-avatar" aria-hidden="true">
+          {session.data.nickName.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="od-user-info">
+          <span className="od-user-name">{session.data.nickName}</span>
+          <span className="od-user-id">#{session.data.id} · 我的订单</span>
+        </div>
+      </button>
       <button
         type="button"
         className="ghost"
@@ -672,6 +704,31 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                     <span>试试随行 AI：找 1 公里内评分最高的火锅店</span>
                     <span aria-hidden="true">↗</span>
                   </button>
+                  <div className="c-quick-links">
+                    <button
+                      type="button"
+                      className="c-ctx-btn"
+                      data-testid="quick-mystery-box"
+                      onClick={() =>
+                        requestAi('帮我推荐今天吃什么盲盒', 'dining.mystery_box')
+                      }
+                    >
+                      ✦ 今天吃什么盲盒
+                    </button>
+                    <button
+                      type="button"
+                      className="c-ctx-btn"
+                      data-testid="quick-itinerary"
+                      onClick={() =>
+                        requestAi(
+                          '下午喝咖啡，晚上吃正餐，再去精酿，2人，总预算600元',
+                          'dining.itinerary_plan',
+                        )
+                      }
+                    >
+                      ↝ 半日探店动线
+                    </button>
+                  </div>
                 </div>
               </section>
               <section
@@ -785,23 +842,55 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                         <span className="c-connection">
                           点击「核验并抢券」，随行 AI 将先为你核验库存与使用条件
                         </span>
-                        <button
-                          type="button"
-                          className="c-text-btn"
-                          aria-label="为此店写探店"
-                          data-testid="write-review"
-                          onClick={() =>
-                            requestAi(
-                              '帮我写篇真实探店笔记',
-                              'ugc.review_copilot',
-                              {
-                                shopId: shownShop.id,
-                              },
-                            )
-                          }
-                        >
-                          ✎ 为这次到店写笔记
-                        </button>
+                        <div className="c-quick-links" style={{ marginTop: 0 }}>
+                          <button
+                            type="button"
+                            className="c-text-btn"
+                            aria-label="拍菜单点菜"
+                            data-testid="shop-menu-copilot"
+                            onClick={() =>
+                              requestAi(
+                                '帮我看下菜单按预算和忌口点菜',
+                                'dining.menu_copilot',
+                                { shopId: shownShop.id },
+                              )
+                            }
+                          >
+                            ▤ 拍菜单点菜
+                          </button>
+                          <button
+                            type="button"
+                            className="c-text-btn"
+                            aria-label="排雷算券"
+                            data-testid="shop-smart-plan"
+                            onClick={() =>
+                              requestAi(
+                                `帮我评估${shownShop.name}的优惠券和探店口碑，比较是否值得去`,
+                                'dining.smart_plan',
+                                { shopId: shownShop.id },
+                              )
+                            }
+                          >
+                            ✳ 排雷算券
+                          </button>
+                          <button
+                            type="button"
+                            className="c-text-btn"
+                            aria-label="为此店写探店"
+                            data-testid="write-review"
+                            onClick={() =>
+                              requestAi(
+                                '帮我写篇真实探店笔记',
+                                'ugc.review_copilot',
+                                {
+                                  shopId: shownShop.id,
+                                },
+                              )
+                            }
+                          >
+                            ✎ 为这次到店写笔记
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </section>
@@ -1009,6 +1098,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
             ask={ask}
             mobile={mobile}
             {...(selected ? { shopId: selected.id, shopName: selected.name } : {})}
+            onEnableDemo={() => setDemo(true)}
             onLogin={(retryAsk) =>
               openLoginModal(
                 retryAsk ? { type: 'ask', ask: retryAsk } : undefined,
@@ -1101,6 +1191,93 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                   运行透视 →
                 </Link>
               </div>
+              <section className="c-account-orders" aria-label="我的优惠券订单">
+                <h3>我的优惠券订单</h3>
+                {orders.isPending ? (
+                  <p className="muted">正在加载订单…</p>
+                ) : orders.error ? (
+                  <p className="c-gap">
+                    {humanizeErrorMessage(orders.error.message)}
+                  </p>
+                ) : (orders.data?.length ?? 0) === 0 ? (
+                  <p className="muted">暂无优惠券订单。</p>
+                ) : (
+                  orders.data!.slice(0, 10).map((order) => (
+                    <article className="c-order-row" key={order.id}>
+                      <div className="c-order-meta">
+                        <strong className="tabular">
+                          订单 #{order.id} · 券 #{order.voucherId}
+                        </strong>
+                        <small>{orderStatusLabel(order.status)}</small>
+                      </div>
+                      <div className="c-order-actions">
+                        {[1, 2].includes(order.status) && (
+                          <>
+                            <button
+                              type="button"
+                              className="c-ctx-btn"
+                              onClick={() => {
+                                setAccountSheet(false);
+                                requestAi(
+                                  `帮我核销订单 #${order.id}`,
+                                  'seckill.order_redeem',
+                                  { orderId: order.id },
+                                );
+                              }}
+                            >
+                              核销
+                            </button>
+                            <button
+                              type="button"
+                              className="c-ctx-btn"
+                              onClick={() => {
+                                setAccountSheet(false);
+                                requestAi(
+                                  `申请退券订单 #${order.id}`,
+                                  'seckill.order_refund',
+                                  { orderId: order.id },
+                                );
+                              }}
+                            >
+                              退款
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="c-ctx-btn"
+                          onClick={() => {
+                            setAccountSheet(false);
+                            requestAi(
+                              `查询订单 #${order.id} 并对账`,
+                              'support.order_action_reconcile',
+                              { orderId: order.id },
+                            );
+                          }}
+                        >
+                          对账
+                        </button>
+                        {order.status === 3 && selected && (
+                          <button
+                            type="button"
+                            className="c-ctx-btn"
+                            onClick={() => {
+                              setAccountSheet(false);
+                              requestAi(
+                                '根据已核销订单帮我写探店笔记',
+                                'ugc.review_copilot',
+                                { orderId: order.id, shopId: selected.id },
+                              );
+                            }}
+                          >
+                            写探店
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  ))
+                )}
+              </section>
               <div className="c-actions">
                 <button
                   type="button"
