@@ -1,0 +1,723 @@
+{
+  "ok": true,
+  "feature": "all",
+  "finishedAt": "2026-12-10T03:36:52.232Z",
+  "baseUrl": "http://127.0.0.1:56979",
+  "summary": {
+    "checkpointsTotal": 16,
+    "checkpointsPassed": 16,
+    "assertionsTotal": 29,
+    "assertionsPassed": 29,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0
+  },
+  "failedCheckpoints": [],
+  "failedAssertions": [],
+  "assertions": [
+    {
+      "feature": "consumer-discovery",
+      "name": "welcome_modal_auto_opens",
+      "passed": true,
+      "detail": {
+        "hasModal": true
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "welcome_modal_375_in_bounds",
+      "passed": true,
+      "detail": {
+        "modalTop": 16,
+        "modalBottom": 651,
+        "closeTop": 35,
+        "footBottom": 650,
+        "visibleNodeCount": 7,
+        "firstNodeFs": 13
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "select_long_shop_card",
+      "passed": true,
+      "detail": {
+        "selectedName": "羊老三羊蝎子牛仔排北派炭火锅"
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "blog_modal_opens",
+      "passed": true,
+      "detail": {
+        "blogModalOpen": true
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "scroll_retention_after_modal",
+      "passed": true,
+      "detail": {
+        "scrollBeforeModal": 320,
+        "scrollAfterModal": 320
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "empty_search_and_reset",
+      "passed": true,
+      "detail": {
+        "hasEmptyBox": true,
+        "hasClearBtn": true,
+        "shopCount": 0,
+        "resetCount": 10
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "shop5_no_white_logo_cover",
+      "passed": true,
+      "detail": {
+        "src": "https://img.meituan.net/msmerchant/59b7eff9b60908d52bd4aea9ff356e6d145920.jpg",
+        "naturalWidth": 700
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "name": "mobile_demobar_and_nav_feed",
+      "passed": true,
+      "detail": {
+        "demobarToggleHidden": true,
+        "hasActive": true,
+        "mainScrollTop": 2005
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "memory_panel_opens_390x660",
+      "passed": true,
+      "detail": {
+        "memOpenOk": true
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "memory_empty_restore_works",
+      "passed": true,
+      "detail": {
+        "restoreVisible": true,
+        "restoredCount": 2
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "menu_copilot_renders_grounded_output",
+      "passed": true,
+      "detail": {
+        "hasGroundedMenu": true,
+        "hasProvenanceNote": true
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "long_turn_top_visible",
+      "passed": true,
+      "detail": {
+        "ok": true,
+        "bubbleTop": 96,
+        "boxTop": 86
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "out_of_scope_honest_reply",
+      "passed": true,
+      "detail": {
+        "hasOosCard": true,
+        "hasSmartPlanMisroute": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "ctx_shop_chip_dismisses",
+      "passed": true,
+      "detail": {
+        "shopChipCleared": true
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "name": "drawer_closes_cleanly",
+      "passed": true,
+      "detail": {
+        "closedOk": true
+      }
+    },
+    {
+      "feature": "hitl-one-tap-actions",
+      "name": "no_consent_checkbox_or_simloss_gate",
+      "passed": true,
+      "detail": {
+        "hasProposal": true,
+        "approveDisabled": false,
+        "hasConsentOrSim": false,
+        "beforeOrders": 2
+      }
+    },
+    {
+      "feature": "hitl-one-tap-actions",
+      "name": "one_tap_purchase_executes_and_increments_orders",
+      "passed": true,
+      "detail": {
+        "hasProposal": true,
+        "approveDisabled": false,
+        "hasConsentOrSim": false,
+        "beforeOrders": 2,
+        "afterOrders": 3,
+        "hasSuccessReceipt": true
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_campaign_one_tap_ready",
+      "passed": true,
+      "detail": {
+        "hasBtn": true,
+        "disabled": false,
+        "hasConsentText": false
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_campaign_executes",
+      "passed": true,
+      "detail": {
+        "mcPost": true
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_reply_one_tap_publishes",
+      "passed": true,
+      "detail": {
+        "mrDisabled": false,
+        "mrPost": true
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_retro_renders_stats",
+      "passed": true,
+      "detail": {
+        "hasMetrics": true
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_retro_5th_metric_full_width",
+      "passed": true,
+      "detail": {
+        "ok": true,
+        "w0": 161,
+        "w4": 334
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_live_discount_warning",
+      "passed": true,
+      "detail": {
+        "warnText": "风控预提醒：低于 5 折红线，将被风控拦截（点击启动经营诊断可见独立风控拦截效果）",
+        "metaText": "折合 4.0 折 · 低于 5 折或库存超 500 将被自动拦截"
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_diag_scrolls_into_view",
+      "passed": true,
+      "detail": {
+        "ok": true,
+        "top": 171,
+        "scrollTop": 1087
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "name": "merchant_unauthorized_shop_readonly",
+      "passed": true,
+      "detail": {
+        "hasBanner": true,
+        "runDisabled": true
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "name": "xray_compare_and_degradation_work",
+      "passed": true,
+      "detail": {
+        "hasCompare": true,
+        "degLabel": "已开启高峰降级（点击恢复）"
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "name": "dark_theme_toggles",
+      "passed": true,
+      "detail": {
+        "darkOn": true
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "name": "xray_degradation_consumer_banner",
+      "passed": true,
+      "detail": {
+        "degradeBannerShown": true
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "name": "xray_degradation_consumer_restore",
+      "passed": true,
+      "detail": {
+        "degradeBannerCleared": true
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "feature": "consumer-discovery",
+      "step": "desktop_welcome_modal",
+      "screenshot": "01-consumer-welcome-desktop.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 400,
+          "drawerH": 762,
+          "headerH": 53,
+          "resultsH": 517,
+          "resultsRatio": 0.678,
+          "composerH": 126,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "step": "mobile_welcome_375x667_arch",
+      "screenshot": "01b-consumer-welcome-375x667.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 375,
+        "vh": 667,
+        "docScrollW": 375,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 375,
+          "drawerH": 667,
+          "headerH": 47,
+          "resultsH": 472,
+          "resultsRatio": 0.708,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "step": "desktop_shop_selected",
+      "screenshot": "02-consumer-desktop-shop.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 400,
+          "drawerH": 762,
+          "headerH": 53,
+          "resultsH": 517,
+          "resultsRatio": 0.678,
+          "composerH": 126,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "consumer-discovery",
+      "step": "mobile_consumer_home_390x660",
+      "screenshot": "03-consumer-mobile-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "step": "drawer_open_390x660",
+      "screenshot": "04-mobile-ai-drawer-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "step": "drawer_memory_open_390x660",
+      "screenshot": "05-mobile-ai-memory-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": true,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "step": "drawer_orders_open_390x660",
+      "screenshot": "06-mobile-ai-orders-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": true,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "step": "drawer_menu_copilot_390x660",
+      "screenshot": "07-mobile-ai-menu-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "step": "drawer_long_turn_top_390x660",
+      "screenshot": "07b-mobile-ai-long-turn-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "mobile-ai-drawer",
+      "step": "standalone_mobile_html_memory_390x844",
+      "screenshot": "08-mobile-standalone-390x844.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 844,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 844,
+          "headerH": 47,
+          "resultsH": 647,
+          "resultsRatio": 0.767,
+          "composerH": 97,
+          "memoryOpen": true,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "hitl-one-tap-actions",
+      "step": "hitl_one_tap_executed_390x660",
+      "screenshot": "09-hitl-one-tap-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "step": "merchant_campaign_desktop",
+      "screenshot": "10-merchant-desktop.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "merchant-workbench",
+      "step": "merchant_mobile_390x660",
+      "screenshot": "11-merchant-mobile-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": false
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "step": "xray_desktop_dark",
+      "screenshot": "12-xray-desktop-dark.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": true
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "step": "consumer_desktop_dark",
+      "screenshot": "13-consumer-desktop-dark.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 400,
+          "drawerH": 762,
+          "headerH": 53,
+          "resultsH": 411,
+          "resultsRatio": 0.539,
+          "composerH": 126,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": true
+      }
+    },
+    {
+      "feature": "xray-and-theme",
+      "step": "mobile_dark_390x660",
+      "screenshot": "14-mobile-dark-390x660.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 47,
+          "resultsH": 465,
+          "resultsRatio": 0.705,
+          "composerH": 97,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "hiddenImageWarningsCount": 0,
+        "isDark": true
+      }
+    }
+  ]
+}

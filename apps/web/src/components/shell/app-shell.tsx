@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { useCommandPalette, useOnlineStatus } from '../ui/command-palette';
 import { useSlidingIndicator } from '../ui/motion';
 import { BrandMark } from './brand-mark';
 import { ThemeToggleButton } from './theme';
@@ -25,6 +31,22 @@ const NAV_ITEMS: Array<{
   { key: 'mobile', href: '/mobile', label: '移动版', shortLabel: '移动' },
 ];
 
+function subscribeDesktopMedia(callback: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const mq = window.matchMedia('(min-width: 1101px)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function getDesktopSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia('(min-width: 1101px)').matches;
+}
+
 export function AppShell({
   active,
   mobileMode = false,
@@ -40,7 +62,14 @@ export function AppShell({
   userSlot?: ReactNode;
   children: ReactNode;
 }) {
-  const [desktopRail, setDesktopRail] = useState(!mobileMode);
+  const isWideViewport = useSyncExternalStore(
+    subscribeDesktopMedia,
+    getDesktopSnapshot,
+    () => !mobileMode,
+  );
+  const desktopRail = !mobileMode && isWideViewport;
+  const { openPalette } = useCommandPalette();
+  const online = useOnlineStatus();
   const railNavRef = useRef<HTMLElement | null>(null);
   const mobileNavRef = useRef<HTMLElement | null>(null);
   const resolvedActive = active === 'note' ? 'consumer' : active;
@@ -57,20 +86,20 @@ export function AppShell({
     'x',
   );
 
-  useEffect(() => {
-    if (mobileMode) {
-      setDesktopRail(false);
-      return;
-    }
-    const mq = window.matchMedia('(min-width: 1101px)');
-    const sync = () => setDesktopRail(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, [mobileMode]);
+  const handleSkipToMain = useCallback(() => {
+    const mainEl = document.getElementById('od-main-content');
+    mainEl?.focus();
+  }, []);
 
   return (
     <div className={`od-shell ${mobileMode ? 'is-mobile-frame' : ''}`}>
+      <a
+        href="#od-main-content"
+        className="od-skip-link"
+        onClick={handleSkipToMain}
+      >
+        跳至主内容
+      </a>
       <aside className="od-rail" aria-label="主导航栏">
         <Link href="/" prefetch={false} className="od-brand" aria-label="附近首页">
           <BrandMark />
@@ -97,11 +126,27 @@ export function AppShell({
         </nav>
         <div className="od-rail-footer">
           {desktopRail && railExtra}
+          {desktopRail && (
+            <button
+              type="button"
+              className="od-nav-link od-cmd-trigger"
+              data-testid="open-command-palette"
+              aria-label="打开快捷指令面板 (⌘K)"
+              onClick={openPalette}
+            >
+              <span>快捷指令</span>
+              <kbd className="od-kbd">⌘K</kbd>
+            </button>
+          )}
           <ThemeToggleButton />
           {desktopRail && userSlot}
         </div>
       </aside>
-      <div className="od-shell-body">
+      <div
+        id="od-main-content"
+        tabIndex={-1}
+        className="od-shell-body"
+      >
         <header className="od-mobile-bar">
           <div className="od-mobile-bar-left">
             <Link href="/" prefetch={false} className="od-brand" aria-label="附近首页">
@@ -119,6 +164,9 @@ export function AppShell({
                     key={item.key}
                     href={item.href}
                     prefetch={false}
+                    className={
+                      item.key === 'mobile' ? 'od-nav-mobile-only-hide' : undefined
+                    }
                     aria-current={
                       resolvedActive === item.key ? 'page' : undefined
                     }
@@ -137,9 +185,31 @@ export function AppShell({
           <div className="od-mobile-bar-actions">
             {!desktopRail && mobileBarActions}
             {!desktopRail && userSlot}
+            {!desktopRail && (
+              <button
+                type="button"
+                className="ghost od-cmd-trigger-compact"
+                data-testid="open-command-palette"
+                aria-label="打开快捷指令面板 (⌘K)"
+                title="快捷指令 (⌘K)"
+                onClick={openPalette}
+              >
+                ⌘K
+              </button>
+            )}
             <ThemeToggleButton compact />
           </div>
         </header>
+        {!online && (
+          <div
+            className="od-offline-banner"
+            role="status"
+            aria-live="polite"
+            data-testid="offline-banner"
+          >
+            当前网络已断开，实时查询与提交暂不可用；恢复连网后可点击重试或继续操作。
+          </div>
+        )}
         {children}
       </div>
     </div>

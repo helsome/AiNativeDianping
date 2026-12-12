@@ -3,16 +3,20 @@ import {
   degradationReasonLabel,
   dimensionLabel,
   eventTypeLabel,
+  formatRelativeTime,
   formatRemainingCountdown,
   humanizeDetailText,
   humanizeErrorMessage,
   isAuthError,
   isRetryableError,
+  memoryTagLabel,
   orderStatusLabel,
   proposalStatusMeta,
   runStatusMeta,
   sceneLabel,
+  stockSyncLabel,
   strategyLabel,
+  timeOfDayContext,
   toolLabel,
 } from './labels';
 import {
@@ -105,6 +109,60 @@ describe('UI human-readable labels & formatting', () => {
     expect(toolLabel('dining_smart_plan_voucher_quotes')).toBe('计算最优券后价');
     expect(toolLabel('completely_unknown_internal_tool')).toBe('调用业务工具');
     expect(orderStatusLabel(1)).toBe('待支付（已锁单，尚未付款）');
+  });
+
+  it('formats same-day, yesterday, and multi-day relative timestamps accurately', () => {
+    const now = new Date(2026, 10, 25, 14, 30, 0).getTime();
+    expect(
+      formatRelativeTime(new Date(now - 20_000).toISOString(), now),
+    ).toBe('刚刚');
+    expect(
+      formatRelativeTime(new Date(now - 12 * 60_000).toISOString(), now),
+    ).toBe('12 分钟前');
+    expect(
+      formatRelativeTime(new Date(now - 3 * 3600_000).toISOString(), now),
+    ).toBe('3 小时前');
+
+    const yesterdayMorning = new Date(2026, 10, 24, 9, 15, 0);
+    expect(
+      formatRelativeTime(yesterdayMorning.toISOString(), now),
+    ).toMatch(/^昨天\s*09:15$/);
+
+    const fiveDaysAgo = new Date(2026, 10, 20, 12, 0, 0);
+    expect(formatRelativeTime(fiveDaysAgo.toISOString(), now)).toBe('5 天前');
+  });
+
+  it('humanizes network, gateway, merchant authorization errors, stock sync states, and memory tags', () => {
+    expect(humanizeErrorMessage('Failed to fetch')).toBe(
+      '网络连接波动或服务暂未就绪，请检查网络后点击重试。',
+    );
+    expect(humanizeErrorMessage('Bad Gateway', 502)).toBe(
+      '网络连接波动或服务暂未就绪，请检查网络后点击重试。',
+    );
+    expect(humanizeErrorMessage('Service unavailable', 503)).toBe(
+      '网络连接波动或服务暂未就绪，请检查网络后点击重试。',
+    );
+    expect(
+      humanizeErrorMessage('Merchant is not authorized for shop 10'),
+    ).toBe('当前账号暂未获得该门店的管理授权，请切换已授权门店或联系管理员分配权限。');
+
+    expect(stockSyncLabel('caught_up')).toBe('已与库存同步');
+    expect(stockSyncLabel('pending')).toBe('正在同步库存');
+    expect(stockSyncLabel('unavailable')).toBe('暂未获取到库存状态');
+    expect(stockSyncLabel('not_applicable')).toBe('无需回补库存');
+
+    expect(memoryTagLabel('allergy')).toBe('过敏禁忌');
+    expect(memoryTagLabel('safety')).toBe('强安全约束');
+    expect(memoryTagLabel('dietary')).toBe('饮食习惯');
+
+    expect(eventTypeLabel('proposal_created')).toBe('生成待确认提案');
+    expect(eventTypeLabel('degraded')).toBe('触发高峰自动降级');
+    expect(eventTypeLabel('tool_blocked')).toBe('业务工具调用拦截');
+    expect(eventTypeLabel('knowledge_cited')).toBe('引用知识库证据');
+
+    expect(timeOfDayContext(9).periodLabel).toBe('早茶与早餐');
+    expect(timeOfDayContext(12).periodLabel).toBe('午市干饭');
+    expect(timeOfDayContext(19).periodLabel).toBe('晚间聚餐');
   });
 
   it('stores, deduplicates, isolates per user, and clears recent runs in sessionStorage', () => {

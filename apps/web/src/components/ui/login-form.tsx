@@ -25,6 +25,7 @@ export function UnifiedLoginForm({
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
   const codeInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -37,15 +38,31 @@ export function UnifiedLoginForm({
   const trimmedCode = code.trim();
   const busy = sending || submitting;
 
+  function handlePhoneChange(nextPhone: string) {
+    setPhone(nextPhone);
+    if (nextPhone !== phone) {
+      setNotice('');
+      setError('');
+      if (cooldown > 0) setCooldown(0);
+    }
+  }
+
   async function handleSendCode() {
-    if (!trimmedPhone || sending || cooldown > 0) return;
+    if (!trimmedPhone || sending || cooldown > 0) {
+      if (!trimmedPhone) {
+        setError('请输入手机号或邮箱');
+        setShakeKey((k) => k + 1);
+        phoneInputRef.current?.focus();
+      }
+      return;
+    }
     setSending(true);
     setError('');
     setNotice('');
     try {
       await onSendCode(trimmedPhone);
       setCooldown(60);
-      setNotice('验证码已发送，请查收短信或邮件（本地联调可在服务端日志查看）。');
+      setNotice('验证码已发送，请查收短信或邮件。');
       codeInputRef.current?.focus();
     } catch (failure) {
       setError(
@@ -73,6 +90,8 @@ export function UnifiedLoginForm({
         ),
       );
       setShakeKey((k) => k + 1);
+      codeInputRef.current?.focus();
+      codeInputRef.current?.select();
     } finally {
       setSubmitting(false);
     }
@@ -80,7 +99,12 @@ export function UnifiedLoginForm({
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!trimmedPhone) return;
+    if (!trimmedPhone) {
+      setError('请输入手机号或邮箱');
+      setShakeKey((k) => k + 1);
+      phoneInputRef.current?.focus();
+      return;
+    }
     if (!trimmedCode) {
       if (cooldown === 0) {
         await handleSendCode();
@@ -95,17 +119,19 @@ export function UnifiedLoginForm({
   return (
     <div className="od-login-form-wrap">
       <form
+        noValidate
         onSubmit={(e) => void handleSubmit(e)}
         className={layout === 'inline' ? 'row' : 'od-login-stack'}
       >
         <label className={layout === 'inline' ? 'grow' : undefined}>
           手机号或邮箱
           <input
+            ref={phoneInputRef}
             autoFocus={autoFocus}
             aria-label="手机或邮箱"
             data-testid="login-account"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => handlePhoneChange(e.target.value)}
             autoComplete="username"
             placeholder="输入手机号或邮箱"
             required
@@ -139,8 +165,12 @@ export function UnifiedLoginForm({
             ref={codeInputRef}
             aria-label="验证码"
             data-testid="login-code"
+            inputMode="numeric"
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => {
+              setCode(e.target.value);
+              if (error) setError('');
+            }}
             autoComplete="one-time-code"
             placeholder="输入收到的验证码"
             maxLength={12}

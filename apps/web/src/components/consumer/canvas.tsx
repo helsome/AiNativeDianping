@@ -13,16 +13,18 @@ import {
 } from '@dianping/contracts';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 import { checkedResponse } from '../../lib/api';
 import {
   formatRemainingCountdown,
   humanizeErrorMessage,
   orderStatusLabel,
+  timeOfDayContext,
 } from '../../lib/labels';
 import { clearRecentRuns } from '../../lib/recent-runs';
 import { AppShell } from '../shell/app-shell';
+import { useRegisterCommands, type CommandItem } from '../ui/command-palette';
 import { UnifiedLoginForm } from '../ui/login-form';
 import {
   ModalSheet,
@@ -31,6 +33,7 @@ import {
   Spinner,
   smoothScrollIntoView,
   smoothScrollTo,
+  useEscapeLayer,
   usePresence,
   useSlidingIndicator,
 } from '../ui/motion';
@@ -69,27 +72,59 @@ export function javaData<T extends z.ZodType>(
   return result.data;
 }
 
+function handleHorizontalRovingKey(
+  event: React.KeyboardEvent<HTMLElement>,
+  container: HTMLElement | null,
+) {
+  if (!container) return;
+  const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+  if (!keys.includes(event.key)) return;
+  const buttons = Array.from(
+    container.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+  );
+  if (buttons.length === 0) return;
+  const currentIdx = buttons.findIndex((b) => b === document.activeElement);
+  let nextIdx = 0;
+  if (event.key === 'Home') nextIdx = 0;
+  else if (event.key === 'End') nextIdx = buttons.length - 1;
+  else if (event.key === 'ArrowRight')
+    nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % buttons.length;
+  else if (event.key === 'ArrowLeft')
+    nextIdx =
+      currentIdx < 0
+        ? buttons.length - 1
+        : (currentIdx - 1 + buttons.length) % buttons.length;
+  event.preventDefault();
+  buttons[nextIdx]?.focus();
+}
+
 export function ShopArt({
   shop,
+  scoreBadge,
 }: {
   shop: Pick<Shop, 'name' | 'images'>;
   index?: number;
+  scoreBadge?: string;
 }) {
   const source = shop.images.split(',')[0]?.trim();
   const allowed = source && /^https?:\/\//.test(source);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
   return (
     <div className="c-shop-art">
       {allowed && !failed ? (
-        <img
-          src={source}
-          alt={shop.name}
-          loading="lazy"
-          className={loaded ? 'is-loaded' : ''}
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
-        />
+        <>
+          {!loaded && <Skeleton className="c-art-skeleton" />}
+          <img
+            src={source}
+            alt={shop.name}
+            loading="lazy"
+            className={loaded ? 'is-loaded' : ''}
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+          />
+        </>
       ) : (
         <>
           <span className="c-art-monogram" aria-hidden="true">
@@ -97,6 +132,11 @@ export function ShopArt({
           </span>
           <small className="c-art-caption">{shop.name}</small>
         </>
+      )}
+      {scoreBadge && (
+        <span className="c-art-badge tabular" aria-hidden="true">
+          ★ {scoreBadge}
+        </span>
       )}
     </div>
   );
@@ -129,7 +169,16 @@ function VoucherList({
         店内好券 <span>限时发现</span>
       </h3>
       {query.isError && (
-        <p className="c-gap">{humanizeErrorMessage(query.error.message)}</p>
+        <div className="od-inline-alert is-error" role="alert">
+          <span>{humanizeErrorMessage(query.error.message)}</span>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void query.refetch()}
+          >
+            重新加载
+          </button>
+        </div>
       )}
       {query.isPending && (
         <div className="c-voucher-skeletons" aria-label="正在加载优惠券">
@@ -137,8 +186,10 @@ function VoucherList({
           <Skeleton style={{ height: 64 }} />
         </div>
       )}
-      {query.data?.length === 0 && (
-        <p className="meta">当前门店暂无可领取的优惠券。</p>
+      {!query.isPending && !query.isError && query.data?.length === 0 && (
+        <p className="meta">
+          当前门店暂无可领取的优惠券，可点击下方「排雷算券」让 AI 比对周边优惠。
+        </p>
       )}
       <div className="c-voucher-list">
         {query.data?.map((v) => {
@@ -172,7 +223,7 @@ function VoucherList({
               </div>
               <button
                 type="button"
-                aria-label={`预检${v.title}`}
+                aria-label={`查券与抢购${v.title}`}
                 data-testid={`buy-voucher-${v.id}`}
                 onClick={() => onBuy(v.id)}
               >
@@ -193,6 +244,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
   const [category, setCategory] = useState('');
   const [tab, setTab] = useState<'discover' | 'feed'>('discover');
   const [feedCursor, setFeedCursor] = useState({ lastId: 0, offset: 0 });
+  const [feedPageCount, setFeedPageCount] = useState(1);
   const [geo, setGeo] = useState<{ x: number; y: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [geoMessage, setGeoMessage] = useState('全城探索');
@@ -205,23 +257,29 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
   const [demo, setDemo] = useState(false);
   const [login, setLogin] = useState(false);
   const [accountSheet, setAccountSheet] = useState(false);
+  const [showAllAccountOrders, setShowAllAccountOrders] = useState(false);
+  const [accountResetEpoch, setAccountResetEpoch] = useState(0);
   const [ask, setAsk] = useState<Ask | null>(null);
   const client = useQueryClient();
   const [boundaryLocked, setBoundaryLocked] = useState(false);
   const [isNarrowViewport, setIsNarrowViewport] = useState(mobile);
   const mainRef = useRef<HTMLElement | null>(null);
+  const savedScrollTopRef = useRef<number | null>(null);
   const prevUserIdRef = useRef<string | null>(null);
   const selectedRef = useRef<HTMLElement | null>(null);
   const editorialRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const categoryBarRef = useRef<HTMLElement | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
+  const aiTriggerRef = useRef<HTMLButtonElement | null>(null);
   const pendingActionRef = useRef<
     | { type: 'ask'; ask: Omit<Ask, 'serial'> }
     | { type: 'tab'; tab: 'feed' }
     | null
   >(null);
-  const fabPresence = usePresence(!drawer && !mobile, 180);
+
+  const useMobileDock = mobile || isNarrowViewport;
+  const fabPresence = usePresence(!drawer && !useMobileDock, 180);
 
   const session = useQuery({
     queryKey: ['consumer-session'],
@@ -248,6 +306,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
 
   const shops = useQuery({
     queryKey: ['consumer-shops', search, category, geo],
+    placeholderData: (previous) => previous,
     queryFn: async () => {
       const params = new URLSearchParams({
         size: '20',
@@ -269,6 +328,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
   const blogs = useQuery({
     queryKey: ['consumer-blogs', tab, feedCursor, session.data?.id],
     enabled: tab !== 'feed' || !!session.data,
+    placeholderData: (previous) => previous,
     queryFn: async () => {
       if (tab === 'discover')
         return {
@@ -307,13 +367,13 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
     categoryBarRef,
     `${category}:${categories.data?.length ?? 0}`,
     'button.active',
-    'x',
+    'pill',
   );
   const tabIndicator = useSlidingIndicator(
     tabsRef,
     tab,
     'button[aria-pressed="true"]',
-    'x',
+    'pill',
   );
 
   // Debounced live search
@@ -343,7 +403,55 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
     }
   }, [drawer, mobile, isNarrowViewport]);
 
-  // Clear account-scoped AI drawer ask & recent runs if session expires or account changes
+  // Global keyboard shortcuts: / focuses search, ⌘J toggles AI drawer
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j') {
+        event.preventDefault();
+        setDrawer((prev) => !prev);
+        return;
+      }
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !login &&
+        !accountSheet
+      ) {
+        const target = event.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [login, accountSheet]);
+
+  function closeSelectedShop() {
+    setSelected(null);
+    const restoreTop = savedScrollTopRef.current;
+    savedScrollTopRef.current = null;
+    if (restoreTop !== null && mainRef.current) {
+      requestAnimationFrame(() => smoothScrollTo(mainRef.current, restoreTop));
+    }
+  }
+
+  useEscapeLayer(
+    Boolean(selected) && !drawer && !accountSheet && !login,
+    closeSelectedShop,
+  );
+
+  // Clear account-scoped state if session logs out or switches between authenticated users
   useEffect(() => {
     if (session.isPending) return;
     const currentId = session.data?.id ?? null;
@@ -352,21 +460,36 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
       clearRecentRuns(prevId);
       setAsk(null);
       setAccountSheet(false);
+      setAccountResetEpoch((n) => n + 1);
     }
     prevUserIdRef.current = currentId;
   }, [session.data?.id, session.isPending]);
 
-  // Preselect shop when returning from note via ?shopId=
+  // Preselect shop when returning from note via ?shopId= (with single-shop fetch fallback)
   useEffect(() => {
     const requestedShopId = new URLSearchParams(window.location.search).get(
       'shopId',
     );
-    if (!requestedShopId || !shops.data?.length) return;
-    const match = shops.data.find((item) => item.id === requestedShopId);
+    if (!requestedShopId) return;
+    const match = shops.data?.find((item) => item.id === requestedShopId);
     if (match) {
       setSelected(match);
+      return;
     }
-  }, [shops.data]);
+    if (shops.data && !selected) {
+      let cancelled = false;
+      void consumerJson(`shops/${encodeURIComponent(requestedShopId)}`)
+        .then((raw) => {
+          const single = javaData(shopSchema, raw);
+          if (!cancelled && single) setSelected(single);
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
+    return undefined;
+  }, [shops.data, selected]);
 
   function requestAi(
     input: string,
@@ -384,14 +507,48 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
 
   function selectShop(shop: Shop) {
     setSelected((prev) => {
-      const next = prev?.id === shop.id ? null : shop;
-      if (next) {
-        requestAnimationFrame(() =>
-          smoothScrollIntoView(selectedRef.current, 'nearest'),
-        );
+      if (prev?.id === shop.id) {
+        const restoreTop = savedScrollTopRef.current;
+        savedScrollTopRef.current = null;
+        if (restoreTop !== null && mainRef.current) {
+          requestAnimationFrame(() =>
+            smoothScrollTo(mainRef.current, restoreTop),
+          );
+        }
+        return null;
       }
-      return next;
+      if (!prev && mainRef.current) {
+        savedScrollTopRef.current = mainRef.current.scrollTop;
+      }
+      requestAnimationFrame(() =>
+        smoothScrollIntoView(selectedRef.current, 'nearest'),
+      );
+      return shop;
     });
+  }
+
+  function selectShopById(targetId: string) {
+    const existing = shops.data?.find((item) => item.id === targetId);
+    if (existing) {
+      setSelected(existing);
+      if (useMobileDock) setDrawer(false);
+      requestAnimationFrame(() =>
+        smoothScrollIntoView(selectedRef.current, 'start'),
+      );
+      return;
+    }
+    void consumerJson(`shops/${encodeURIComponent(targetId)}`)
+      .then((raw) => {
+        const fetched = javaData(shopSchema, raw);
+        if (fetched) {
+          setSelected(fetched);
+          if (useMobileDock) setDrawer(false);
+          requestAnimationFrame(() =>
+            smoothScrollIntoView(selectedRef.current, 'start'),
+          );
+        }
+      })
+      .catch(() => pushToast('未能定位该门店，请尝试刷新列表', 'warn'));
   }
 
   function logoutUser() {
@@ -400,25 +557,38 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
     setAsk(null);
     setDrawer(false);
     setAccountSheet(false);
+    setTab('discover');
+    client.setQueryData(['consumer-session'], null);
     void consumerJson('auth/logout', {})
       .then(async () => {
         clearRecentRuns(loggedOutId);
-        client.setQueryData(['consumer-session'], null);
         await Promise.all([
           client.invalidateQueries({ queryKey: ['consumer-session'] }),
           client.invalidateQueries({ queryKey: ['consumer-blogs', 'feed'] }),
         ]);
-        setTab('discover');
         pushToast('已安全退出登录', 'info');
       })
-      .catch(() => setLogin(true));
+      .catch(() => {
+        void client.invalidateQueries({ queryKey: ['consumer-session'] });
+        setLogin(true);
+      });
   }
 
   function locate() {
     if (geo) {
+      const prevGeo = geo;
+      const prevMsg = geoMessage;
       setGeo(null);
       setGeoMessage('全城探索');
-      pushToast('已切回全城探索', 'info');
+      pushToast('已切回全城探索', 'info', {
+        action: {
+          label: '撤销',
+          onClick: () => {
+            setGeo(prevGeo);
+            setGeoMessage(prevMsg);
+          },
+        },
+      });
       return;
     }
     if (!navigator.geolocation) {
@@ -457,6 +627,8 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
       openLoginModal({ type: 'tab', tab: 'feed' });
       return;
     }
+    setFeedCursor({ lastId: 0, offset: 0 });
+    setFeedPageCount(1);
     setTab('feed');
   }
 
@@ -477,6 +649,98 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
     }
   }
 
+  const dayCtx = timeOfDayContext();
+  const activeCategoryName =
+    categories.data?.find((c) => c.id === category)?.name ?? '';
+  const contextualPrompt = keyword.trim()
+    ? `帮我用随行 AI 找「${keyword.trim()}」`
+    : selected
+      ? `评估「${selected.name}」的口碑、避忌与最优优惠券`
+      : activeCategoryName
+        ? `找附近评分最高的「${activeCategoryName}」并比较优惠券`
+        : `试试随行 AI：${dayCtx.aiHint}`;
+  const contextualAskText = keyword.trim()
+    ? `帮我找附近符合「${keyword.trim()}」的好店`
+    : selected
+      ? `帮我评估${selected.name}的优惠券和探店口碑，比较是否值得去`
+      : activeCategoryName
+        ? `找附近1公里评分最高的${activeCategoryName}好店`
+        : dayCtx.aiHint;
+  const contextualScene = selected
+    ? 'dining.smart_plan'
+    : 'lbs.quick_find';
+
+  const consumerCommands = useMemo<CommandItem[]>(
+    () => [
+      {
+        id: 'consumer-toggle-drawer',
+        label: drawer ? '收起随行 AI 抽屉' : '打开随行 AI 抽屉',
+        hint: '多轮对话、算券排雷、拍菜单与记忆',
+        group: '当前页动作',
+        shortcut: '⌘J',
+        keywords: ['ai', 'drawer', '抽屉', '随行'],
+        onSelect: () => setDrawer((prev) => !prev),
+      },
+      {
+        id: 'consumer-focus-search',
+        label: '聚焦搜索门店与商圈',
+        group: '当前页动作',
+        shortcut: '/',
+        keywords: ['search', '搜索', '找店'],
+        onSelect: () => searchInputRef.current?.focus(),
+      },
+      {
+        id: 'consumer-locate',
+        label: geo ? '切回全城探索' : '启用当前位置 1km 优先',
+        group: '当前页动作',
+        keywords: ['geo', 'location', '定位', '附近'],
+        onSelect: locate,
+      },
+      {
+        id: 'ai-quick-find',
+        label: 'AI · 1km 极速找店',
+        group: '随行 AI',
+        keywords: ['找店', 'lbs', '火锅'],
+        onSelect: () =>
+          requestAi('找附近1公里评分最高的火锅店', 'lbs.quick_find'),
+      },
+      {
+        id: 'ai-mystery-box',
+        label: 'AI · 今天吃什么盲盒',
+        group: '随行 AI',
+        keywords: ['盲盒', '推荐'],
+        onSelect: () =>
+          requestAi('帮我推荐今天吃什么盲盒', 'dining.mystery_box'),
+      },
+      {
+        id: 'ai-itinerary',
+        label: 'AI · 半日探店动线规划',
+        group: '随行 AI',
+        keywords: ['动线', '行程', '约会', '聚餐'],
+        onSelect: () =>
+          requestAi(
+            '下午喝咖啡，晚上吃正餐，再去精酿，2人，总预算600元',
+            'dining.itinerary_plan',
+          ),
+      },
+      {
+        id: 'ai-checkin',
+        label: 'AI · 今日签到与连签统计',
+        group: '随行 AI',
+        keywords: ['签到', 'checkin'],
+        onSelect: () =>
+          requestAi('帮我今天签个到', 'growth.daily_checkin'),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [drawer, geo],
+  );
+  useRegisterCommands(consumerCommands);
+
+  const lockHint = boundaryLocked
+    ? '当前存在未完成的确认卡片或核对流程，请先在抽屉中处理后再操作'
+    : undefined;
+
   const railUserSlot = session.data ? (
     <div className="od-user-row">
       <button
@@ -484,7 +748,10 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
         className="ghost"
         data-testid="open-account"
         aria-label="查看我的账号与订单"
-        onClick={() => setAccountSheet(true)}
+        onClick={() => {
+          setShowAllAccountOrders(false);
+          setAccountSheet(true);
+        }}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -510,6 +777,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
         aria-label="退出登录"
         data-testid="logout"
         disabled={boundaryLocked}
+        title={lockHint}
         onClick={logoutUser}
       >
         退出
@@ -531,12 +799,14 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
     <button
       type="button"
       className="ghost"
-      aria-label="退出登录"
-      data-testid="logout"
-      disabled={boundaryLocked}
-      onClick={logoutUser}
+      aria-label="查看我的账号与订单"
+      data-testid="open-account"
+      onClick={() => {
+        setShowAllAccountOrders(false);
+        setAccountSheet(true);
+      }}
     >
-      {session.data.nickName} · 退出
+      {session.data.nickName}
     </button>
   ) : (
     <button
@@ -556,12 +826,17 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
       mobileMode={mobile}
       railExtra={
         <div className={styles.root}>
-          <label className={`od-switch-label c-demo ${demo ? 'active' : ''}`}>
-            <span>演示模式</span>
+          <label
+            className={`od-switch-label c-demo ${demo ? 'active' : ''} ${
+              boundaryLocked ? 'is-locked' : ''
+            }`}
+            title={lockHint ?? '本地演示模式使用样例数据推演，不触发真实写入'}
+          >
+            <span>本地演示</span>
             <input
               type="checkbox"
               className="od-sr-checkbox"
-              aria-label="Demo Mode 确定性回放"
+              aria-label="本地演示模式"
               data-testid="demo-toggle"
               disabled={boundaryLocked}
               checked={demo}
@@ -569,7 +844,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                 setDemo(e.target.checked);
                 pushToast(
                   e.target.checked
-                    ? '已开启演示模式，操作均为本地样例'
+                    ? '已开启本地演示模式，操作均为样例推演'
                     : '已切回真实服务模式',
                   'info',
                 );
@@ -588,12 +863,13 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
         <div className={styles.root}>
           <label
             className={`od-switch-label c-demo-inline ${demo ? 'active' : ''}`}
+            title={lockHint ?? '本地演示模式'}
           >
             <span>演示</span>
             <input
               type="checkbox"
               className="od-sr-checkbox"
-              aria-label="Demo Mode 确定性回放"
+              aria-label="本地演示模式"
               data-testid="demo-toggle"
               disabled={boundaryLocked}
               checked={demo}
@@ -601,7 +877,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                 setDemo(e.target.checked);
                 pushToast(
                   e.target.checked
-                    ? '已开启演示模式，操作均为本地样例'
+                    ? '已开启本地演示模式，操作均为样例推演'
                     : '已切回真实服务模式',
                   'info',
                 );
@@ -619,7 +895,9 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
       userSlot={mobile ? mobileUserSlot : railUserSlot}
     >
       <div
-        className={`${styles.root} c-shell ${mobile ? 'c-mobile' : ''} ${drawer ? 'c-with-ai' : ''}`}
+        className={`${styles.root} c-shell ${mobile ? 'c-mobile' : ''} ${
+          drawer ? 'c-with-ai' : ''
+        }`}
       >
         <div className="c-split">
           <main className="c-main" ref={mainRef}>
@@ -646,7 +924,9 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                   </button>
                 </div>
                 <p className="c-hero-sub">
-                  一家值得绕路的小店，一次刚刚好的相聚。
+                  {selected
+                    ? `正在浏览「${selected.name}」 · 可直接对比优惠券或让 AI 算单避忌`
+                    : `${dayCtx.periodLabel} · ${dayCtx.heroSubtitle}`}
                 </p>
                 <div className="c-search-surface">
                   <form
@@ -665,7 +945,18 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                       data-testid="shop-search"
                       value={keyword}
                       onChange={(e) => setKeyword(e.target.value)}
-                      placeholder="搜一家店、一个商圈，或今天的心情"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          if (keyword) {
+                            e.preventDefault();
+                            setKeyword('');
+                            setSearch('');
+                          } else {
+                            e.currentTarget.blur();
+                          }
+                        }
+                      }}
+                      placeholder="搜店名、商圈，或输入 / 聚焦查找"
                       maxLength={100}
                     />
                     {keyword && (
@@ -689,45 +980,46 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                       探索
                     </button>
                   </form>
-                  <button
-                    type="button"
-                    className="c-ai-prompt"
-                    aria-label="让 AI 帮我找店"
-                    data-testid="quick-find"
-                    onClick={() =>
-                      requestAi(
-                        '找附近1公里评分最高的火锅店',
-                        'lbs.quick_find',
-                      )
-                    }
-                  >
-                    <span>试试随行 AI：找 1 公里内评分最高的火锅店</span>
-                    <span aria-hidden="true">↗</span>
-                  </button>
-                  <div className="c-quick-links">
+                  <div className="c-hero-intent-bar">
                     <button
                       type="button"
-                      className="c-ctx-btn"
-                      data-testid="quick-mystery-box"
+                      className="c-ai-prompt"
+                      aria-label="让 AI 帮我找店"
+                      data-testid="quick-find"
                       onClick={() =>
-                        requestAi('帮我推荐今天吃什么盲盒', 'dining.mystery_box')
+                        requestAi(contextualAskText, contextualScene, {
+                          ...(selected ? { shopId: selected.id } : {}),
+                        })
                       }
                     >
-                      ✦ 今天吃什么盲盒
+                      <span>{contextualPrompt}</span>
+                      <span aria-hidden="true">↗</span>
                     </button>
-                    <button
-                      type="button"
-                      className="c-ctx-btn"
-                      data-testid="quick-itinerary"
-                      onClick={() =>
-                        requestAi(
-                          '下午喝咖啡，晚上吃正餐，再去精酿，2人，总预算600元',
-                          'dining.itinerary_plan',
-                        )
-                      }
-                    >
-                      ↝ 半日探店动线
-                    </button>
+                    <div className="c-quick-links">
+                      <button
+                        type="button"
+                        className="c-ctx-btn"
+                        data-testid="quick-mystery-box"
+                        onClick={() =>
+                          requestAi('帮我推荐今天吃什么盲盒', 'dining.mystery_box')
+                        }
+                      >
+                        ✦ 盲盒推荐
+                      </button>
+                      <button
+                        type="button"
+                        className="c-ctx-btn"
+                        data-testid="quick-itinerary"
+                        onClick={() =>
+                          requestAi(
+                            '下午喝咖啡，晚上吃正餐，再去精酿，2人，总预算600元',
+                            'dining.itinerary_plan',
+                          )
+                        }
+                      >
+                        ↝ 半日动线
+                      </button>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -735,6 +1027,9 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                 className="c-category"
                 aria-label="门店分类"
                 ref={categoryBarRef}
+                onKeyDown={(e) =>
+                  handleHorizontalRovingKey(e, categoryBarRef.current)
+                }
               >
                 <button
                   type="button"
@@ -742,10 +1037,23 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                   aria-label="全部分类"
                   data-testid="category-all"
                   onClick={() => {
+                    const prevCat = category;
+                    const prevGeo = geo;
+                    const prevMsg = geoMessage;
                     setCategory('');
                     if (geo) {
                       setGeo(null);
                       setGeoMessage('全城探索');
+                      pushToast('已切回全部分类与全城探索', 'info', {
+                        action: {
+                          label: '撤销',
+                          onClick: () => {
+                            setCategory(prevCat);
+                            setGeo(prevGeo);
+                            setGeoMessage(prevMsg);
+                          },
+                        },
+                      });
                     }
                   }}
                 >
@@ -754,6 +1062,13 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                   </span>
                   <span>全部好店</span>
                 </button>
+                {categories.isPending && (
+                  <>
+                    <Skeleton className="c-cat-skeleton" />
+                    <Skeleton className="c-cat-skeleton" />
+                    <Skeleton className="c-cat-skeleton" />
+                  </>
+                )}
                 {categories.data?.map((type) => (
                   <button
                     type="button"
@@ -776,7 +1091,15 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                 />
               </section>
               <div className="c-section-head">
-                <h2>{geo && category ? '方圆一公里' : '附近，值得一去'}</h2>
+                <div className="c-section-head-left">
+                  <h2>{geo && category ? '方圆一公里' : '附近，值得一去'}</h2>
+                  {shops.isFetching && !shops.isPending && (
+                    <span className="c-refresh-pill">
+                      <Spinner size={11} />
+                      <span>刷新中</span>
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   className="c-text-btn"
@@ -824,7 +1147,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                           type="button"
                           className="ghost"
                           aria-label="收起门店详情"
-                          onClick={() => setSelected(null)}
+                          onClick={closeSelectedShop}
                         >
                           ✕
                         </button>
@@ -832,7 +1155,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                       <VoucherList
                         shopId={shownShop.id}
                         onBuy={(id) =>
-                          requestAi('预检这张秒杀券', 'seckill.guarded_buy', {
+                          requestAi('帮我核验这张优惠券能否购买', 'seckill.guarded_buy', {
                             shopId: shownShop.id,
                             voucherId: id,
                           })
@@ -939,12 +1262,18 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                       aria-label={`查看${shop.name}`}
                       onClick={() => selectShop(shop)}
                     >
-                      <ShopArt shop={shop} index={i} />
+                      <ShopArt
+                        shop={shop}
+                        index={i}
+                        scoreBadge={(shop.score / 10).toFixed(1)}
+                      />
                       <div className="c-shop-body">
                         <small>
                           <span>{shop.area ?? '附近'}</span>
                           <span className="tabular">
-                            ★ {(shop.score / 10).toFixed(1)}
+                            {shop.distance == null
+                              ? '距离待核实'
+                              : `${Math.round(shop.distance)}m`}
                           </span>
                         </small>
                         <h3>{shop.name}</h3>
@@ -955,12 +1284,10 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                               ? '价格待确认'
                               : `¥${shop.avgPrice} / 人`}
                           </span>
-                          <span>
+                          <span className="c-shop-cta">
                             {selected?.id === shop.id
                               ? '已展开 · 点击收起'
-                              : shop.distance == null
-                                ? '查看优惠 →'
-                                : `${Math.round(shop.distance)}m`}
+                              : '查看优惠 →'}
                           </span>
                         </footer>
                       </div>
@@ -968,32 +1295,83 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                   ))}
                 </div>
               )}
-              {shops.data?.length === 0 && (
+              {!shops.isPending && shops.data?.length === 0 && (
                 <div className="c-empty-inline">
-                  <p className="muted">
-                    当前条件没有找到门店，试试清空关键词或切换其他分类。
-                  </p>
-                  {(search || category || geo) && (
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={() => {
-                        setKeyword('');
-                        setSearch('');
-                        setCategory('');
-                        setGeo(null);
-                        setGeoMessage('全城探索');
-                      }}
-                    >
-                      重置筛选条件
-                    </button>
-                  )}
+                  <div>
+                    <p className="muted" style={{ margin: 0 }}>
+                      {search
+                        ? `附近目录暂未直接匹配「${search}」，试试让随行 AI 语义找店或清空筛选。`
+                        : '当前条件没有找到门店，试试切换分类或重设定位。'}
+                    </p>
+                  </div>
+                  <div className="c-quick-links">
+                    {search && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          requestAi(
+                            `帮我找附近符合「${search}」的门店与优惠`,
+                            'lbs.quick_find',
+                          )
+                        }
+                      >
+                        让 AI 帮我找「{search}」↗
+                      </button>
+                    )}
+                    {(search || category || geo) && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => {
+                          const prev = {
+                            keyword,
+                            search,
+                            category,
+                            geo,
+                            geoMessage,
+                          };
+                          setKeyword('');
+                          setSearch('');
+                          setCategory('');
+                          setGeo(null);
+                          setGeoMessage('全城探索');
+                          pushToast('已重置门店筛选条件', 'info', {
+                            action: {
+                              label: '撤销',
+                              onClick: () => {
+                                setKeyword(prev.keyword);
+                                setSearch(prev.search);
+                                setCategory(prev.category);
+                                setGeo(prev.geo);
+                                setGeoMessage(prev.geoMessage);
+                              },
+                            },
+                          });
+                        }}
+                      >
+                        重置筛选条件
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
               <section className="c-editorial" ref={editorialRef}>
                 <div className="c-section-head">
-                  <h2>把日子，过成喜欢的样子</h2>
-                  <div className="c-tabs" ref={tabsRef}>
+                  <div className="c-section-head-left">
+                    <h2>把日子，过成喜欢的样子</h2>
+                    {blogs.isFetching && !blogs.isPending && (
+                      <span className="c-refresh-pill">
+                        <Spinner size={11} />
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    className="c-tabs"
+                    ref={tabsRef}
+                    onKeyDown={(e) =>
+                      handleHorizontalRovingKey(e, tabsRef.current)
+                    }
+                  >
                     <button
                       type="button"
                       aria-label="热门探店"
@@ -1020,9 +1398,18 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                   </div>
                 </div>
                 {blogs.isError && (
-                  <p className="c-gap">
-                    {humanizeErrorMessage(blogs.error.message)}
-                  </p>
+                  <div className="c-gap" role="alert">
+                    <p style={{ margin: '0 0 8px' }}>
+                      {humanizeErrorMessage(blogs.error.message)}
+                    </p>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => void blogs.refetch()}
+                    >
+                      重新加载
+                    </button>
+                  </div>
                 )}
                 {blogs.isPending ? (
                   <div className="c-blog-grid" aria-label="正在加载探店笔记">
@@ -1060,26 +1447,54 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                     ))}
                   </div>
                 )}
-                {blogs.data?.list.length === 0 && (
-                  <p className="muted">
-                    暂时没有动态。关注更多博主，再回来看看。
-                  </p>
+                {!blogs.isPending && blogs.data?.list.length === 0 && (
+                  <div className="c-empty-inline">
+                    <p className="muted" style={{ margin: 0 }}>
+                      {tab === 'feed'
+                        ? '关注的人暂时没有新动态，可以先回热门探店看看。'
+                        : '暂无探店笔记。'}
+                    </p>
+                    {tab === 'feed' && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => setTab('discover')}
+                      >
+                        切回发现 →
+                      </button>
+                    )}
+                  </div>
                 )}
                 {tab === 'feed' && !!blogs.data?.list.length && (
-                  <button
-                    type="button"
-                    className="secondary c-feed-more"
-                    aria-label="加载更多关注动态"
-                    data-testid="feed-next"
-                    onClick={() =>
-                      setFeedCursor({
-                        lastId: blogs.data.minTime,
-                        offset: blogs.data.offset,
-                      })
-                    }
-                  >
-                    下一页关注动态 →
-                  </button>
+                  <div className="c-actions" style={{ marginTop: 16 }}>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-label="加载更多关注动态"
+                      data-testid="feed-next"
+                      onClick={() => {
+                        setFeedPageCount((n) => n + 1);
+                        setFeedCursor({
+                          lastId: blogs.data.minTime,
+                          offset: blogs.data.offset,
+                        });
+                      }}
+                    >
+                      下一页关注动态（第 {feedPageCount} 页）→
+                    </button>
+                    {feedPageCount > 1 && (
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={() => {
+                          setFeedPageCount(1);
+                          setFeedCursor({ lastId: 0, offset: 0 });
+                        }}
+                      >
+                        回到最新
+                      </button>
+                    )}
+                  </div>
                 )}
               </section>
               <footer className="c-bottom">
@@ -1089,8 +1504,17 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
             </div>
           </main>
           <AiDrawer
-            key={session.data?.id ?? 'anonymous'}
+            key={accountResetEpoch}
             userId={session.data?.id}
+            geo={geo}
+            geoLabel={geoMessage}
+            shopsList={shops.data?.map((s) => ({
+              id: s.id,
+              name: s.name,
+              area: s.area,
+            }))}
+            onSelectShopById={selectShopById}
+            returnFocusRef={aiTriggerRef}
             onBoundary={setBoundaryLocked}
             open={drawer}
             onClose={() => setDrawer(false)}
@@ -1108,6 +1532,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
         </div>
         {fabPresence.mounted && (
           <button
+            ref={aiTriggerRef}
             type="button"
             className="c-ai-fab"
             data-state={fabPresence.state}
@@ -1118,7 +1543,7 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
             随行 AI
           </button>
         )}
-        {mobile && !drawer && (
+        {useMobileDock && !drawer && (
           <nav className="c-mobile-nav" aria-label="移动端导航">
             <button
               type="button"
@@ -1126,10 +1551,11 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
               aria-label="移动端发现"
               onClick={() => {
                 setTab('discover');
-                smoothScrollTo(window, 0);
+                smoothScrollTo(mainRef.current, 0);
               }}
             >
-              发现
+              <span aria-hidden="true">✦</span>
+              <span>发现</span>
             </button>
             <button
               type="button"
@@ -1144,25 +1570,33 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                 }
               }}
             >
-              关注
+              <span aria-hidden="true">≋</span>
+              <span>关注</span>
             </button>
             <button
+              ref={aiTriggerRef}
               type="button"
               aria-label="移动端 AI"
               data-testid="open-ai"
               onClick={() => setDrawer(true)}
             >
-              随行 AI
+              <span aria-hidden="true">✳</span>
+              <span>随行 AI</span>
             </button>
             <button
               type="button"
               aria-label="我的账号"
               onClick={() => {
-                if (session.data) setAccountSheet(true);
-                else openLoginModal();
+                if (session.data) {
+                  setShowAllAccountOrders(false);
+                  setAccountSheet(true);
+                } else {
+                  openLoginModal();
+                }
               }}
             >
-              我的
+              <span aria-hidden="true">☺</span>
+              <span>我的</span>
             </button>
           </nav>
         )}
@@ -1192,97 +1626,135 @@ export function ConsumerCanvas({ mobile = false }: { mobile?: boolean }) {
                 </Link>
               </div>
               <section className="c-account-orders" aria-label="我的优惠券订单">
-                <h3>我的优惠券订单</h3>
+                <h3>
+                  我的优惠券订单
+                  {orders.data && orders.data.length > 0
+                    ? `（共 ${orders.data.length} 笔）`
+                    : ''}
+                </h3>
                 {orders.isPending ? (
-                  <p className="muted">正在加载订单…</p>
+                  <div className="c-account-orders" aria-label="正在加载订单">
+                    <Skeleton style={{ height: 42 }} />
+                    <Skeleton style={{ height: 42 }} />
+                  </div>
                 ) : orders.error ? (
-                  <p className="c-gap">
-                    {humanizeErrorMessage(orders.error.message)}
-                  </p>
+                  <div className="od-inline-alert is-error" role="alert">
+                    <span>{humanizeErrorMessage(orders.error.message)}</span>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => void orders.refetch()}
+                    >
+                      重试
+                    </button>
+                  </div>
                 ) : (orders.data?.length ?? 0) === 0 ? (
-                  <p className="muted">暂无优惠券订单。</p>
+                  <p className="muted">
+                    暂无优惠券订单。点选门店卡片中的优惠券即可先核验后抢购。
+                  </p>
                 ) : (
-                  orders.data!.slice(0, 10).map((order) => (
-                    <article className="c-order-row" key={order.id}>
-                      <div className="c-order-meta">
-                        <strong className="tabular">
-                          订单 #{order.id} · 券 #{order.voucherId}
-                        </strong>
-                        <small>{orderStatusLabel(order.status)}</small>
-                      </div>
-                      <div className="c-order-actions">
-                        {[1, 2].includes(order.status) && (
-                          <>
-                            <button
-                              type="button"
-                              className="c-ctx-btn"
-                              onClick={() => {
-                                setAccountSheet(false);
-                                requestAi(
-                                  `帮我核销订单 #${order.id}`,
-                                  'seckill.order_redeem',
-                                  { orderId: order.id },
-                                );
-                              }}
-                            >
-                              核销
-                            </button>
-                            <button
-                              type="button"
-                              className="c-ctx-btn"
-                              onClick={() => {
-                                setAccountSheet(false);
-                                requestAi(
-                                  `申请退券订单 #${order.id}`,
-                                  'seckill.order_refund',
-                                  { orderId: order.id },
-                                );
-                              }}
-                            >
-                              退款
-                            </button>
-                          </>
-                        )}
-                        <button
-                          type="button"
-                          className="c-ctx-btn"
-                          onClick={() => {
-                            setAccountSheet(false);
-                            requestAi(
-                              `查询订单 #${order.id} 并对账`,
-                              'support.order_action_reconcile',
-                              { orderId: order.id },
-                            );
-                          }}
-                        >
-                          对账
-                        </button>
-                        {order.status === 3 && selected && (
+                  <>
+                    {(showAllAccountOrders
+                      ? orders.data!
+                      : orders.data!.slice(0, 10)
+                    ).map((order) => (
+                      <article className="c-order-row" key={order.id}>
+                        <div className="c-order-meta">
+                          <strong className="tabular">
+                            订单 #{order.id} · 券 #{order.voucherId}
+                          </strong>
+                          <small>{orderStatusLabel(order.status)}</small>
+                        </div>
+                        <div className="c-order-actions">
+                          {[1, 2].includes(order.status) && (
+                            <>
+                              <button
+                                type="button"
+                                className="c-ctx-btn"
+                                onClick={() => {
+                                  setAccountSheet(false);
+                                  requestAi(
+                                    `帮我核销订单 #${order.id}`,
+                                    'seckill.order_redeem',
+                                    { orderId: order.id },
+                                  );
+                                }}
+                              >
+                                核销
+                              </button>
+                              <button
+                                type="button"
+                                className="c-ctx-btn"
+                                onClick={() => {
+                                  setAccountSheet(false);
+                                  requestAi(
+                                    `申请退券订单 #${order.id}`,
+                                    'seckill.order_refund',
+                                    { orderId: order.id },
+                                  );
+                                }}
+                              >
+                                退款
+                              </button>
+                            </>
+                          )}
                           <button
                             type="button"
                             className="c-ctx-btn"
                             onClick={() => {
                               setAccountSheet(false);
                               requestAi(
-                                '根据已核销订单帮我写探店笔记',
-                                'ugc.review_copilot',
-                                { orderId: order.id, shopId: selected.id },
+                                `查询订单 #${order.id} 并对账`,
+                                'support.order_action_reconcile',
+                                { orderId: order.id },
                               );
                             }}
                           >
-                            写探店
+                            对账
                           </button>
-                        )}
-                      </div>
-                    </article>
-                  ))
+                          {order.status === 3 && selected && (
+                            <button
+                              type="button"
+                              className="c-ctx-btn"
+                              onClick={() => {
+                                setAccountSheet(false);
+                                requestAi(
+                                  '根据已核销订单帮我写探店笔记',
+                                  'ugc.review_copilot',
+                                  { orderId: order.id, shopId: selected.id },
+                                );
+                              }}
+                            >
+                              写探店
+                            </button>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                    {orders.data!.length > 10 && (
+                      <button
+                        type="button"
+                        className="ghost"
+                        style={{ alignSelf: 'center', fontSize: 12 }}
+                        onClick={() =>
+                          setShowAllAccountOrders((prev) => !prev)
+                        }
+                      >
+                        {showAllAccountOrders
+                          ? '收起部分订单 ▴'
+                          : `展开全部 ${orders.data!.length} 笔订单 ▾`}
+                      </button>
+                    )}
+                  </>
                 )}
               </section>
               <div className="c-actions">
                 <button
                   type="button"
                   className="secondary"
+                  data-testid={useMobileDock ? 'logout' : 'account-logout'}
                   disabled={boundaryLocked}
+                  title={lockHint}
                   onClick={logoutUser}
                 >
                   退出登录

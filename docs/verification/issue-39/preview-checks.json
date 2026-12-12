@@ -1,0 +1,73 @@
+{
+  "checkedAt": "2026-12-12T07:25:59Z",
+  "mode": "Local Docker stack, reused services and volumes, deterministic model responses",
+  "webImage": "sha256:bce7b5662652e83406286a36612c93fe6bff864ba2d7480e5a526a951b901a97",
+  "webSourceSha256": "8c434b3a621166fa2cabe5a9e375c8e8b9a992b6015f9853a449ab5d53f33e9d",
+  "doctor": {
+    "ai-service": "healthy",
+    "dianping-java": "healthy",
+    "mysql": "healthy",
+    "postgres": "healthy",
+    "rabbitmq": "healthy",
+    "redis": "healthy",
+    "web": "healthy"
+  },
+  "liveWeb": {
+    "finishedAt": "2026-12-12T07:18:34.939Z",
+    "checkpointsTotal": 11,
+    "checkpointsPassed": 11,
+    "assertionsTotal": 10,
+    "assertionsPassed": 10,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "hydrationErrorCount": 0
+  },
+  "staticDemo": {
+    "finishedAt": "2026-12-12T07:18:48.873Z",
+    "checkpointsTotal": 16,
+    "checkpointsPassed": 16,
+    "assertionsTotal": 29,
+    "assertionsPassed": 29,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0
+  },
+  "selectedRuns": [
+    {
+      "id": "8b130377-6e4b-45f0-963a-f5cabad40460",
+      "scene_id": "merchant.ops_workbench",
+      "status": "awaiting_confirmation",
+      "error_code": null
+    },
+    {
+      "id": "385e50fc-feed-4434-988a-5fc9ee315e4f",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "error_code": null
+    },
+    {
+      "id": "7b0d0cf0-c21c-44f4-a954-68c3a377b552",
+      "scene_id": "lbs.quick_find",
+      "status": "completed",
+      "error_code": null
+    },
+    {
+      "id": "91ed1a02-f9d8-4190-b415-3111b1f6bfd9",
+      "scene_id": "merchant.campaign_retro",
+      "status": "completed",
+      "error_code": null
+    },
+    {
+      "id": "49f4db4b-dacb-46d8-8660-95c9630cd16e",
+      "scene_id": "seckill.guarded_buy",
+      "status": "failed",
+      "error_code": "proposal_idempotency_conflict"
+    },
+    {
+      "id": "98304c23-8c9a-4d57-8510-390fc3f5caab",
+      "scene_id": "seckill.guarded_buy",
+      "status": "cancelled",
+      "error_code": "hitl_rejected"
+    }
+  ],
+  "scope": "Screenshot and UX checks only. No purchase or campaign approval. A repeated voucher proposal after rejection returned proposal_idempotency_conflict. A separate seeded user declined the voucher in the screenshot."
+}

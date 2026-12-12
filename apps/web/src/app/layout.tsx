@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { WebProviders } from '../components/xray/providers';
 import './globals.css';
@@ -6,6 +6,12 @@ import './globals.css';
 export const metadata: Metadata = {
   title: '附近 · AI 本地生活助手',
   description: '附近好店发现、随行 AI 排雷算券、商家四角色诊断与运行透视台',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 const themeInitScript =

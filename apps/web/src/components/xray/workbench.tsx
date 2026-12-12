@@ -6,7 +6,7 @@ import {
   type XRayTraceSummary,
 } from '@dianping/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   api,
   degradationSchema,
@@ -20,6 +20,8 @@ import {
   eventTypeLabel,
   formatRelativeTime,
   humanizeErrorMessage,
+  isRetryableError,
+  proposalStatusMeta,
   runStatusMeta,
   sceneLabel,
   strategyLabel,
@@ -28,10 +30,12 @@ import {
 import {
   clearRecentRuns,
   loadRecentRuns,
+  restoreRecentRuns,
   type RecentRunEntry,
 } from '../../lib/recent-runs';
 import { followRun } from '../../lib/sse';
 import { formatDisplayTime } from '../consumer/format';
+import { useRegisterCommands, type CommandItem } from '../ui/command-palette';
 import {
   CopyButton,
   Skeleton,
@@ -42,9 +46,83 @@ import {
 import { useToast } from '../ui/toast';
 import { RouteComparison } from './comparison';
 
+type TimelineFilterKey =
+  | 'all'
+  | 'tools'
+  | 'routing'
+  | 'outcomes'
+  | 'anomalies';
+
+const TIMELINE_FILTERS: Array<{ key: TimelineFilterKey; label: string }> = [
+  { key: 'all', label: '全部' },
+  { key: 'tools', label: '工具' },
+  { key: 'routing', label: '路由' },
+  { key: 'outcomes', label: '提案与结果' },
+  { key: 'anomalies', label: '异常' },
+];
+
+function classifyEvent(event: AiStreamEvent): TimelineFilterKey[] {
+  switch (event.eventType) {
+    case 'tool_called':
+    case 'tool.started':
+    case 'tool.completed':
+      return ['tools'];
+    case 'tool_blocked':
+      return ['tools', 'anomalies'];
+    case 'route_decided':
+    case 'turn_started':
+    case 'memory_recalled':
+    case 'knowledge_cited':
+      return ['routing'];
+    case 'proposal_created':
+    case 'proposal.created':
+    case 'result_submitted':
+    case 'run.completed':
+    case 'run_finished':
+      return ['outcomes'];
+    case 'run.failed':
+    case 'degraded':
+      return ['anomalies'];
+    default:
+      return [];
+  }
+}
+
+function formatRunDuration(
+  startedAt: string,
+  completedAt?: string | null,
+): string {
+  if (!completedAt) return '进行中';
+  const startMs = Date.parse(startedAt);
+  const endMs = Date.parse(completedAt);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
+    return '已结束';
+  }
+  const diffMs = endMs - startMs;
+  if (diffMs < 1000) return `${diffMs} ms`;
+  if (diffMs < 60_000) return `${(diffMs / 1000).toFixed(1)} s`;
+  const mins = Math.floor(diffMs / 60_000);
+  const secs = Math.round((diffMs % 60_000) / 1000);
+  return `${mins} 分 ${secs} 秒`;
+}
+
+function syncRunIdInUrl(nextRunId: string) {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (nextRunId) url.searchParams.set('runId', nextRunId);
+  else url.searchParams.delete('runId');
+  window.history.replaceState(null, '', url.toString());
+}
+
 function Summary({ trace }: { trace: XRayTraceSummary }) {
   const { pushToast } = useToast();
   const statusMeta = runStatusMeta(trace.status);
+  const hashes = trace.knowledgeVersionHashes ?? [];
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/xray?runId=${encodeURIComponent(trace.runId)}`
+      : `/xray?runId=${encodeURIComponent(trace.runId)}`;
+
   return (
     <aside
       className="od-trace-aside"
@@ -63,6 +141,11 @@ function Summary({ trace }: { trace: XRayTraceSummary }) {
             label="复制"
             onCopied={() => pushToast('已复制运行编号', 'success')}
           />
+          <CopyButton
+            value={shareUrl}
+            label="复制分享链接"
+            onCopied={() => pushToast('已复制透视分享链接', 'success')}
+          />
         </dd>
         <dt>场景</dt>
         <dd title={trace.sceneId}>{sceneLabel(trace.sceneId)}</dd>
@@ -80,24 +163,12 @@ function Summary({ trace }: { trace: XRayTraceSummary }) {
         </dd>
         <dt>路由依据</dt>
         <dd>{trace.routeReason}</dd>
-        <dt>回合 / 工具调用</dt>
-        <dd className="tabular">
-          {trace.turnCount} / {trace.toolCallCount}
-        </dd>
-        <dt>输入 / 输出 Token</dt>
-        <dd className="tabular">
-          {trace.inputTokens} / {trace.outputTokens}
-        </dd>
-        <dt>累计成本</dt>
-        <dd className="tabular">USD {trace.totalCostUsd.toFixed(6)}</dd>
-        <dt>本次降级</dt>
+        <dt>降级说明</dt>
         <dd>
           {trace.degraded
             ? `已降级 · ${degradationReasonLabel(trace.degradationReason)}`
-            : '未降级'}
+            : '正常未降级'}
         </dd>
-        <dt>偏好记忆命中</dt>
-        <dd className="tabular">{trace.memoryHitCount ?? '未提供'}</dd>
         <dt>开始时间</dt>
         <dd className="tabular" title={trace.startedAt}>
           {formatDisplayTime(trace.startedAt)}
@@ -118,37 +189,49 @@ function Summary({ trace }: { trace: XRayTraceSummary }) {
           )}
         </dd>
       </dl>
-      <h3 style={{ marginTop: 24, marginBottom: 8 }}>知识库版本证据</h3>
-      {trace.knowledgeVersionHashes?.length ? (
-        <ul className="od-list-plain">
-          {trace.knowledgeVersionHashes.map((hash) => (
-            <li
-              key={hash}
-              className="row-center"
-              style={{ justifyContent: 'space-between', marginBottom: 6 }}
-            >
-              <code>{hash}</code>
-              <CopyButton
-                value={hash}
-                label="复制"
-                onCopied={() => pushToast('已复制版本哈希', 'success')}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="muted">
-          本次未返回知识版本引用（不能据此推定已排除风险或缺口）。
-        </p>
-      )}
+      <div style={{ marginTop: 20 }}>
+        {hashes.length > 0 ? (
+          <SmoothDisclosure
+            ariaLabel="展开知识库版本证据"
+            summary={<span>知识库版本证据（{hashes.length} 条）</span>}
+          >
+            <ul className="od-list-plain" style={{ paddingLeft: 0, listStyle: 'none' }}>
+              {hashes.map((hash) => (
+                <li
+                  key={hash}
+                  className="row-center"
+                  style={{ justifyContent: 'space-between', marginBottom: 6 }}
+                >
+                  <code>{hash}</code>
+                  <CopyButton
+                    value={hash}
+                    label="复制"
+                    onCopied={() => pushToast('已复制版本哈希', 'success')}
+                  />
+                </li>
+              ))}
+            </ul>
+          </SmoothDisclosure>
+        ) : (
+          <p className="muted" style={{ margin: 0 }}>
+            本次未返回知识版本引用（不能据此推定已排除风险或缺口）。
+          </p>
+        )}
+      </div>
       <p className="meta" style={{ marginTop: 12, marginBottom: 0 }}>
-        当前摘要包含路由、耗时、成本与知识版本证据；更多细节可在左侧事件时间轴展开查看。
+        点击左侧事件时间轴中的“查看详情”可核对工具真实入参与原始返回值。
       </p>
     </aside>
   );
 }
 
-function RunInspection({ runId }: { runId: string }) {
+function RunInspection({
+  runId,
+  onClearRun,
+}: {
+  runId: string;
+  onClearRun: () => void;
+}) {
   const queryClient = useQueryClient();
   const [events, setEvents] = useState<AiStreamEvent[]>([]);
   const [liveIds, setLiveIds] = useState<Set<string>>(() => new Set());
@@ -156,6 +239,9 @@ function RunInspection({ runId }: { runId: string }) {
   const [streamError, setStreamError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [watching, setWatching] = useState(true);
+  const [filterKey, setFilterKey] = useState<TimelineFilterKey>('all');
+  const [expandedAll, setExpandedAll] = useState(false);
+  const [expandEpoch, setExpandEpoch] = useState(0);
   const hydratedRef = useRef(false);
 
   const summary = useQuery({
@@ -206,7 +292,34 @@ function RunInspection({ runId }: { runId: string }) {
     return () => abort.abort();
   }, [runId, authorized, queryClient, attempt, watching]);
 
+  const filterCounts = useMemo(() => {
+    const counts: Record<TimelineFilterKey, number> = {
+      all: events.length,
+      tools: 0,
+      routing: 0,
+      outcomes: 0,
+      anomalies: 0,
+    };
+    for (const event of events) {
+      for (const bucket of classifyEvent(event)) {
+        counts[bucket] += 1;
+      }
+    }
+    return counts;
+  }, [events]);
+
+  const filteredEvents = useMemo(() => {
+    if (filterKey === 'all') return events;
+    return events.filter((event) => classifyEvent(event).includes(filterKey));
+  }, [events, filterKey]);
+
   const statusMeta = summary.data ? runStatusMeta(summary.data.status) : null;
+  const isInitialConnecting =
+    authorized &&
+    watching &&
+    !streamError &&
+    events.length === 0 &&
+    (connection === '等待连接' || connection === '正在连接事件流…');
 
   return (
     <>
@@ -223,16 +336,27 @@ function RunInspection({ runId }: { runId: string }) {
       )}
       {summary.error && (
         <section className="od-section">
-          <p role="alert" className="error">
-            {humanizeErrorMessage(summary.error.message)}
-          </p>
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => summary.refetch()}
-          >
-            重试读取
-          </button>
+          <div className="od-inline-alert is-error" role="alert">
+            <span>{humanizeErrorMessage(summary.error.message)}</span>
+            <div className="row-center">
+              {isRetryableError(summary.error) && (
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => void summary.refetch()}
+                >
+                  重试读取
+                </button>
+              )}
+              <button
+                type="button"
+                className="ghost"
+                onClick={onClearRun}
+              >
+                返回选择其他记录
+              </button>
+            </div>
+          </div>
         </section>
       )}
       {summary.data && statusMeta && (
@@ -248,12 +372,16 @@ function RunInspection({ runId }: { runId: string }) {
               </div>
             </div>
             <div className="od-metric-cell">
-              <div className="od-metric-label">回合 / 工具调用</div>
+              <div className="od-metric-label">总耗时与调度</div>
               <div className="od-metric-val">
-                {summary.data.turnCount} / {summary.data.toolCallCount}
+                {formatRunDuration(
+                  summary.data.startedAt,
+                  summary.data.completedAt,
+                )}
               </div>
               <div className="od-metric-sub">
-                已捕获 {events.length} 条持久化事件
+                {summary.data.turnCount} 回合 / {summary.data.toolCallCount} 次工具 ·{' '}
+                {events.length} 事件
               </div>
             </div>
             <div className="od-metric-cell">
@@ -266,12 +394,12 @@ function RunInspection({ runId }: { runId: string }) {
               </div>
             </div>
             <div className="od-metric-cell">
-              <div className="od-metric-label">降级 / 偏好命中</div>
+              <div className="od-metric-label">降级 / 偏好记忆命中</div>
               <div className="od-metric-val">
                 {summary.data.degraded ? '已降级' : '未降级'}
               </div>
               <div className="od-metric-sub">
-                命中 {summary.data.memoryHitCount ?? '未提供'}
+                偏好命中 {summary.data.memoryHitCount ?? '未提供'}
               </div>
             </div>
           </div>
@@ -286,6 +414,18 @@ function RunInspection({ runId }: { runId: string }) {
                   </p>
                 </div>
                 <div className="row-center">
+                  {filteredEvents.length > 0 && (
+                    <button
+                      type="button"
+                      className="ghost"
+                      onClick={() => {
+                        setExpandedAll((prev) => !prev);
+                        setExpandEpoch((n) => n + 1);
+                      }}
+                    >
+                      {expandedAll ? '收起全部详情' : '展开全部详情'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="outline"
@@ -316,6 +456,26 @@ function RunInspection({ runId }: { runId: string }) {
                   </button>
                 </div>
               </div>
+
+              {events.length > 0 && (
+                <div
+                  className="od-filter-row"
+                  aria-label="筛选时间轴事件"
+                  style={{ marginBottom: 12 }}
+                >
+                  {TIMELINE_FILTERS.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`od-filter-chip ${filterKey === item.key ? 'is-active' : ''}`}
+                      onClick={() => setFilterKey(item.key)}
+                    >
+                      {item.label} ({filterCounts[item.key]})
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {streamError && (
                 <p role="alert" className="error">
                   {streamError}
@@ -324,13 +484,32 @@ function RunInspection({ runId }: { runId: string }) {
               <p className="meta">
                 最多保留最近 500 条事件；断线时自动从最后确认位置续传。
               </p>
-              {!events.length ? (
+              {isInitialConnecting ? (
+                <div className="od-form-stack" aria-label="正在载入执行事件">
+                  <Skeleton style={{ height: 58 }} />
+                  <Skeleton style={{ height: 58 }} />
+                  <Skeleton style={{ height: 58 }} />
+                </div>
+              ) : !events.length ? (
                 <p data-testid="events-empty" className="muted">
                   尚未收到执行事件。
                 </p>
+              ) : filteredEvents.length === 0 ? (
+                <div className="od-surface-subtle">
+                  <p className="muted" style={{ margin: '0 0 8px' }}>
+                    当前筛选下暂无事件。
+                  </p>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setFilterKey('all')}
+                  >
+                    查看全部 {events.length} 条事件
+                  </button>
+                </div>
               ) : (
                 <ol className="timeline" data-testid="event-timeline">
-                  {events.map((event) => (
+                  {filteredEvents.map((event) => (
                     <li
                       key={event.eventId}
                       className={liveIds.has(event.eventId) ? 'is-live-new' : ''}
@@ -347,7 +526,11 @@ function RunInspection({ runId }: { runId: string }) {
                           #{event.sequence}
                         </span>
                       </div>
-                      <EventDetail event={event} />
+                      <EventDetail
+                        event={event}
+                        expandedAll={expandedAll}
+                        expandEpoch={expandEpoch}
+                      />
                     </li>
                   ))}
                 </ol>
@@ -361,7 +544,16 @@ function RunInspection({ runId }: { runId: string }) {
   );
 }
 
-function EventDetail({ event }: { event: AiStreamEvent }) {
+function EventDetail({
+  event,
+  expandedAll,
+  expandEpoch,
+}: {
+  event: AiStreamEvent;
+  expandedAll: boolean;
+  expandEpoch: number;
+}) {
+  const disclosureKey = `${event.eventId}-${expandEpoch}`;
   if (event.eventType === 'tool.completed')
     return (
       <>
@@ -369,16 +561,45 @@ function EventDetail({ event }: { event: AiStreamEvent }) {
           工具耗时 <strong>{event.payload.durationMs} ms</strong> · 调用编号{' '}
           <code>{event.payload.toolCallId}</code>
         </p>
-        <SmoothDisclosure summary={<span>查看真实工具输出</span>}>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看真实工具输出</span>}
+        >
           <pre>{JSON.stringify(event.payload.result, null, 2)}</pre>
         </SmoothDisclosure>
       </>
     );
   if (event.eventType === 'tool_called' || event.eventType === 'tool.started')
     return (
-      <p className="muted">
-        {toolLabel(event.payload.toolName)}（<code>{event.payload.toolName}</code>）
-      </p>
+      <>
+        <p className="muted">
+          {toolLabel(event.payload.toolName)}（<code>{event.payload.toolName}</code>）
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看调用入参</span>}
+        >
+          <pre>{JSON.stringify(event.payload.arguments, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
+    );
+  if (event.eventType === 'tool_blocked')
+    return (
+      <>
+        <p className="error">
+          {toolLabel(event.payload.toolName)} 被拦截 ·{' '}
+          {humanizeErrorMessage(event.payload.message)}
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看拦截详情</span>}
+        >
+          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
     );
   if (event.eventType === 'route_decided')
     return (
@@ -398,12 +619,135 @@ function EventDetail({ event }: { event: AiStreamEvent }) {
     );
   if (event.eventType === 'memory_recalled')
     return <p className="muted tabular">召回 {event.payload.hitCount} 条记忆</p>;
+  if (event.eventType === 'knowledge_cited')
+    return (
+      <>
+        <p className="muted tabular">
+          引用 {event.payload.versionHashes.length} 条知识库版本指纹
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看引用指纹列表</span>}
+        >
+          <pre>{JSON.stringify(event.payload.versionHashes, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
+    );
+  if (event.eventType === 'degraded')
+    return (
+      <>
+        <p
+          className="od-notice"
+          style={{ margin: '4px 0 8px', padding: '8px 10px', fontSize: 13 }}
+        >
+          从「{strategyLabel(event.payload.originalStrategy)}」降级至「
+          {strategyLabel(event.payload.selectedStrategy)}」·{' '}
+          {degradationReasonLabel(event.payload.reason)}
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看降级上下文</span>}
+        >
+          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
+    );
+  if (
+    event.eventType === 'proposal_created' ||
+    event.eventType === 'proposal.created'
+  )
+    return (
+      <>
+        <p className="muted">
+          {sceneLabel(event.payload.sceneId)} ·{' '}
+          {toolLabel(event.payload.toolName)} · 状态「
+          {proposalStatusMeta(event.payload.status).label}」
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看提案内容</span>}
+        >
+          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
+    );
+  if (
+    event.eventType === 'result_submitted' ||
+    event.eventType === 'run.completed'
+  ) {
+    const outputKind =
+      event.payload.output &&
+      typeof event.payload.output === 'object' &&
+      'kind' in event.payload.output &&
+      typeof event.payload.output.kind === 'string'
+        ? event.payload.output.kind
+        : null;
+    const chipCount = event.payload.clarificationChips?.length ?? 0;
+    return (
+      <>
+        <p className="muted">
+          已产出结构化结果{outputKind ? `（${outputKind}）` : ''}
+          {chipCount > 0 ? ` · 含 ${chipCount} 条追问引导` : ''}
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看结构化结果</span>}
+        >
+          <pre>{JSON.stringify(event.payload.output, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
+    );
+  }
+  if (event.eventType === 'run.failed')
+    return (
+      <>
+        <p className="error">
+          {humanizeErrorMessage(event.payload.message)}（
+          <code>{event.payload.code}</code>
+          {event.payload.retryable ? ' · 可重试' : ''}）
+        </p>
+        <SmoothDisclosure
+          key={disclosureKey}
+          defaultOpen={expandedAll}
+          summary={<span>查看异常负载</span>}
+        >
+          <pre>{JSON.stringify(event.payload, null, 2)}</pre>
+        </SmoothDisclosure>
+      </>
+    );
+  if (event.eventType === 'run_finished')
+    return (
+      <p className="muted">
+        运行结束 · 状态「{runStatusMeta(event.payload.status).label}」
+        {event.payload.message
+          ? `（${humanizeErrorMessage(event.payload.message)}）`
+          : ''}
+      </p>
+    );
   return (
-    <SmoothDisclosure summary={<span>查看事件详情</span>}>
+    <SmoothDisclosure
+      key={disclosureKey}
+      defaultOpen={expandedAll}
+      summary={<span>查看事件详情</span>}
+    >
       <pre>{JSON.stringify(event.payload, null, 2)}</pre>
     </SmoothDisclosure>
   );
 }
+
+type DegradationData =
+  | { enabled: false }
+  | {
+      qps: number;
+      degraded: boolean;
+      reason?: 'peak_qps' | 'manual_drill';
+      drillActive: boolean;
+      fallbackStrategy: 'fast_tool_route' | 'java_cache_direct';
+    };
 
 function DegradationControls() {
   const client = useQueryClient();
@@ -429,15 +773,53 @@ function DegradationControls() {
             : { action },
         ),
       ),
-    onSuccess: (_data, action) => {
-      void client.invalidateQueries({ queryKey: ['degradation'] });
+    onMutate: async (action) => {
+      await client.cancelQueries({ queryKey: ['degradation'] });
+      const previous = client.getQueryData<DegradationData>(['degradation']);
+      if (previous && !('enabled' in previous)) {
+        const starting = action === 'start_drill';
+        const { reason: prevReason, ...rest } = previous;
+        const optimistic: DegradationData = starting
+          ? {
+              ...rest,
+              drillActive: true,
+              degraded: true,
+              reason: 'manual_drill',
+            }
+          : {
+              ...rest,
+              drillActive: false,
+              degraded: prevReason === 'manual_drill' ? false : previous.degraded,
+              ...(prevReason && prevReason !== 'manual_drill'
+                ? { reason: prevReason }
+                : {}),
+            };
+        client.setQueryData<DegradationData>(['degradation'], optimistic);
+      }
+      return { previous };
+    },
+    onError: (_err, _action, context) => {
+      if (context?.previous !== undefined) {
+        client.setQueryData(['degradation'], context.previous);
+      }
+    },
+    onSuccess: (serverData, action) => {
+      client.setQueryData(['degradation'], serverData);
       if (action === 'start_drill') {
         setDrillLeft(60);
-        pushToast('已开启 60 秒降级演练，可随时点击结束', 'warn');
+        pushToast('已开启 60 秒降级演练（全局生效）', 'warn', {
+          action: {
+            label: '立即结束',
+            onClick: () => mutation.mutate('stop_drill'),
+          },
+        });
       } else {
         setDrillLeft(null);
         pushToast('已结束降级演练', 'success');
       }
+    },
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ['degradation'] });
     },
   });
 
@@ -462,6 +844,12 @@ function DegradationControls() {
   useEffect(() => {
     if (!drillActive) setDrillLeft(null);
   }, [drillActive]);
+
+  useEffect(() => {
+    if (!mutation.isSuccess) return;
+    const timer = window.setTimeout(() => mutation.reset(), 4000);
+    return () => window.clearTimeout(timer);
+  }, [mutation]);
 
   return (
     <section className="od-section" aria-labelledby="degradation-title">
@@ -493,9 +881,16 @@ function DegradationControls() {
         </div>
       )}
       {status.error && (
-        <p className="error" role="alert">
-          {humanizeErrorMessage(status.error.message)}
-        </p>
+        <div className="od-inline-alert is-error" role="alert">
+          <span>{humanizeErrorMessage(status.error.message)}</span>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void status.refetch()}
+          >
+            重试监测
+          </button>
+        </div>
       )}
       {data &&
         ('enabled' in data ? (
@@ -533,9 +928,20 @@ function DegradationControls() {
           </dl>
         ))}
       {access.error && (
-        <p className="error" role="alert">
-          {humanizeErrorMessage(access.error.message)}
-        </p>
+        <div
+          className="od-inline-alert is-error"
+          role="alert"
+          style={{ marginTop: 10 }}
+        >
+          <span>{humanizeErrorMessage(access.error.message)}</span>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void access.refetch()}
+          >
+            重试校验权限
+          </button>
+        </div>
       )}
 
       {available ? (
@@ -543,7 +949,7 @@ function DegradationControls() {
           <div className="row-center" style={{ justifyContent: 'space-between' }}>
             <span className="meta" style={{ color: 'var(--warning-fg)' }}>
               {drillActive
-                ? `全局降级演练生效中${drillLeft ? `（剩余约 ${drillLeft}s）` : ''}，消费端复杂规划将自动切换为极速找店。`
+                ? `全局降级演练生效中${drillLeft ? `（本地预估剩余约 ${drillLeft}s，以服务端状态为准）` : ''}，消费端复杂规划将自动切换为极速找店。`
                 : '谨慎操作：开启演练会作用于全站所有在线用户（60 秒后自动恢复，也可随时提前终止）。'}
             </span>
             <div className="row-center">
@@ -596,13 +1002,13 @@ function DegradationControls() {
         </div>
       )}
       {mutation.error && (
-        <p className="error" role="alert">
+        <p className="error od-error-shake" role="alert">
           {humanizeErrorMessage(mutation.error.message)}
         </p>
       )}
       {mutation.isSuccess && (
         <p role="status" className="muted" style={{ marginTop: 12 }}>
-          服务端已确认操作，正在刷新实时状态。
+          服务端已确认操作，实时状态已同步。
         </p>
       )}
     </section>
@@ -622,34 +1028,135 @@ export function XrayWorkbench() {
   const [shakeKey, setShakeKey] = useState(0);
   const [recentRuns, setRecentRuns] = useState<RecentRunEntry[]>([]);
   const inspectionRef = useRef<HTMLDivElement | null>(null);
+  const comparisonRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const compareTriggerRef = useRef<() => void>(() => {});
 
-  function syncRecentRuns(userId = currentUserId) {
-    setRecentRuns(loadRecentRuns(userId));
-  }
+  const syncRecentRuns = useCallback(
+    (userId = currentUserId) => {
+      setRecentRuns(loadRecentRuns(userId));
+    },
+    [currentUserId],
+  );
 
   useEffect(() => {
     syncRecentRuns(currentUserId);
-  }, [currentUserId]);
+  }, [currentUserId, syncRecentRuns]);
 
   useEffect(() => {
-    const parsed = uuidSchema.safeParse(
-      new URLSearchParams(window.location.search).get('runId'),
-    );
-    if (parsed.success) {
-      setInput(parsed.data);
-      setRunId(parsed.data);
-    }
+    const syncFromUrl = () => {
+      const parsed = uuidSchema.safeParse(
+        new URLSearchParams(window.location.search).get('runId'),
+      );
+      if (parsed.success) {
+        setInput(parsed.data);
+        setRunId(parsed.data);
+      } else {
+        setRunId('');
+      }
+    };
+    syncFromUrl();
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
   }, []);
 
-  function inspectRun(id: string) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== '/') return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const inspectRun = useCallback((id: string) => {
     setInput(id);
     setRunId(id);
     setError('');
+    syncRunIdInUrl(id);
     requestAnimationFrame(() =>
       smoothScrollIntoView(inspectionRef.current, 'start'),
     );
-  }
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    setRunId('');
+    setInput('');
+    setError('');
+    syncRunIdInUrl('');
+    inputRef.current?.focus();
+  }, []);
+
+  const exposeCompare = useCallback((fn: () => void) => {
+    compareTriggerRef.current = fn;
+  }, []);
+
+  const xrayCommands = useMemo<CommandItem[]>(() => {
+    const latestRun = recentRuns[0];
+    return [
+      {
+        id: 'xray-focus-run-id',
+        label: '聚焦 Run ID 搜索框',
+        hint: '按 / 可快速跳转输入运行编号',
+        group: '当前页动作',
+        shortcut: '/',
+        keywords: ['run', 'search', 'id'],
+        onSelect: () => {
+          smoothScrollIntoView(inspectionRef.current, 'start');
+          inputRef.current?.focus();
+          inputRef.current?.select();
+        },
+      },
+      {
+        id: 'xray-scroll-comparison',
+        label: '滚动至双路径对比',
+        hint: '对比极速找店 vs 深度组局执行依据',
+        group: '当前页动作',
+        keywords: ['compare', 'comparison', '对比'],
+        onSelect: () => {
+          smoothScrollIntoView(comparisonRef.current, 'start');
+        },
+      },
+      {
+        id: 'xray-run-comparison',
+        label: '立即运行双路径对比',
+        hint: '使用当前问题对比极速直达与多维核验',
+        group: '当前页动作',
+        keywords: ['run', 'compare', '对比'],
+        onSelect: () => {
+          smoothScrollIntoView(comparisonRef.current, 'start');
+          compareTriggerRef.current();
+        },
+      },
+      ...(latestRun
+        ? [
+            {
+              id: 'xray-open-latest',
+              label: `打开最近记录：${latestRun.sceneId ? sceneLabel(latestRun.sceneId) : latestRun.label}`,
+              hint: `Run ${latestRun.runId.slice(0, 8)}… · ${formatRelativeTime(latestRun.recordedAt)}`,
+              group: '当前页动作' as const,
+              keywords: ['recent', 'latest', '最近'],
+              onSelect: () => inspectRun(latestRun.runId),
+            },
+          ]
+        : []),
+    ];
+  }, [recentRuns, inspectRun]);
+  useRegisterCommands(xrayCommands);
 
   return (
     <>
@@ -659,7 +1166,8 @@ export function XrayWorkbench() {
             <div>
               <h2>打开运行记录</h2>
               <p>
-                直接点选最近一次对话/诊断记录，或粘贴运行编号并运行下方双路径对比。
+                按 <kbd className="od-kbd">/</kbd>{' '}
+                快速输入 Run ID，或直接点选下方最近记录 / 运行双路径对比。
               </p>
             </div>
           </div>
@@ -677,6 +1185,7 @@ export function XrayWorkbench() {
               }
               setError('');
               setRunId(parsed.data);
+              syncRunIdInUrl(parsed.data);
             }}
           >
             <label className="grow">
@@ -687,6 +1196,17 @@ export function XrayWorkbench() {
                   data-testid="run-id-input"
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      if (input) {
+                        event.preventDefault();
+                        setInput('');
+                        setError('');
+                      } else {
+                        event.currentTarget.blur();
+                      }
+                    }
+                  }}
                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
                   required
                 />
@@ -730,9 +1250,22 @@ export function XrayWorkbench() {
                 className="ghost"
                 style={{ minHeight: 34, padding: '4px 10px', fontSize: 12 }}
                 onClick={() => {
+                  const snapshot = [...recentRuns];
                   clearRecentRuns(currentUserId);
                   syncRecentRuns(currentUserId);
-                  pushToast('已清除本地最近记录', 'info');
+                  pushToast(
+                    `已清除 ${snapshot.length} 条本地最近记录`,
+                    'info',
+                    {
+                      action: {
+                        label: '撤销',
+                        onClick: () => {
+                          restoreRecentRuns(currentUserId, snapshot);
+                          syncRecentRuns(currentUserId);
+                        },
+                      },
+                    },
+                  );
                 }}
               >
                 清除列表
@@ -746,21 +1279,60 @@ export function XrayWorkbench() {
           )}
         </section>
         {runId ? (
-          <RunInspection key={runId} runId={runId} />
+          <RunInspection
+            key={runId}
+            runId={runId}
+            onClearRun={clearSelection}
+          />
         ) : (
           <section className="od-section" data-testid="xray-empty">
-            <h2>等待选择运行记录</h2>
-            <p className="muted" style={{ marginBottom: 0 }}>
-              {recentRuns.length > 0
-                ? '点击上方最近记录芯片，或输入 Run ID / 运行下方双路径对比即可查看完整透视。'
-                : '输入上方 Run ID 或运行下方双路径对比，即可查看路由依据、回合、工具入参与输出、耗时和版本证据。'}
-            </p>
+            <div className="od-section-head" style={{ marginBottom: 8 }}>
+              <div>
+                <h2>等待选择运行记录</h2>
+                <p>
+                  {recentRuns.length > 0
+                    ? '点击上方最近记录芯片，或直接展开双路径对比查看执行依据。'
+                    : '输入 Run ID 或运行下方双路径对比，即可查看路由依据、回合、工具入参与输出、耗时和版本证据。'}
+                </p>
+              </div>
+            </div>
+            <div className="od-preset-row">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  inputRef.current?.focus();
+                  inputRef.current?.select();
+                }}
+              >
+                聚焦输入 Run ID
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  smoothScrollIntoView(comparisonRef.current, 'start')
+                }
+              >
+                滚动到双路径对比
+              </button>
+              {recentRuns[0] && (
+                <button
+                  type="button"
+                  onClick={() => inspectRun(recentRuns[0]!.runId)}
+                >
+                  打开最近一条记录 →
+                </button>
+              )}
+            </div>
           </section>
         )}
       </div>
       <RouteComparison
+        sectionRef={comparisonRef}
         onInspect={inspectRun}
         onRunsUpdated={syncRecentRuns}
+        onExposeCompare={exposeCompare}
       />
       <DegradationControls />
     </>

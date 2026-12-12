@@ -1,0 +1,437 @@
+{
+  "ok": true,
+  "surface": "apps/web",
+  "finishedAt": "2026-12-10T03:38:05.127Z",
+  "baseUrl": "http://127.0.0.1:3199",
+  "summary": {
+    "checkpointsTotal": 11,
+    "checkpointsPassed": 11,
+    "assertionsTotal": 10,
+    "assertionsPassed": 10,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "hydrationErrorCount": 0
+  },
+  "failedCheckpoints": [],
+  "failedAssertions": [],
+  "assertions": [
+    {
+      "feature": "live-web-ux",
+      "name": "liquid_glass_css_applied",
+      "passed": true,
+      "detail": {
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "command_palette_opens_and_esc_closes_lifo",
+      "passed": true,
+      "detail": {
+        "cmdOpen": true,
+        "cmdClosed": true,
+        "drawerStillOpenAfterCmdEsc": true
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "slash_menu_lifo_escape_keeps_drawer_open",
+      "passed": true,
+      "detail": {
+        "slashOpen": true,
+        "slashClosed": true,
+        "drawerOpenAfterSlashEsc": true
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "desktop_dark_theme_toggles",
+      "passed": true,
+      "detail": {
+        "darkActive": true
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "mobile_single_open_ai_button",
+      "passed": true,
+      "detail": {
+        "openAiCount": 1
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "mobile_drawer_390x660_budget",
+      "passed": true,
+      "detail": {
+        "drawerW": 390,
+        "drawerH": 660,
+        "headerH": 60,
+        "resultsH": 483,
+        "resultsRatio": 0.732,
+        "composerH": 105,
+        "memoryOpen": false,
+        "orderSheetOpen": false,
+        "composerSheetOpen": false,
+        "closeBtnInView": true,
+        "sendBtnInView": true
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "mobile_memory_sheet_lifo_escape_and_budget",
+      "passed": true,
+      "detail": {
+        "memMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 60,
+          "resultsH": 483,
+          "resultsRatio": 0.732,
+          "composerH": 105,
+          "memoryOpen": true,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "memClosedDrawerStayed": {
+          "memoryClosed": true,
+          "drawerOpen": true
+        }
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "mobile_menu_sheet_budget",
+      "passed": true,
+      "detail": {
+        "drawerW": 390,
+        "drawerH": 660,
+        "headerH": 60,
+        "resultsH": 483,
+        "resultsRatio": 0.732,
+        "composerH": 105,
+        "memoryOpen": false,
+        "orderSheetOpen": false,
+        "composerSheetOpen": true,
+        "closeBtnInView": true,
+        "sendBtnInView": true
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "merchant_login_context_and_attributes",
+      "passed": true,
+      "detail": {
+        "title": "登录商家工作台",
+        "hasNoValidate": true,
+        "codeInputMode": "numeric"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "name": "xray_login_context_mentions_runid",
+      "passed": true,
+      "detail": {
+        "title": "登录运行透视",
+        "desc": "登录后将自动为你打开运行记录 00000000…，查看路由依据与完整工具事件。"
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "feature": "live-web-ux",
+      "step": "desktop_consumer_light",
+      "screenshot": "01-web-desktop-consumer-light.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 420,
+          "drawerH": 776,
+          "headerH": 55,
+          "resultsH": 567,
+          "resultsRatio": 0.73,
+          "composerH": 130,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "desktop_consumer_ai_drawer",
+      "screenshot": "02-web-desktop-ai-drawer.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 420,
+          "drawerH": 776,
+          "headerH": 55,
+          "resultsH": 483,
+          "resultsRatio": 0.622,
+          "composerH": 130,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "desktop_consumer_dark",
+      "screenshot": "03-web-desktop-consumer-dark.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 420,
+          "drawerH": 776,
+          "headerH": 55,
+          "resultsH": 483,
+          "resultsRatio": 0.622,
+          "composerH": 130,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": true,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "mobile_consumer_light",
+      "screenshot": "04-web-mobile-consumer-light.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "mobile_ai_drawer_light",
+      "screenshot": "05-web-mobile-ai-drawer-light.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 60,
+          "resultsH": 483,
+          "resultsRatio": 0.732,
+          "composerH": 105,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "mobile_memory_sheet_light",
+      "screenshot": "06-web-mobile-memory-sheet.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 60,
+          "resultsH": 483,
+          "resultsRatio": 0.732,
+          "composerH": 105,
+          "memoryOpen": true,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "mobile_menu_params_sheet_light",
+      "screenshot": null,
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 60,
+          "resultsH": 483,
+          "resultsRatio": 0.732,
+          "composerH": 105,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "composerSheetOpen": true,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "mobile_ai_drawer_dark",
+      "screenshot": "07-web-mobile-ai-drawer-dark.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": {
+          "drawerW": 390,
+          "drawerH": 660,
+          "headerH": 60,
+          "resultsH": 483,
+          "resultsRatio": 0.732,
+          "composerH": 105,
+          "memoryOpen": false,
+          "orderSheetOpen": false,
+          "composerSheetOpen": false,
+          "closeBtnInView": true,
+          "sendBtnInView": true
+        },
+        "brokenVisibleImages": [],
+        "isDark": true,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "desktop_merchant_light",
+      "screenshot": "08-web-desktop-merchant-light.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "desktop_xray_light",
+      "screenshot": "09-web-desktop-xray-light.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 1280,
+        "vh": 800,
+        "docScrollW": 1280,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    },
+    {
+      "feature": "live-web-ux",
+      "step": "mobile_merchant_light",
+      "screenshot": "10-web-mobile-merchant-light.png",
+      "passed": true,
+      "failures": [],
+      "metrics": {
+        "vw": 390,
+        "vh": 660,
+        "docScrollW": 390,
+        "overflowPx": 0,
+        "clippedControls": [],
+        "smallMobileInputs": [],
+        "drawerMetrics": null,
+        "brokenVisibleImages": [],
+        "isDark": false,
+        "railBackdropFilter": "blur(28px) saturate(1.9)"
+      }
+    }
+  ]
+}
