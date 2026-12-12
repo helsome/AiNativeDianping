@@ -1,33 +1,38 @@
-# AI Native Dianping
+<h1 align="center">
+  <img src="apps/web/src/app/icon.svg" alt="Nearby" width="36" align="absmiddle" />
+  AI Native Dianping
+</h1>
 
 <p align="center">
-  <img src="apps/web/src/app/icon.svg" alt="Nearby" width="88" />
+  <strong>A free Java portfolio project that adds AI agents to Heima Dianping</strong><br />
+  Spring Boot handles inventory and orders. TypeScript and Pi Agent Core handle planning and tool calls.
 </p>
 
-<p align="center">
-  <a href="README.en.md">English</a> · <a href="README.md">简体中文</a>
-</p>
+| AI capability | How it works in Dianping |
+| :--- | :--- |
+| **Restaurant search** | “Find barbecue nearby, no hot pot.” The assistant filters out hot pot restaurants. |
+| **Group dining** | The agent calls Java APIs to compare restaurants and voucher prices against the group’s budget. |
+| **Long-term memory** | Confirm “I don’t eat cilantro” once. The assistant remembers it in new chats until you remove it. |
+| **Review search (RAG)** | The assistant cites posts and comments and flags details they don’t cover, such as parking. |
+| **Multi-agent analysis** | Four agents analyze reviews, compare competitors, plan a voucher campaign and check its risks. |
+| **Human approval** | Diners confirm purchases and merchants approve campaigns. If a receipt goes missing, diners can check the order safely. |
+| **Observability** | Replay a run in X-Ray to see tool calls, failed steps and token usage. |
+| **Evaluation** | Run 49 deterministic cases locally to check tool permissions, memory isolation, approvals and fallbacks. |
 
-<p align="center">
-  <strong>Nearby · A local dining agent for finding restaurants and comparing deals</strong><br />
-  The agent checks reviews and voucher terms. Java handles the order after you confirm.
-</p>
-
-<p align="center">
-  <a href="#product-tour">Tour</a> ·
-  <a href="#when-the-receipt-goes-missing">Recovery</a> ·
-  <a href="#how-it-works">Design</a> ·
-  <a href="#evaluation">Evals</a> ·
-  <a href="#quick-start">Start</a>
-</p>
-
-> “Dinner for four near Yunhe Shangjie. We need parking and have ¥150 per person. Where should we go, and which voucher should we buy?”
+> **“Dinner for four tonight, ¥100 each. Where should we eat nearby, and which voucher saves us money?”**
 >
-> Suppose a ¥200 voucher costs ¥158. The restaurant allows one per table, so the group saves ¥42, or **¥10.50 each**. Neither the listing nor the reviews mention parking fees. The agent flags that question for the group to check.
+> [Local test](docs/verification/issue-39/luna-fixes/README.md) · The agent recommended Yunheli Hangzhou Cuisine. If it accepts four ¥50 vouchers at one table, the estimated bill is **¥75.90 each**, or **¥303.60 in total**.
+
+<p align="center">
+  <a href="#product-tour">Product tour</a> ·
+  <a href="#how-it-works">Architecture</a> ·
+  <a href="#when-the-receipt-goes-missing">Order recovery</a> ·
+  <a href="#evaluation">Evaluation</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="README.md">简体中文</a>
+</p>
 
 ## Product tour
-
-I built AiNativeDianping as a portfolio project for **AI application and agent engineering** roles. I kept the [existing Java transaction service](apps/dianping-java/UPSTREAM_README.md) and built a separate agent runtime with **TypeScript and Pi Agent Core**. Diners can ask questions about a restaurant, a menu photo or an order. Merchants can review a promotion before publishing it.
 
 <p align="center">
   <picture>
@@ -131,7 +136,7 @@ flowchart TD
     class Java,Redis,SQL trade
 ```
 
-**Java owns business rules and transaction state.** Spring Boot keeps Redis GEO for nearby searches, bitmaps for check-ins, sorted sets for feeds and Lua for flash sales. The integration added eligibility checks, user-scoped order lookups, idempotency keys and domain events. Model calls run in a separate process, outside Java transactions.
+**Java owns business rules and transaction state.** The [Spring Boot service from Heima Dianping](apps/dianping-java/UPSTREAM_README.md) uses Redis GEO for nearby searches, bitmaps for check-ins, sorted sets for feeds and Lua for flash sales. The integration added eligibility checks, user-scoped order lookups, idempotency keys and domain events. Model calls run in a separate process, outside Java transactions.
 
 **TypeScript owns task execution.** The [AI service](apps/ai-service/src/) accepts requests and registers scenes. The [shared runtime](packages/ai-core/src/) selects a strategy, runs tools, enforces budgets and resumes work. PostgreSQL records steps and approval proposals. After approval, the agent still checks with Java to determine whether an order exists.
 
@@ -146,10 +151,10 @@ Pi Agent Core runs the model and tool loop. Pi AI connects to model providers. T
 
 Here is how the runtime handles the dinner request.
 
-1. **Scope the task.** The [dining scene](apps/ai-service/src/scenes/dining-smart-plan/scene.ts) allows up to 12 turns, 16 tool calls and 60 seconds. It can compare vouchers but has no purchase permission.
+1. **Scope the task.** The [dining scene](apps/ai-service/src/scenes/dining-smart-plan/scene.ts) allows up to 12 turns, 16 tool calls and 60 seconds. It can look up restaurants, vouchers and reviews but cannot buy a voucher.
 2. **Gather evidence.** The [agent runner](packages/ai-core/src/runtime/agent-runner.ts) retrieves preferences from Mem0 and review evidence from WeKnora according to the scene configuration. Review text enters the context as untrusted data and cannot grant permissions.
-3. **Check each tool call.** The [model gateway](packages/ai-core/src/gateway/model-gateway.ts) checks permissions in Pi's `beforeToolCall` hook. The model chooses a tool. [Application code](apps/ai-service/src/scenes/dining-smart-plan/tool.ts) calculates discounts in integer cents and applies per-table limits.
-4. **Validate the result.** The model submits a recommendation card through `submit_structured_result`. The [engine](packages/ai-core/src/runtime/engines/grounded-agent-loop.ts) validates it with Zod. A prose answer alone cannot complete the task.
+3. **Check each tool call.** The [model gateway](packages/ai-core/src/gateway/model-gateway.ts) checks permissions in Pi's `beforeToolCall` hook. The model chooses a tool. [Application code](apps/ai-service/src/scenes/dining-smart-plan/tool.ts) calculates prices in integer cents and excludes vouchers limited to one per table from the one-per-person estimate.
+4. **Validate the recommendation.** `dining_smart_plan_compose` builds a card from restaurant listings, voucher prices and review evidence. The [runtime](packages/ai-core/src/runtime/agent-runner.ts) validates the card with Zod and submits it directly.
 
 | Task | Strategy | Constraint |
 | --- | --- | --- |

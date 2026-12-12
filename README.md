@@ -1,33 +1,38 @@
-# AI Native 点评
+<h1 align="center">
+  <img src="apps/web/src/app/icon.svg" alt="附近" width="36" align="absmiddle" />
+  AI Native 点评
+</h1>
 
 <p align="center">
-  <img src="apps/web/src/app/icon.svg" alt="附近" width="88" />
+  <strong>黑马点评 + AI Agent</strong> · 免费分享的 Java 求职项目<br />
+  Spring Boot 处理交易，TypeScript + Pi Agent Core 规划任务、调用工具。
 </p>
 
-<p align="center">
-  <a href="README.en.md">English</a> · <a href="README.md">简体中文</a>
-</p>
+| AI 能力 | 在点评里怎么用 |
+| :--- | :--- |
+| **智能找店** | “我不想吃火锅，附近找家烧烤。”助手按距离找烧烤店，排除火锅店。 |
+| **多人聚餐** | Agent 调用 Java 接口查店、查券，按人数和预算比较各家餐厅的券后价。 |
+| **长期记忆** | 确认“不吃香菜”后，助手在新对话里也会记得。你可以随时删除这条偏好。 |
+| **RAG 知识库** | 推荐餐厅时附上探店笔记和评论出处。查不到停车信息，就标为“待确认”。 |
+| **Multi‑Agent** | 四个 Agent 帮商家分析口碑、对比竞品、策划发券活动，再审核风险。 |
+| **人工审批** | 用户确认后才抢券，商家批准后才发券。抢券回执丢失时先查订单。 |
+| **可观测性** | 用 X-Ray 回放执行过程，查看工具调用、失败步骤和 Token 用量。 |
+| **自动评测** | 49 条固定用例覆盖工具权限、记忆隔离、审批和降级，可在本地重复运行。 |
 
-<p align="center">
-  <strong>附近 · 帮你挑餐厅、算优惠的本地生活 Agent</strong><br />
-  AI 查口碑、算券价，确认后由 Java 下单。
-</p>
+> **“今晚 4 人聚餐，人均 100 元，附近哪家合适？买哪张券划算？”**
+>
+> [本地实测](docs/verification/issue-39/luna-fixes/README.md) · 推荐运河里杭帮菜。若同桌可用 4 张 50 元券，预计 **¥75.90/人**，共 **¥303.60**。
 
 <p align="center">
   <a href="#产品演示">演示</a> ·
+  <a href="#工作原理">架构</a> ·
   <a href="#抢券成功了但响应丢了">抢券对账</a> ·
-  <a href="#工作原理">架构解耦</a> ·
   <a href="#评测与实测">评测</a> ·
-  <a href="#快速开始">快速开始</a>
+  <a href="#快速开始">快速开始</a> ·
+  <a href="README.en.md">English</a>
 </p>
 
-> “运河上街，4 个人，人均 150 元，要停车。哪家合适？用哪张券？”
->
-> 假设一张 158 元抵 200 元的券，每桌限用一张。四个人一共省 42 元，人均省 **10.50 元**。至于停车费，店铺资料和探店笔记都没写，助手会把它列为**待确认**。
-
 ## 产品演示
-
-AiNativeDianping 是我面向 **AI 应用开发与 Agent 工程岗位**的全栈求职项目。我保留了[黑马点评](apps/dianping-java/UPSTREAM_README.md)的 Java 交易系统，用 **TypeScript + Pi Agent Core** 构建了独立的 Agent 执行引擎。消费者能带着预算选店，商家能在发券前检查风险。
 
 <p align="center">
   <picture>
@@ -131,7 +136,7 @@ flowchart TD
     class Java,Redis,SQL trade
 ```
 
-**Java 保留业务规则和交易状态。** Spring Boot 沿用 Redis GEO 查店、Bitmap 签到、ZSet 关注流和 Lua 秒杀。接入 Agent 时，Java 补上了抢券预检、本人查单、幂等键和领域事件。模型调用留在独立进程，Java 事务无需等待推理。
+**Java 保留业务规则和交易状态。** [黑马点评](apps/dianping-java/UPSTREAM_README.md)的 Spring Boot 服务沿用 Redis GEO 查店、Bitmap 签到、ZSet 关注流和 Lua 秒杀。接入 Agent 时，Java 补上了抢券预检、本人查单、幂等键和领域事件。模型调用留在独立进程，Java 事务无需等待推理。
 
 **TypeScript 管理一次任务的执行过程。** [AI 服务](apps/ai-service/src/)负责接收请求和注册业务场景，[共享内核](packages/ai-core/src/)负责选策略、调工具、控制预算和恢复执行。PostgreSQL 保存运行步骤和审批提案。即使提案已批准，订单是否成立仍以 Java 的查询结果为准。
 
@@ -146,10 +151,10 @@ Pi Agent Core 提供模型与工具之间的多轮循环，Pi AI 适配模型供
 
 以开头的四人聚餐为例，一次请求会经过以下步骤。
 
-1. **限制任务范围。** [聚餐场景](apps/ai-service/src/scenes/dining-smart-plan/scene.ts)最多执行 12 轮、调用 16 次工具，超时上限为 60 秒。场景只能查券和算价，没有购买权限。
+1. **限制任务范围。** [聚餐场景](apps/ai-service/src/scenes/dining-smart-plan/scene.ts)最多执行 12 轮、调用 16 次工具，超时上限为 60 秒。它可以查店、查券、读口碑，没有购买权限。
 2. **给模型提供依据。** [Agent Runner](packages/ai-core/src/runtime/agent-runner.ts)按场景配置读取 Mem0 偏好和 WeKnora 口碑。探店笔记作为外部数据进入上下文，不能授予工具权限。
-3. **逐次检查工具调用。** [模型网关](packages/ai-core/src/gateway/model-gateway.ts)在 Pi 的 `beforeToolCall` 中检查权限。模型选择要调用的工具，[业务代码](apps/ai-service/src/scenes/dining-smart-plan/tool.ts)按整数分计算折扣，处理每桌限用一张等规则。
-4. **校验交付结果。** 模型通过 `submit_structured_result` 提交推荐卡。[引擎](packages/ai-core/src/runtime/engines/grounded-agent-loop.ts)用 Zod 校验字段。只有一段自然语言、没有提交合格卡片时，本次任务不能标记为完成。
+3. **逐次检查工具调用。** [模型网关](packages/ai-core/src/gateway/model-gateway.ts)在 Pi 的 `beforeToolCall` 中检查权限。模型选择工具，[业务代码](apps/ai-service/src/scenes/dining-smart-plan/tool.ts)以分为单位计算券后价。如果券上写明“每桌限用一张”，工具就不会按每人一张计算优惠。
+4. **校验推荐卡。** `dining_smart_plan_compose` 根据门店、券价和口碑证据生成推荐卡。[执行引擎](packages/ai-core/src/runtime/agent-runner.ts)用 Zod 校验这张卡，通过后直接提交。
 
 | 用户要做什么 | 执行策略 | 关键约束 |
 | --- | --- | --- |
