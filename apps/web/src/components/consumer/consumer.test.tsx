@@ -3,9 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 vi.mock('server-only', () => ({}));
 import { type ActionProposal, type AiStreamEvent } from '@dianping/contracts';
 import { consumerGateway } from './gateway';
-import { consumeRun } from './stream';
-import { ProposalCard, canDecide, proposalBlocksNewRun } from './cards';
-import { parseCard } from './schemas';
+import { consumeRun, appendTurn, turnProgress } from './stream';
+import { BusinessResult, ProposalCard, canDecide, proposalBlocksNewRun } from './cards';
+import { parseCard, type BusinessCard } from './schemas';
+import { AiDrawer } from './ai-drawer';
 
 const runId = '00000000-0000-4000-8000-000000000001';
 const firstId = '00000000-0000-4000-8000-000000000002';
@@ -52,6 +53,16 @@ function sse(events: AiStreamEvent[]) {
 }
 
 describe('consumer gateway trust boundary', () => {
+  it('explains unavailable preference storage without returning raw provider details', async () => {
+    const upstream = vi.fn<typeof fetch>().mockResolvedValue(Response.json({
+      error: { code: 'memory_unavailable', message: 'Memory management is unavailable' },
+    }, { status: 503 }));
+    const response = await consumerGateway(new Request('https://nearby.test/api/consumer/memories', {
+      headers: { cookie: 'dp_web_session=valid-session' },
+    }), ['memories'], {}, upstream);
+    expect(response.status).toBe(503);
+    expect(await response.text()).toMatch(/饮食偏好.*未启用/);
+  });
   it('rejects expired sessions before starting an AI run even when session lookup succeeds anonymously', async () => {
     const upstream = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 401 }));
     const response = await consumerGateway(request('runs', { input: '找附近火锅', sceneId: 'lbs.quick_find' }), ['runs'], {}, upstream);
@@ -217,6 +228,23 @@ describe('consumer gateway trust boundary', () => {
       ).status,
     ).toBe(400);
     expect(upstream).not.toHaveBeenCalled();
+  });
+});
+
+describe('consumer conversation progress', () => {
+  it('replaces the login interruption on replay and retains the preceding successful turn', () => {
+    const first = { prompt: '找店', error: null };
+    const pending = { prompt: '帮我抢券', error: { authRequired: true } };
+    const resumed = { prompt: '帮我抢券', error: null };
+    expect(appendTurn([first, pending], resumed)).toEqual([first, resumed]);
+    expect(appendTurn([first], first)).toEqual([first, first]);
+  });
+
+  it('hides stale connections and never labels failed or stopped turns as completed', () => {
+    const failed = { settled: true, error: { authRequired: false }, connectionTone: 'warn' as const, proposal: null };
+    expect(turnProgress(failed)).toEqual({ showConnection: false, label: '未完成' });
+    expect(turnProgress({ ...failed, error: null }).label).toBe('已停止等待');
+    expect(turnProgress({ ...failed, error: null, proposal, connectionTone: 'done' }).label).toBe('等待确认');
   });
 });
 
@@ -418,7 +446,7 @@ describe('HITL card boundaries', () => {
   it('hides approve/reject buttons once proposal reaches terminal status', () => {
     const rejected = renderToStaticMarkup(
       <ProposalCard
-        proposal={{ ...proposal, status: 'rejected' }}
+        proposal={{ ...proposal, status: 'rejected', failureReason: 'rejected_by_user' }}
         busy={false}
         uncertain={false}
         onDecision={() => {}}
@@ -426,6 +454,8 @@ describe('HITL card boundaries', () => {
       />,
     );
     expect(rejected).toContain('已取消本次操作');
+    expect(rejected).not.toContain('rejected_by_user');
+    expect(rejected.match(/已取消/g)).toHaveLength(1);
     expect(rejected).not.toContain('data-testid="proposal-consent"');
     expect(rejected).not.toContain('data-testid="proposal-approve"');
     expect(rejected).not.toContain('data-testid="proposal-reject"');
@@ -811,5 +841,76 @@ describe('HITL card boundaries', () => {
     expect(markup).toContain('未记录历史实付金额');
     expect(markup).not.toContain('data-testid="proposal-consent"');
     expect(markup).not.toMatch(/data-testid="proposal-approve"[^>]*disabled/);
+  });
+});
+
+describe('group meal estimates', () => {
+  type Plan = Extract<BusinessCard, { kind: 'dining_plan_card' }>;
+  const empty: Plan = {
+      kind: 'dining_plan_card', sceneId: 'dining.smart_plan',
+      constraints: { partySize: 4, area: null, whenText: null, budgetPerPersonCents: null,
+        parkingRequired: false, avoidMarketingHype: false, cuisineKeyword: null, dietary: [], requestedDimensions: [], unresolved: [] },
+      memory: { status: 'not_configured', hitCount: 0, applied: [], hits: [], staged: [], identitySource: 'authenticated_context' },
+      sourceStatus: { javaSearch: 'ok', vouchers: 'not_applicable', wiki: 'unavailable' },
+      recommendations: [], exclusions: [], consideredCandidateCount: 0, additionalEligibleCount: 0,
+      evidenceGaps: ['knowledge_not_configured'], assumptions: [], summary: '未核验，仅供参考',
+  };
+  const recommendation: Plan['recommendations'][number] = {
+    rank: 1, shopId: '101', name: '杭帮菜', area: null, address: '运河街',
+    listPricePerPersonCents: 9600, finalPricePerPersonCents: 7590, totalFinalCents: 30360,
+    savingsPerPersonCents: 2010, voucherNote: null, reason: '口碑核验通过。',
+    voucher: { voucherId: '2001', title: '午市券', payValueCents: 5990, faceValueCents: 8000,
+      ruleVerification: 'structured_fields_only', rulesTextPresent: true },
+    evidenceDimensions: ['ugc'], evidenceGaps: [],
+    citations: [{ docVersionHash: 'a'.repeat(64), dimensions: ['ugc'],
+      sourceBlogIds: ['101'], sourceCommentIds: [], capturedAt: null }],
+    actionAnchor: { shopId: '101', kind: 'seckill_lock_proposal', sceneId: 'seckill.guarded_buy',
+      voucherId: '2001', label: '生成锁券提案（S3 执行，需用户确认）', requiresUserConfirmation: true },
+  };
+  function renderRecommendation(row: typeof recommendation) {
+    return renderToStaticMarkup(<BusinessResult onAsk={() => {}} card={{
+      ...empty, summary: '四人午餐', evidenceGaps: [], recommendations: [row],
+      consideredCandidateCount: 1, sourceStatus: { javaSearch: 'ok', vouchers: 'ok', wiki: 'ok' },
+      voteOptions: [{ shopId: row.shopId, label: row.name, listPricePerPersonCents: row.listPricePerPersonCents,
+        finalPricePerPersonCents: row.finalPricePerPersonCents, savingsPerPersonCents: row.savingsPerPersonCents,
+        pros: ['口碑核验通过'], cons: [], evidenceGaps: [] }],
+    }} />);
+  }
+  it('never promises evidence when dining recommendations are missing', () => {
+    const markup = renderToStaticMarkup(<BusinessResult onAsk={() => {}} card={empty} />);
+    expect(markup).toContain('未核验，仅供参考');
+    expect(markup).not.toMatch(/有据可依|knowledge_not_configured/);
+    expect(markup).toContain('知识库');
+  });
+  it('shows the total and coupon assumptions next to the estimate, without implying a group purchase', () => {
+    const markup = renderRecommendation(recommendation);
+    expect(markup).toContain('预计 ¥75.90 / 人');
+    expect(markup).toContain('原人均 ¥96.00');
+    expect(markup).toContain('4 人预计合计 ¥303.60');
+    expect(markup).toContain('每人一张');
+    expect(markup).toContain('同桌可用 4 张');
+    expect(markup).toContain('单次抢购仅一张');
+    expect(markup).toContain('向门店核实');
+    expect(markup).toContain('data-testid="dining-buy"');
+    expect(markup).toContain('查看抢券条件');
+    expect(markup).not.toMatch(/S3|同行投票对比|对比（1 家）/);
+  });
+  it('uses the shop price when voucher data is unavailable, with no buy action or fictitious savings', () => {
+    const markup = renderRecommendation({
+      ...recommendation,
+      voucher: null, voucherNote: '券信息暂不可用，按门店人均计算。',
+      finalPricePerPersonCents: 9600, savingsPerPersonCents: 0, totalFinalCents: 38400,
+      actionAnchor: { ...recommendation.actionAnchor, voucherId: null },
+    });
+    expect(markup).toContain('原人均 ¥96.00');
+    expect(markup).toContain('4 人预计合计 ¥384.00');
+    expect(markup).toContain('券信息暂不可用');
+    expect(markup).not.toMatch(/节省|券后|dining-buy|单次抢购/);
+  });
+  it('does not display unrelated default menu values alongside a group plan', () => {
+    const markup = renderToStaticMarkup(<AiDrawer open demo={false} ask={null}
+      onClose={() => {}} onLogin={() => {}} onBoundary={() => {}} />);
+    expect(markup).toContain('拍菜单参数');
+    expect(markup).not.toContain('2人 · ¥240');
   });
 });

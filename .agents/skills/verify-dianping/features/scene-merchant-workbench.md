@@ -18,6 +18,8 @@ Require `merchant-evidence.json` status passed and `driveMerchantWorkbench` exit
 
 ## Gotchas
 
+- User 2003 should see only shop 101. A direct request for an unauthorized shop returns HTTP 403 before any run, role or model call.
+- Each role returns the validated result of its own tool. If a role fails, verify the prior completed roles, the failed task with no lease, and the sum of the latest cumulative usage per scope in X-Ray.
 - Default dates may place a campaign in the future. Use explicit valid begin/end times to prove immediate purchase availability.
 - Rejected drafts retain their idempotency identity. Edit campaign values before requesting a replacement; identical rejected content must not silently publish.
 - Review coverage is partial; cold hours, margin and redemption rate remain unknown. Competitors are a current catalog snapshot, not measured 30-day sales.

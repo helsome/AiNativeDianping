@@ -36,6 +36,7 @@ import type { AiServiceDeps } from './app.js';
 import {
   AiServiceConfigurationError,
   parseAiServiceConfig,
+  readLedgerConnectionString,
   readMerchantGrants,
   type AiServiceConfigurationSummary,
   type AiServiceEnvironment,
@@ -43,6 +44,7 @@ import {
 } from './config.js';
 import { createDomainEventProcessor } from './event-runner.js';
 import { createAiDependencyHealthCheck } from './health.js';
+import { bootstrapLocalShopKnowledge } from './local-shop-knowledge.js';
 import { JavaUserIdentityResolver } from './identity.js';
 import { createUserScopedMcpRequestHandler } from './mcp.js';
 import { RabbitEventWorker } from './rabbit-worker.js';
@@ -404,7 +406,7 @@ export async function createDefaultAiServiceDeps(
     registerScene(createSeckillGuardedBuyScene());
   }
   if (tools.has('merchant_review_evidence')) {
-    registerScene(createMerchantOpsWorkbenchScene({ selfCheck: config.mode === 'self-check' }));
+    registerScene(createMerchantOpsWorkbenchScene({ selfCheck: config.mode === 'self-check', authorizeMerchant }));
     registerScene(createMerchantReplyScene({ authorizeMerchant }));
     registerScene(createMerchantRetroScene({ authorizeMerchant }));
   }
@@ -631,6 +633,10 @@ export async function createDefaultAiServiceDeps(
     serviceName: '@dianping/ai-service',
     version,
     now: clock,
+    ...(merchantGrants.length === 0 ? {} : {
+      authorizedMerchantShopIds: (userId: string) =>
+        [...new Set(merchantGrants.filter((g) => g.userId === userId).map((g) => g.shopId))],
+    }),
     ...(identityResolver === undefined ? {} : { identityResolver }),
     ...(healthCheck === undefined ? {} : { healthCheck }),
     imageAttachments,
@@ -657,6 +663,21 @@ export async function createDefaultAiServiceDeps(
         await initializeIssue12Schema(ledgerHandle.postgres.pool);
       }
       await knowledgeStack?.initialize();
+      if (
+        config.mode === 'live' &&
+        config.knowledge.status === 'enabled' &&
+        config.knowledge.backend === 'local' &&
+        knowledgeStack !== undefined &&
+        bridge !== undefined
+      ) {
+        const bootstrap = await bootstrapLocalShopKnowledge({
+          bridge,
+          adapter: knowledgeStack.adapter,
+          reader: knowledgeStack.reader,
+          clock,
+        });
+        console.info('Local shop knowledge bootstrap', bootstrap);
+      }
       await memoryUserDirectory?.initialize();
       await budget.reconcile();
       await runtime.recoverOrphanedRuns();
@@ -791,16 +812,6 @@ async function initializeDomainEventEffects(
       handled_at timestamptz NOT NULL DEFAULT now()
     )
   `);
-}
-
-function readLedgerConnectionString(
-  env: AiServiceEnvironment,
-): string | undefined {
-  return (
-    optionalValue(env, 'AI_LEDGER_DATABASE_URL') ??
-    optionalValue(env, 'AI_RUN_LEDGER_DATABASE_URL') ??
-    optionalValue(env, 'DATABASE_URL')
-  );
 }
 
 function readBoolean(

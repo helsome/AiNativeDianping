@@ -136,3 +136,43 @@ describe('ai-service configuration matrix', () => {
     }
   });
 });
+
+const live = {
+  AI_SERVICE_MODE: 'live',
+  AI_MODEL_PROVIDER: 'openai',
+  AI_DEFAULT_MODEL: 'test-model',
+  OPENAI_API_KEY: 'test-provider',
+  AI_BUDGET_PER_USER_USD: '1',
+  AI_BUDGET_GLOBAL_USD: '2',
+  MEM0_MODE: 'local',
+  WEKNORA_MODE: 'local',
+  AI_LEDGER_DATABASE_URL: 'postgresql://db.invalid/test',
+};
+
+describe('live provider with explicit local knowledge and memory', () => {
+  it('requires durable storage for each adapter and never suggests remote services are connected', () => {
+    expect(parseAiServiceConfig(live).summary).toMatchObject({
+      memory: { status: 'enabled', backend: 'local' },
+      knowledge: { status: 'enabled', backend: 'local' },
+    });
+    for (const disabled of ['MEM0_MODE', 'WEKNORA_MODE']) {
+      expect(() =>
+        parseAiServiceConfig({
+          ...live,
+          [disabled]: 'disabled',
+          AI_LEDGER_DATABASE_URL: '',
+          AI_ALLOW_IN_MEMORY_LEDGER: 'true',
+        }),
+      ).toThrow(/PostgreSQL/);
+    }
+    expect(() =>
+      parseAiServiceConfig({
+        ...live,
+        WEKNORA_BASE_URL: 'https://not-configured.invalid',
+      }),
+    ).toThrow(/cannot be combined/);
+    expect(
+      parseAiServiceConfig({ ...live, MEM0_MODE: undefined }).summary.memory,
+    ).toEqual({ status: 'disabled', reason: 'not_configured' });
+  });
+});

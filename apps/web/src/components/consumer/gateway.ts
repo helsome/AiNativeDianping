@@ -217,6 +217,12 @@ export async function consumerGateway(
         ...(body ? { body } : {}),
       },
     );
+    if (response.status === 503 && path[0] === 'memories') {
+      const body = await response.json().catch(() => null);
+      return fail(503, body?.error?.message === 'Memory management is unavailable'
+        ? '饮食偏好同步尚未启用。请在本次组局时直接说明忌口和过敏情况。'
+        : '暂时无法同步饮食偏好，请在本次组局时直接说明忌口和过敏情况。');
+    }
     if (response.status >= 500)
       return fail(response.status, '服务暂时不可用，请稍后重试。');
     if (response.status === 204) {

@@ -241,3 +241,65 @@ describe('issue10 voucher integer-cent arithmetic', () => {
     expect(quote.applicabilityReason).toBe('window_unknown');
   });
 });
+
+describe('group dining semantics', () => {
+  it('separates time, party size and price from the request to find a nearby place', () => {
+    const { constraints } = parseDiningInput('今晚四个人聚餐，人均 100，附近找家店，顺便帮我看看怎么买券最划算。');
+    expect(constraints).toMatchObject({
+      whenText: '今晚', partySize: 4, area: null, budgetPerPersonCents: 10_000,
+    });
+  });
+
+  it.each([
+    ['周六晚上四个人聚餐，总预算400元，想吃火锅', 4, 10_000],
+    ['我和两个朋友去吃饭，一共预算三百五十元', 3, 11_666],
+    ['十二位，预算一千二百元', 12, 10_000],
+    ['两个人，人均一百五十元，想吃日料', 2, 15_000],
+    ['三个人，每人预算 90 块', 3, 9_000],
+    ['两个人人均一百在静安寺吃饭', 2, 10_000],
+    ['3个朋友聚餐，预算300元', 3, 10_000],
+    ['周六四个人，预算三百六十元', 4, 9_000],
+    ['4个人聚餐，总预算400，人均80', 4, 8_000],
+  ] as const)('keeps the units for %s', (input, partySize, budgetPerPersonCents) => {
+    expect(parseDiningInput(input).constraints).toMatchObject({ partySize, budgetPerPersonCents });
+  });
+
+  it('retains a total spending limit across party size changes, until explicitly replaced', () => {
+    const initial = parseDiningInput('总预算400，想吃火锅').constraints;
+    expect(initial).toMatchObject({ totalBudgetCents: 40_000, budgetPerPersonCents: null });
+    const change = parseDiningInput('五个人', { totalBudgetCents: 40_000, partySize: 2 });
+    expect(change.constraints.budgetPerPersonCents).toBe(8000);
+    const revised = parseDiningInput('改成人均100', { totalBudgetCents: 40_000, partySize: 5 });
+    expect(revised.constraints.budgetPerPersonCents).toBe(10_000);
+    expect(revised.constraints.totalBudgetCents).toBeUndefined();
+  });
+
+  it('does not carry a rejected cuisine into a later search', () => {
+    expect(parseDiningInput('不要火锅了', { cuisineKeyword: '火锅' }).constraints.cuisineKeyword).toBeNull();
+    expect(parseDiningInput('不想吃火锅，附近找家烧烤').constraints)
+      .toMatchObject({ cuisineKeyword: '烧烤', area: null });
+  });
+
+  it.each(['一桌只可使用1张', '每桌最多用一张', '每单仅可使用1张', '同一桌不可叠加', '每次消费只可用1张'])(
+    'does not multiply a shared voucher by party size for %s',
+    (rules) => {
+      expect(quoteVoucher(voucher({ rules }), 12_000, NOW).applicabilityReason)
+        .toBe('table_limit_requires_verification');
+    },
+  );
+});
+
+it('does not distribute two remaining vouchers across four diners', () => {
+  const quote = quoteVoucher(voucher({ type: 1, stock: 2 }), 12_000, NOW, '2', 4);
+  expect(quote.applicability).toBe('not_applicable');
+});
+
+it('preserves negated preferences when a later turn only changes party size', () => {
+  const parsed = parseDiningInput('不要火锅了', { cuisineKeyword: '火锅' });
+  expect(parsed.constraints).toMatchObject({ excludedCuisines: ['火锅'] });
+  const updated = parseDiningInput('改成四个人', { excludedCuisines: ['火锅'] });
+  expect(updated.constraints).toMatchObject({ excludedCuisines: ['火锅'] });
+  const reverted = parseDiningInput('还是想吃火锅', { excludedCuisines: ['火锅'] });
+  expect(reverted.constraints).toMatchObject({ cuisineKeyword: '火锅' });
+  expect(reverted.constraints).not.toHaveProperty('excludedCuisines');
+});

@@ -403,6 +403,10 @@ describeIf('DurableRunLedger against real Postgres', () => {
         },
       }),
     ).resolves.toMatchObject({ scope: 'role:1:writer', turn: 1 });
+    expect(await ledger.latestUsageByScope(run.id)).toMatchObject([
+      { scope: 'role:1:writer', turn: 1, cumulative: { inputTokens: 50 } },
+      { scope: 'run', turn: 3, cumulative: { inputTokens: 300 } },
+    ]);
 
     await expect(
       ledger.appendUsageSnapshot(run.id, {

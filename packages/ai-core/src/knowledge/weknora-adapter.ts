@@ -440,6 +440,7 @@ export class WeKnoraAdapter {
         sourceIds: slice.sourceIds,
         content: slice.content,
         dimensions: slice.dimensions,
+        ...(slice.capturedAt === undefined ? {} : { capturedAt: slice.capturedAt }),
         docVersionHash: active.docVersionHash,
         score,
       });

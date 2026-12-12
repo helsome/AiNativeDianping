@@ -432,6 +432,7 @@ describe('GroundedAgentLoopEngine', () => {
       responses: [
         {
           text: 'Result: {"recommendation":"shop-1","confidence":0.92}',
+          usage: { inputTokens: 37, outputTokens: 13, cacheReadTokens: 0, costUsd: 0.01 },
         },
       ],
     });
@@ -459,6 +460,9 @@ describe('GroundedAgentLoopEngine', () => {
 
     expect(run.status).toBe('failed');
     expect(run.errorCode).toBe('structured_result_not_submitted');
+    expect(await runtime.getXRay(started.runId)).toMatchObject({
+      turnCount: 1, inputTokens: 37, outputTokens: 13, totalCostUsd: 0.01,
+    });
   });
 
   it('emits redacted memory and versioned knowledge grounding events', async () => {
@@ -759,6 +763,12 @@ describe('MultiAgentOrchestratorEngine', () => {
     expect(
       (await ledger.listAgentTasks(started.runId)).map((task) => task.role),
     ).toEqual(['stalled']);
+    expect(await runtime.getXRay(started.runId)).toMatchObject({
+      failedRole: 'stalled', completedRoles: [],
+    });
+    expect((await ledger.listAgentTasks(started.runId))[0]).toMatchObject({
+      status: 'failed', leaseOwner: null, leaseExpiresAt: null,
+    });
   });
 
   it('scopes each role to its own tool whitelist and synthesizes at the supervisor', async () => {

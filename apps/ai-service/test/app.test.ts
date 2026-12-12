@@ -73,6 +73,21 @@ const validRequest = {
 };
 
 describe('AI service routes', () => {
+  it('lists only the authenticated merchant’s grants and fails closed when not configured', async () => {
+    const { deps } = createServiceFixture();
+    const path = '/api/v1/ai/merchant/shop-ids';
+    const unavailable = await createAiServiceApp(deps).request(path, { headers: identityHeaders });
+    expect(unavailable.status).toBe(503);
+    const app = createAiServiceApp({
+      ...deps,
+      authorizedMerchantShopIds: (userId: string) => userId === TEST_USER_ID ? ['101'] : [],
+    });
+    expect((await app.request(path)).status).toBe(401);
+    expect(await (await app.request(path, { headers: identityHeaders })).json()).toEqual({ shopIds: ['101'] });
+    const forged = await app.request(path + '?userId=' + TEST_USER_ID, { headers: otherIdentityHeaders });
+    expect(await forged.json()).toEqual({ shopIds: [] });
+    expect(forged.headers.get('cache-control')).toContain('no-store');
+  });
   it('serves health, scenes, and degradation drill controls', async () => {
     const { deps } = createServiceFixture();
     const app = createAiServiceApp(deps);

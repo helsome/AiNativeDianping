@@ -1,4 +1,4 @@
-import type { SceneManifest } from '@dianping/ai-core';
+import { ProposalIdempotencyConflictError, type SceneManifest } from '@dianping/ai-core';
 
 import { SeckillToolError } from './java.js';
 import { parseSeckillIntent, seckillIdempotencyKey } from './parse.js';
@@ -88,34 +88,38 @@ export function createSeckillGuardedBuyScene(): SceneManifest<SeckillBuyResult> 
       ],
       toolName: SECKILL_BUY_TOOL_NAME,
       riskLevel: 'financial_write',
-      buildArguments(input, request, precheckResults) {
-        const intent = parseSeckillIntent(input, request.metadata);
-        const parsed = seckillPrecheckRecordSchema.safeParse(
-          precheckResults[0]?.data,
-        );
-        if (!parsed.success) {
-          throw new SeckillToolError(
-            'seckill_precheck_contract_invalid',
-            '秒杀预检工具没有返回可校验的记录',
-          );
-        }
-        const record = parsed.data;
-        if (!record.eligibility.eligible) {
-          throw new SeckillIneligibleError(record.eligibility);
-        }
+      buildArguments(_input, _request, precheckResults, _upstream, key) {
+        const record = seckillPrecheckRecordSchema.parse(precheckResults[0]?.data);
         return {
           voucherId: record.voucher.id,
-          card: buildProposalCard(
-            record,
-            seckillIdempotencyKey(request.userId, intent),
-          ),
+          card: buildProposalCard(record, key),
         };
       },
-      idempotencyKey(input, request) {
-        return seckillIdempotencyKey(
-          request.userId,
-          parseSeckillIntent(input, request.metadata),
-        );
+      async idempotencyKey(input, request, prechecks, findProposal) {
+        const parsed = seckillPrecheckRecordSchema.safeParse(prechecks[0]?.data);
+        if (!parsed.success) {
+          throw new SeckillToolError('seckill_precheck_contract_invalid', '秒杀预检工具没有返回可校验的记录');
+        }
+        const { eligibility, voucher } = parsed.data;
+        if (!eligibility.eligible) throw new SeckillIneligibleError(eligibility);
+        const intent = parseSeckillIntent(input, request.metadata);
+        const base = seckillIdempotencyKey(request.userId, { ...intent, voucherId: voucher.id });
+        // Older versions addressed shop-only requests by shop. Preserve any
+        // still-live or uncertain action on this voucher across the migration.
+        const legacy = await findProposal(`dp-seckill:v1:${request.userId}:shop-${intent.shopId}`);
+        if (legacy && legacy.arguments['voucherId'] === voucher.id &&
+          !['rejected', 'expired'].includes(legacy.status)) {
+          throw new ProposalIdempotencyConflictError(base);
+        }
+        // A rejection/expiry is immutable and predates the Java write. Both
+        // concurrent callers derive the same successor; the UNIQUE constraint
+        // selects one winner. Never advance past an uncertain execution.
+        let key = base;
+        for (;;) {
+          const previous = await findProposal(key);
+          if (!previous || !['rejected', 'expired'].includes(previous.status)) return key;
+          key = `${base}:after:${previous.proposalId}`;
+        }
       },
       expiresInMs: SECKILL_APPROVAL_TTL_MS,
       summarize(result) {

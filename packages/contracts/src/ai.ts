@@ -288,6 +288,8 @@ export const xRayTraceSummarySchema = z
     strategy: executionStrategySchema,
     status: runStatusSchema,
     routeReason: z.string().min(1).max(500),
+    failedRole: z.string().min(1).max(128).optional(),
+    completedRoles: z.array(z.string().min(1).max(128)).optional(),
     turnCount: z.number().int().nonnegative(),
     toolCallCount: z.number().int().nonnegative(),
     inputTokens: z.number().int().nonnegative(),

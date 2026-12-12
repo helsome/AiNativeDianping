@@ -81,9 +81,11 @@ export class IntentRouter {
       .list()
       .filter((scene) => scene.strategy !== 'async_event_pipeline')
       .map((scene) => {
-        const matchedKeywords = scene.routing.keywords.filter((keyword) =>
+        const intent = scene.matchIntent?.(request);
+        const matchedKeywords = intent === false ? [] : scene.routing.keywords.filter((keyword) =>
           request.input.includes(keyword),
         );
+        if (intent && matchedKeywords.length === 0) matchedKeywords.push(intent);
         const score =
           matchedKeywords.length * 100 + (scene.routing.priority ?? 0);
         return { scene, score, matchedKeywords };

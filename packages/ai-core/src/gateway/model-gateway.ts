@@ -439,10 +439,11 @@ export class ModelGateway {
       direct.usage === undefined
         ? cloneUsage(ZERO_USAGE)
         : cloneUsage(direct.usage);
-    usageLedger.onTurnUsage(usage, {
+    const snapshot = usageLedger.onTurnUsage(usage, {
       provider: 'direct_cache',
       model: 'java_cache_direct',
     });
+    request.onUsageSnapshot?.(snapshot);
     if (reservation !== undefined) {
       await this.budget?.recordActual(reservation, usage.costUsd);
     }
@@ -495,10 +496,11 @@ export class ModelGateway {
       );
       request.signal?.throwIfAborted();
       cumulative = addUsage(cumulative, response.usage);
-      usageLedger.onTurnUsage(cumulative, {
+      const snapshot = usageLedger.onTurnUsage(cumulative, {
         provider: response.provider,
         model: response.model,
       });
+      request.onUsageSnapshot?.(snapshot);
       if (reservation !== undefined) {
         await this.budget?.recordActual(reservation, cumulative.costUsd);
       }
@@ -801,10 +803,11 @@ export class ModelGateway {
               : { signal: options.signal }),
           });
           cumulative = addUsage(cumulative, response.usage);
-          usageLedger.onTurnUsage(cumulative, {
+          const snapshot = usageLedger.onTurnUsage(cumulative, {
             provider: response.provider,
             model: response.model,
           });
+          request.onUsageSnapshot?.(snapshot);
           if (reservation !== undefined) {
             await this.budget?.recordActual(reservation, cumulative.costUsd);
           }

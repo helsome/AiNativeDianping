@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { userDtoSchema, uuidSchema } from '@dianping/contracts';
+import { shopSchema } from './api';
+import { javaIdSchema, userDtoSchema, uuidSchema } from '@dianping/contracts';
 import { z } from 'zod';
 
 const COOKIE = 'dp_web_session';
@@ -221,10 +222,33 @@ export async function handleWebApi(
       const keyword =
         new URL(request.url).searchParams.get('keyword')?.trim() ?? '';
       if (keyword.length > 100) return fail(400, '门店关键词过长。');
-      const response = await java(
-        `/shop/search?current=1&size=20&sortBy=score${keyword ? `&keyword=${encodeURIComponent(keyword)}` : ''}`,
-      );
-      return relay(response);
+      const grants = await upstream(aiBase, '/api/v1/ai/merchant/shop-ids', {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (grants.status === 401) return fail(401, '登录已失效，请重新登录。');
+      if (grants.status === 403) return fail(403, '当前账号没有门店管理权限。');
+      if (!grants.ok) {
+        const error = await grants.json().catch(() => null);
+        return fail(grants.status >= 500 ? grants.status : 502,
+          error?.error?.code === 'merchant_grants_unconfigured'
+            ? '商家门店授权尚未配置，请联系管理员。'
+            : '暂时无法核实门店授权，请稍后重试。');
+      }
+      const ids = z.object({ shopIds: z.array(javaIdSchema) }).safeParse(await grants.json());
+      if (!ids.success) return fail(502, '门店授权数据异常，请重新加载。');
+      const data = [];
+      const shopResult = z.object({ success: z.literal(true), data: shopSchema });
+      for (const id of ids.data.shopIds) {
+        const response = await java(`/shop/${id}`);
+        if (!response.ok) return fail(502, '暂时无法读取授权门店，请稍后重试。');
+        const result = shopResult.safeParse(await response.json());
+        if (!result.success || result.data.data.id !== id)
+          return fail(502, '授权门店信息不匹配，请联系管理员核对。');
+        const shop = result.data.data;
+        if (!keyword || shop.name.includes(keyword) || shop.area?.includes(keyword))
+          data.push(shop);
+      }
+      return json({ success: true, data });
     }
     let endpoint: string;
     if (route === 'scenes') endpoint = '/api/v1/ai/scenes';

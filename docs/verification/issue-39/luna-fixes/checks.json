@@ -1,0 +1,458 @@
+{
+  "verified": "2026-12-12",
+  "base": "9072998",
+  "model": "codex/gpt-6-luna",
+  "adapters": {
+    "memory": "local",
+    "knowledge": "local",
+    "usage": "postgres"
+  },
+  "tests": [
+    31,
+    81,
+    368,
+    285
+  ],
+  "eval": {
+    "passed": 49,
+    "total": 49,
+    "persisted": true,
+    "mutationSelfTest": "pass"
+  },
+  "browser": {
+    "checkpointsTotal": 11,
+    "checkpointsPassed": 11,
+    "assertionsTotal": 10,
+    "assertionsPassed": 10,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "hydrationErrorCount": 0
+  },
+  "replay": {
+    "sessionId": "0d4a2910-8908-4842-a125-77b7cb5603c5",
+    "forbiddenStatus": 403,
+    "forbiddenCode": "merchant_authorization_denied",
+    "runId": "ac590589-bc75-435b-b5ce-9d5f78335bfb",
+    "replay": 200,
+    "compose": true,
+    "result_submitted": true,
+    "modelTranscribed": false,
+    "oldXray": {
+      "status": "failed",
+      "failedRole": "PromoStrategistAgent",
+      "completedRoles": [
+        "ReviewAnalystAgent",
+        "CompetitorGeoAgent"
+      ],
+      "turnCount": 6,
+      "input": 40749,
+      "output": 5209
+    }
+  },
+  "unauthorizedRuns": 0,
+  "mysql": {
+    "stock_202": 5,
+    "orders_for_2003": 0,
+    "shop101_vouchers": "201,202"
+  },
+  "redisStock202": 5,
+  "quickFind": {
+    "size": 5,
+    "sortBy": "score",
+    "typeId": "1",
+    "current": 1,
+    "keyword": "烧烤",
+    "location": {
+      "x": 120.15012,
+      "y": 30.3341,
+      "label": "杭州拱宸桥演示商圈（默认定位）",
+      "source": "default"
+    },
+    "radiusMeters": 2000,
+    "typeIdSource": "broad_food_default",
+    "excludedCuisines": [
+      "火锅"
+    ]
+  },
+  "dining": [
+    {
+      "id": "99944f20-0842-4100-b563-6f3249a46d62",
+      "filters": {
+        "area": null,
+        "dietary": [],
+        "whenText": "今晚",
+        "partySize": 4,
+        "unresolved": [
+          "未识别具体商圈，按关键词与人均筛选",
+          "未确认是否需要停车",
+          "到店时段未与门店营业时间做机器核验"
+        ],
+        "cuisineKeyword": null,
+        "parkingRequired": false,
+        "avoidMarketingHype": false,
+        "requestedDimensions": [],
+        "budgetPerPersonCents": 10000,
+        "explicitPerPersonCents": 10000
+      },
+      "summary": "为 4 人的聚餐规划，今晚，人均预算 100.00 元：推荐 1 家，预计券后人均 75.90 元 起；5 家因约束或证据问题排除；附 3 项证据缺口。",
+      "candidates": [
+        "运河里杭帮菜",
+        "新白鹿餐厅(运河上街店)",
+        "蔡馬洪涛烤肉·老北京铜锅涮羊肉",
+        "浅草屋寿司（运河上街店）",
+        "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)",
+        "幸福里老北京涮锅（丝联店）"
+      ]
+    },
+    {
+      "id": "d29e700b-c1d0-4d3d-9ee0-e0030699187b",
+      "filters": {
+        "area": null,
+        "dietary": [],
+        "whenText": "周六晚上",
+        "partySize": 4,
+        "unresolved": [
+          "未识别具体商圈，按关键词与人均筛选",
+          "未确认是否需要停车",
+          "到店时段未与门店营业时间做机器核验"
+        ],
+        "cuisineKeyword": "火锅",
+        "parkingRequired": false,
+        "totalBudgetCents": 40000,
+        "avoidMarketingHype": false,
+        "requestedDimensions": [
+          "taste"
+        ],
+        "budgetPerPersonCents": 10000
+      },
+      "summary": "为 4 人的聚餐规划，周六晚上，总预算 400.00 元，人均预算 100.00 元：暂无满足全部约束的推荐；1 家因约束或证据问题排除；附 1 项证据缺口。",
+      "candidates": [
+        "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)"
+      ]
+    },
+    {
+      "id": "ac590589-bc75-435b-b5ce-9d5f78335bfb",
+      "filters": {
+        "area": "运河上街",
+        "dietary": [],
+        "whenText": null,
+        "partySize": 4,
+        "unresolved": [],
+        "cuisineKeyword": null,
+        "parkingRequired": true,
+        "parkingPreference": true,
+        "avoidMarketingHype": false,
+        "requestedDimensions": [
+          "marketing",
+          "parking",
+          "taste"
+        ],
+        "budgetPerPersonCents": 15000,
+        "explicitPerPersonCents": 15000
+      },
+      "summary": "为 4 人在运河上街的聚餐规划，人均预算 150.00 元：推荐 1 家，预计券后人均 75.90 元 起；3 家因约束或证据问题排除；附 6 项证据缺口。",
+      "candidates": [
+        "运河里杭帮菜",
+        "新白鹿餐厅(运河上街店)",
+        "浅草屋寿司（运河上街店）",
+        "羊老三羊蝎子牛仔排北派炭火锅(运河上街店)"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "7607a891-d572-4c6b-8695-871bd116ace3",
+      "scene_id": "merchant.ops_workbench",
+      "status": "failed",
+      "error_code": "run_failed",
+      "seconds_to_result_or_proposal": 128.601,
+      "roles": {
+        "CompetitorGeoAgent": "completed",
+        "ReviewAnalystAgent": "completed",
+        "PromoStrategistAgent": "failed"
+      },
+      "tools": [
+        "merchant_review_evidence",
+        "submit_structured_result",
+        "merchant_competitor_evidence",
+        "submit_structured_result"
+      ],
+      "turns": 6,
+      "input_tokens": 40749,
+      "output_tokens": 5209
+    },
+    {
+      "id": "bba1bc7f-0220-40b9-8065-d67c064574fa",
+      "scene_id": "merchant.ops_workbench",
+      "status": "cancelled",
+      "error_code": "hitl_rejected",
+      "seconds_to_result_or_proposal": 14.943,
+      "decision": "rejected",
+      "roles": {
+        "CompetitorGeoAgent": "completed",
+        "ReviewAnalystAgent": "completed",
+        "RiskSupervisorAgent": "completed",
+        "PromoStrategistAgent": "completed"
+      },
+      "tools": [
+        "merchant_review_evidence",
+        "merchant_competitor_evidence",
+        "merchant_campaign_draft",
+        "merchant_campaign_risk",
+        "merchant_campaign_risk"
+      ],
+      "turns": 4,
+      "input_tokens": 15485,
+      "output_tokens": 324
+    },
+    {
+      "id": "8f477a3d-4c43-4f20-8ac7-65940bcadf59",
+      "scene_id": "lbs.quick_find",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 0.058,
+      "tools": [
+        "lbs_quick_find_search"
+      ],
+      "keyword": "烧烤"
+    },
+    {
+      "id": "79f83068-e0dc-4ef3-ab45-fe41c68aecbc",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 12.698,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 5,
+      "input_tokens": 25150,
+      "output_tokens": 252,
+      "diners": 4,
+      "budget_cents": 10000,
+      "memory_hits": 0,
+      "wiki": "partial"
+    },
+    {
+      "id": "dcde4b1b-9760-43aa-8e37-bdc58615b74f",
+      "scene_id": "seckill.guarded_buy",
+      "status": "cancelled",
+      "error_code": "hitl_rejected",
+      "seconds_to_result_or_proposal": 0.08,
+      "decision": "rejected",
+      "tools": [
+        "seckill_guarded_precheck"
+      ]
+    },
+    {
+      "id": "98ba9911-2a89-4e5b-b16e-b4fe2642c8ea",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 9.251,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 5,
+      "input_tokens": 23379,
+      "output_tokens": 131,
+      "diners": 4,
+      "budget_cents": 10000,
+      "memory_hits": 0,
+      "wiki": "unavailable"
+    },
+    {
+      "id": "ad95521a-eb79-4f66-838d-d77952612964",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 11.479,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 4,
+      "input_tokens": 19744,
+      "output_tokens": 162,
+      "diners": 4,
+      "budget_cents": 15000,
+      "memory_hits": 0,
+      "wiki": "partial"
+    },
+    {
+      "id": "a1dbc32a-20e2-4d42-86f4-9dd660a2ba7c",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 13.287,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_stage_memory",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 5,
+      "input_tokens": 24863,
+      "output_tokens": 217,
+      "diners": 4,
+      "budget_cents": 10000,
+      "memory_hits": 0,
+      "wiki": "partial"
+    },
+    {
+      "id": "f3b1bdd9-2e9c-4932-a168-8ee7d3750375",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 7.256,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 4,
+      "input_tokens": 19780,
+      "output_tokens": 153,
+      "diners": 4,
+      "budget_cents": 10000,
+      "memory_hits": 1,
+      "wiki": "partial"
+    },
+    {
+      "id": "08150035-b534-4210-b0d5-3da704476e51",
+      "scene_id": "merchant.ops_workbench",
+      "status": "cancelled",
+      "error_code": "hitl_rejected",
+      "seconds_to_result_or_proposal": 11.927,
+      "decision": "rejected",
+      "roles": {
+        "CompetitorGeoAgent": "completed",
+        "ReviewAnalystAgent": "completed",
+        "RiskSupervisorAgent": "completed",
+        "PromoStrategistAgent": "completed"
+      },
+      "tools": [
+        "merchant_review_evidence",
+        "merchant_competitor_evidence",
+        "merchant_campaign_draft",
+        "merchant_campaign_risk",
+        "merchant_campaign_risk"
+      ],
+      "turns": 4,
+      "input_tokens": 15519,
+      "output_tokens": 316
+    },
+    {
+      "id": "d29e700b-c1d0-4d3d-9ee0-e0030699187b",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 8.138,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 5,
+      "input_tokens": 23379,
+      "output_tokens": 131,
+      "diners": 4,
+      "budget_cents": 10000,
+      "memory_hits": 0,
+      "wiki": "unavailable"
+    },
+    {
+      "id": "ac590589-bc75-435b-b5ce-9d5f78335bfb",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 9.239,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 4,
+      "input_tokens": 19858,
+      "output_tokens": 200,
+      "diners": 4,
+      "budget_cents": 15000,
+      "memory_hits": 0,
+      "wiki": "partial"
+    },
+    {
+      "id": "f31c1d82-bbfc-41a3-8987-a1367fb40eab",
+      "scene_id": "seckill.guarded_buy",
+      "status": "failed",
+      "error_code": "proposal_idempotency_conflict",
+      "seconds_to_result_or_proposal": 0.083,
+      "tools": [
+        "seckill_guarded_precheck"
+      ]
+    },
+    {
+      "id": "b8fab3eb-d1eb-40e0-ad98-bd8adbf7d867",
+      "scene_id": "seckill.guarded_buy",
+      "status": "cancelled",
+      "error_code": "hitl_rejected",
+      "seconds_to_result_or_proposal": 0.089,
+      "decision": "rejected",
+      "tools": [
+        "seckill_guarded_precheck"
+      ]
+    },
+    {
+      "id": "4fd13a18-f14d-4818-a517-fb04ebbe507a",
+      "scene_id": "seckill.guarded_buy",
+      "status": "cancelled",
+      "error_code": "hitl_rejected",
+      "seconds_to_result_or_proposal": 0.085,
+      "decision": "rejected",
+      "tools": [
+        "seckill_guarded_precheck"
+      ]
+    },
+    {
+      "id": "99944f20-0842-4100-b563-6f3249a46d62",
+      "scene_id": "dining.smart_plan",
+      "status": "completed",
+      "seconds_to_result_or_proposal": 9.244,
+      "tools": [
+        "dining_smart_plan_constraints",
+        "dining_smart_plan_search",
+        "dining_smart_plan_voucher_quotes",
+        "dining_smart_plan_evidence",
+        "dining_smart_plan_compose"
+      ],
+      "turns": 4,
+      "input_tokens": 20130,
+      "output_tokens": 173,
+      "diners": 4,
+      "budget_cents": 10000,
+      "memory_hits": 0,
+      "wiki": "partial"
+    },
+    {
+      "id": "9c2d547b-3215-4d83-88b7-80e3256c700b",
+      "scene_id": "seckill.guarded_buy",
+      "status": "cancelled",
+      "error_code": "hitl_rejected",
+      "seconds_to_result_or_proposal": 0.069,
+      "decision": "rejected",
+      "tools": [
+        "seckill_guarded_precheck"
+      ]
+    }
+  ]
+}

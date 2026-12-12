@@ -52,9 +52,11 @@ export class GuardedHitlTxEngine implements StrategyEngine {
       precheckResults.push(invocation.result);
     }
 
-    const idempotencyKey = plan.idempotencyKey(
+    const idempotencyKey = await plan.idempotencyKey(
       context.request.input,
       context.request,
+      precheckResults,
+      key => context.ledger.findProposalByKey(key),
     );
     if (idempotencyKey.length === 0 || idempotencyKey.length > 255) {
       throw new EngineConfigurationError(
@@ -65,6 +67,8 @@ export class GuardedHitlTxEngine implements StrategyEngine {
       context.request.input,
       context.request,
       precheckResults,
+      upstreamOutput,
+      idempotencyKey,
     );
     if (upstreamOutput !== undefined) {
       try {

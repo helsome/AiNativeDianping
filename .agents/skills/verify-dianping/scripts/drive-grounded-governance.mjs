@@ -137,7 +137,13 @@ async function run(identity, sceneId, input, metadata = {}) {
     'completed',
     `scene ${sceneId} did not complete`,
   );
-  assert.match(result.text, /submit_structured_result|structured_result/);
+  if (sceneId === 'dining.smart_plan') {
+    assert.match(result.text, /dining_smart_plan_compose/);
+    assert.match(result.text, /result_submitted/);
+    assert.doesNotMatch(result.text, /submit_structured_result/);
+  } else {
+    assert.match(result.text, /submit_structured_result|structured_result/);
+  }
   return detail.run.output.result;
 }
 try {

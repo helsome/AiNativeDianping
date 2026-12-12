@@ -120,9 +120,7 @@ CREATE TABLE IF NOT EXISTS ai_agent_tasks (
   task_key varchar(128) NOT NULL,
   role varchar(128) NOT NULL,
   ordinal integer NOT NULL CHECK (ordinal >= 0),
-  status varchar(16) NOT NULL CHECK (
-    status IN ('pending', 'running', 'completed')
-  ),
+  status varchar(16) NOT NULL,
   input jsonb NOT NULL,
   output jsonb,
   lease_owner varchar(255),
@@ -133,7 +131,7 @@ CREATE TABLE IF NOT EXISTS ai_agent_tasks (
   completed_at timestamptz,
   PRIMARY KEY (run_id, task_key),
   UNIQUE (run_id, ordinal),
-  CHECK (
+  CONSTRAINT ai_agent_tasks_lifecycle_check CHECK (
     (status = 'pending' AND lease_owner IS NULL
       AND lease_expires_at IS NULL AND output IS NULL
       AND completed_at IS NULL)
@@ -144,6 +142,10 @@ CREATE TABLE IF NOT EXISTS ai_agent_tasks (
     OR
     (status = 'completed' AND lease_owner IS NULL
       AND lease_expires_at IS NULL AND output IS NOT NULL
+      AND completed_at IS NOT NULL)
+    OR
+    (status = 'failed' AND lease_owner IS NULL
+      AND lease_expires_at IS NULL AND output IS NULL
       AND completed_at IS NOT NULL)
   )
 );

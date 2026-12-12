@@ -127,6 +127,7 @@ export interface GatewayRunRequest {
   signal?: AbortSignal | undefined;
   estimatedCostUsd?: number | undefined;
   usageScope?: string | undefined;
+  onUsageSnapshot?(entry: UsageLedgerEntry): void;
   /** Use Pi Agent Core as the multi-turn ReAct loop for this run. */
   usePiAgentLoop?: boolean | undefined;
   /** Tools that must be the only tool call in their assistant turn. */

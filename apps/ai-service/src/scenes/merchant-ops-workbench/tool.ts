@@ -250,12 +250,14 @@ export async function reviewEvidence(
     },
     sources,
     painPoints: [
-      { topic: '排队与等候', pattern: /排队|等位|上菜慢|等了/ },
+      { topic: '排队与等候', pattern: /排队|等位|上菜慢|(?:等|排)了(?:好久|很久|半天|[零一二两三四五六七八九十百半数多几\d]+(?:个)?(?:分钟|小时|刻钟))/u },
       { topic: '服务体验', pattern: /服务差|态度差|服务不好/ },
       { topic: '餐品与性价比', pattern: /难吃|太贵|不值|分量少/ },
     ]
       .flatMap(({ topic, pattern }) => {
-        const matched = sources.filter((item) => pattern.test(item.content));
+        const matched = sources.filter((item) => pattern.test(
+          item.content.replace(/(?:不用|无需|不必|没有|不用再|不需要|没怎么|没|免)(?:再|怎么|长时间)?(?:排队|等位|等候)/gu, ''),
+        ));
         return matched.length === 0
           ? []
           : [

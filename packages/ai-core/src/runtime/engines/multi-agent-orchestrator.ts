@@ -84,6 +84,7 @@ export class MultiAgentOrchestratorEngine implements StrategyEngine {
               role,
               input,
               `role:${index}:${role.role}`,
+              context, outputs, runCreatedAt,
             ),
           ),
       );
@@ -124,6 +125,7 @@ export class MultiAgentOrchestratorEngine implements StrategyEngine {
             plan.supervisor,
             supervisorInput,
             `supervisor:${plan.supervisor.role}`,
+            context, outputs, runCreatedAt,
           ),
         ),
     );

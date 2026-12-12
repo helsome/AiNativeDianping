@@ -114,7 +114,10 @@ export interface EventStreamOptions {
   follow?: boolean;
 }
 
+type UsageByScope = Map<string, { turn: number; cumulative: TokenUsage }>;
+
 interface ExecuteRunInput {
+  usageByScope: UsageByScope;
   runId: string;
   request: AiRunRequest;
   route: RouteDecision;
@@ -303,6 +306,7 @@ export class AiRuntime {
     });
 
     const execution: ExecuteRunInput = {
+      usageByScope: new Map(),
       runId,
       request,
       route,
@@ -485,6 +489,10 @@ export class AiRuntime {
       if (parsed.success) {
         return xRayTraceSummarySchema.parse({
           ...parsed.data,
+          ...(run.status === 'failed' && parsed.data.turnCount === 0
+            ? await this.recoverFailedUsage(runId, parsed.data) : {}),
+          ...(run.status === 'failed' && !parsed.data.completedRoles
+            ? await this.failedRoles(runId, run.strategy) : {}),
           status: run.status,
           ...(run.completedAt === null ? {} : { completedAt: run.completedAt }),
         });
@@ -752,13 +760,11 @@ export class AiRuntime {
     const retryable =
       error instanceof JavaBridgeUncertainError ||
       code === 'effect_may_have_completed';
-    const metrics = await this.metricsFromEvents(runId);
-    const xray = this.xrayOf(
-      input,
-      metrics,
-      this.clock().toISOString(),
-      'failed',
-    );
+    const metrics = await this.metricsFromEvents(runId, input.usageByScope);
+    const xray = {
+      ...this.xrayOf(input, metrics, this.clock().toISOString(), 'failed'),
+      ...await this.failedRoles(runId, input.strategy),
+    };
 
     try {
       await emitter.transition('failed', {
@@ -889,6 +895,7 @@ export class AiRuntime {
     });
     try {
       await this.executeRun({
+        usageByScope: new Map(),
         runId: run.id,
         request,
         route,
@@ -909,6 +916,7 @@ export class AiRuntime {
     return {
       runId: input.runId,
       runClaim: input.claim,
+      recordUsage: (scope, snapshot) => input.usageByScope.set(scope, snapshot),
       request: input.request,
       scene: input.route.scene,
       route: input.route,
@@ -968,7 +976,45 @@ export class AiRuntime {
     });
   }
 
-  private async metricsFromEvents(runId: string): Promise<EngineMetrics> {
+  private async failedRoles(runId: string, strategy: ExecutionStrategy) {
+    if (strategy !== 'multi_agent_orchestrator') return {};
+    const tasks = await this.ledger.listAgentTasks(runId).catch(() => []);
+    const failed = tasks.find(t => t.status === 'failed' || t.status === 'running');
+    return {
+      completedRoles: tasks.filter(t => t.status === 'completed').map(t => t.role),
+      ...(failed ? { failedRole: failed.role } : {}),
+    };
+  }
+
+  private async recordedUsage(runId: string, live: UsageByScope) {
+    // A process restart can leave earlier roles only in Postgres. A timeout
+    // can also race the last asynchronous append, so merge per scope.
+    const scopes = new Map(live);
+    const stored = await this.ledger.latestUsageByScope?.(runId).catch(() => []) ?? [];
+    for (const entry of stored) {
+      if (entry.turn > (scopes.get(entry.scope)?.turn ?? 0)) scopes.set(entry.scope, entry);
+    }
+    let usage = ZERO_ENGINE_METRICS.usage;
+    let turnCount = 0;
+    for (const snapshot of scopes.values()) {
+      usage = addUsage(usage, snapshot.cumulative);
+      turnCount += snapshot.turn;
+    }
+    return { usage, turnCount };
+  }
+
+  private async recoverFailedUsage(runId: string, stored: XRayTraceSummary) {
+    const { usage, turnCount } = await this.recordedUsage(runId, new Map());
+    if (turnCount === 0) return {};
+    return {
+      turnCount,
+      inputTokens: stored.inputTokens + usage.inputTokens,
+      outputTokens: stored.outputTokens + usage.outputTokens,
+      totalCostUsd: stored.totalCostUsd + usage.costUsd,
+    };
+  }
+
+  private async metricsFromEvents(runId: string, live: UsageByScope): Promise<EngineMetrics> {
     const events = await listAllEventsAfter(this.ledger, runId, undefined);
     let toolCallCount = 0;
     for (const event of events) {
@@ -976,6 +1022,7 @@ export class AiRuntime {
     }
     return {
       ...ZERO_ENGINE_METRICS,
+      ...await this.recordedUsage(runId, live),
       toolCallCount,
       knowledgeVersionHashes: [],
     };

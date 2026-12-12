@@ -10,6 +10,8 @@ After baseline/kernel/fast/transaction drivers, run `scripts/drive-grounded-gove
 
 ## Gotchas
 
+- Check “周六晚上四个人聚餐，总预算400元，想吃火锅” without a scene hint. Expect four diners and 10,000 cents per person. Exclude a 101 yuan shop without an applicable voucher. Only food shops may enter the candidate list.
+- The compose tool returns the validated card directly. Require a `result_submitted` event and no model transcription. In live mode, local memory and Wiki require PostgreSQL. Initial indexing is a sample of public sources, so verify gaps as well as citations.
 - Evidence availability and allergy safety are separate. Unknown allergen safety excludes a candidate rather than producing a fabricated safe recommendation.
 - Empty results with explicit gaps can be correct. Do not inject a Wiki or relax allergy rules to force recommendations.
 - Under manual or automatic degradation, the shared runtime may execute only basic LBS reads. The consumer warning explicitly says dietary/allergen, parking and voucher conditions were not verified. A fallback ranking is not a safe multi-constraint plan.

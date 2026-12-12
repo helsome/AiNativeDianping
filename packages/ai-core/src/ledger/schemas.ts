@@ -134,7 +134,7 @@ export const agentTaskRowSchema = z.object({
   task_key: z.string().min(1).max(128),
   role: z.string().min(1).max(128),
   ordinal: z.coerce.number().int().nonnegative(),
-  status: z.enum(['pending', 'running', 'completed']),
+  status: z.enum(['pending', 'running', 'completed', 'failed']),
   input: z.unknown(),
   output: z.unknown().nullable(),
   lease_owner: z.string().max(255).nullable(),

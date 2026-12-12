@@ -204,6 +204,31 @@ describe('seckill.guarded_buy scene', () => {
     expect(arguments_.card.eligibility.eligible).toBe(true);
   });
 
+  it('allows a fresh confirmation after rejection while collapsing concurrent shop and voucher requests', async () => {
+    const { java, fixture } = createHarness();
+    const precheck = (input = '帮我抢门店 101 的秒杀券 202') => runScene(
+      fixture.runtime, { sceneId: SECKILL_SCENE_ID, input, userId: TEST_USER_ID },
+      { authToken: TEST_USER_TOKEN },
+    );
+    const first = await singleProposal(fixture, (await precheck()).runId);
+    await fixture.runtime.decideProposal({
+      proposalId: first.proposalId, decision: 'reject', authToken: TEST_USER_TOKEN,
+    });
+    const attempts = await Promise.all([precheck(), precheck('帮我抢门店 101 的秒杀券')]);
+    expect(attempts.map(a => a.run.status).sort()).toEqual(['awaiting_confirmation', 'failed']);
+    const winner = attempts.find(a => a.run.status === 'awaiting_confirmation')!;
+    const proposal = await singleProposal(fixture, winner.runId);
+    expect(proposal.idempotencyKey).not.toBe(first.idempotencyKey);
+    expect(seckillBuyInputSchema.parse(proposal.arguments).card.idempotencyKey).toBe(proposal.idempotencyKey);
+    expect(attempts.find(a => a.run.status === 'failed')?.run.errorCode).toBe('proposal_idempotency_conflict');
+    expect((await fixture.runtime.listProposals(first.runId))[0]?.status).toBe('rejected');
+    await fixture.runtime.decideProposal({
+      proposalId: proposal.proposalId, decision: 'reject', authToken: TEST_USER_TOKEN,
+    });
+    expect((await precheck()).run.status).toBe('awaiting_confirmation');
+    expect(java.requests.filter(r => r.method === 'POST')).toHaveLength(0);
+  });
+
   it('executes once after approval with the stored key and polls the real order read', async () => {
     const { java, fixture } = createHarness({
       orderRead: (attempt) =>
@@ -353,6 +378,11 @@ describe('seckill.guarded_buy scene', () => {
     expect(decision.run.status).toBe('failed');
     expect(decision.run.errorCode).toBe('effect_may_have_completed');
     expect(decision.run.output).toMatchObject({ partial: true });
+    const retry = await runScene(fixture.runtime, {
+      sceneId: SECKILL_SCENE_ID, input: '帮我抢门店 101 的秒杀券 202', userId: TEST_USER_ID,
+    }, { authToken: TEST_USER_TOKEN });
+    expect(retry.run.errorCode).toBe('proposal_idempotency_conflict');
+    expect(await fixture.runtime.listProposals(retry.runId)).toHaveLength(0);
     expect(
       java.requests.filter((request) => request.method === 'POST'),
     ).toHaveLength(1);

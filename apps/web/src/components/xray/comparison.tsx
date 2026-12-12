@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, checkedResponse, loadXray, sessionSchema } from '../../lib/api';
 import {
   degradationReasonLabel,
+  traceCostLabel,
   humanizeErrorMessage,
   runStatusMeta,
   strategyLabel,
@@ -351,7 +352,7 @@ export function RouteComparison({
                   </div>
                 </div>
                 <p className="meta tabular" style={{ margin: 0 }}>
-                  累计成本 USD {run.trace.totalCostUsd.toFixed(6)} ·
+                  累计成本 {traceCostLabel(run.trace)} ·
                   单次本地观测，不代表吞吐能力；确定性模式的零费用不用于推算真实模型节省比例。
                 </p>
                 <SmoothDisclosure summary={<span>查看实际结构化结果</span>}>

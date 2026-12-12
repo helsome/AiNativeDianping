@@ -244,7 +244,7 @@ export function MerchantReplyTab({
 
   function accept(event: AiStreamEvent) {
     if (event.eventType === 'run.failed') {
-      setError(humanizeErrorMessage(event.payload.message));
+      setError(humanizeErrorMessage(event.payload.message, undefined, event.payload.code));
       setShakeKey((k) => k + 1);
       setStatus('生成未通过');
     }
@@ -328,6 +328,7 @@ export function MerchantReplyTab({
       await consumeRun(response, abort.signal, accept, setStatus);
     } catch (failure) {
       if (!abort.signal.aborted) {
+        setStatus('本次请求未完成');
         setError(
           humanizeErrorMessage(
             failure instanceof Error ? failure.message : '请求失败',
@@ -776,7 +777,7 @@ export function MerchantRetroTab({
 
   function accept(event: AiStreamEvent) {
     if (event.eventType === 'run.failed') {
-      setError(humanizeErrorMessage(event.payload.message));
+      setError(humanizeErrorMessage(event.payload.message, undefined, event.payload.code));
       setShakeKey((k) => k + 1);
       setStatus('复盘未完成');
     }
@@ -838,6 +839,7 @@ export function MerchantRetroTab({
       await consumeRun(response, abort.signal, accept, setStatus);
     } catch (failure) {
       if (!abort.signal.aborted) {
+        setStatus('本次请求未完成');
         setError(
           humanizeErrorMessage(
             failure instanceof Error ? failure.message : '复盘失败',

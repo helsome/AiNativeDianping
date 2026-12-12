@@ -388,8 +388,58 @@ export function isRetryableError(error: unknown, messageText?: string): boolean 
   );
 }
 
-export function humanizeErrorMessage(raw: string, status?: number): string {
+const merchantRoleNames = new Map([
+  ['ReviewAnalystAgent', '口碑分析'],
+  ['CompetitorGeoAgent', '竞品扫描'],
+  ['PromoStrategistAgent', '活动策划'],
+  ['RiskSupervisorAgent', '独立风控'],
+]);
+
+export function failedRunDetail(trace?: {
+  status: string;
+  failedRole?: string | undefined;
+  completedRoles?: readonly string[] | undefined;
+}) {
+  if (trace?.status !== 'failed') return null;
+  const finished = trace.completedRoles ?? [];
+  const completed = finished.map((role) => merchantRoleNames.get(role) ?? role);
+  const stage = trace.failedRole && (merchantRoleNames.get(trace.failedRole) ?? trace.failedRole);
+  return {
+    failedRole: trace.failedRole,
+    completedRoles: trace.completedRoles,
+    message: [
+      stage ? `${stage}未完成。` : '',
+      completed.length > 0 ? `已完成${completed.join('、')}。` : '',
+    ].join(''),
+    usageNote: '本次仅统计已记录的用量，中断请求的消耗可能未计入。',
+  };
+}
+
+export function traceCostLabel(trace: {
+  totalCostUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+}): string {
+  if (trace.totalCostUsd === 0 && (trace.inputTokens > 0 || trace.outputTokens > 0))
+    return '未计价，实际费用请以模型服务商账单为准';
+  return `USD ${trace.totalCostUsd.toFixed(6)}`;
+}
+
+export function humanizeErrorMessage(raw: string, status?: number, code?: string): string {
   const text = raw.trim();
+  const detail = `${code ?? ''} ${text}`;
+  if (/proposal_idempotency_conflict|Idempotency key .+ belongs to a different proposal/i.test(detail)) {
+    return '这次操作已有相关记录，请先核对原提案和订单状态，避免重复提交。';
+  }
+  if (/merchant_(forbidden|authorization_denied)|Merchant is not authorized|没有服务端授予的门店运营权限/i.test(detail)) {
+    return '当前账号暂未获得该门店的管理授权，请切换已授权门店或联系管理员分配权限。';
+  }
+  if (status === 403 && !/[一-龥]/.test(text)) return '当前账号无权执行该操作。';
+  if (status === 504 || /timeout|timed out|deadline exceeded/i.test(detail))
+    return '等待服务响应超时，请先核对运行记录，避免重复提交。';
+  if (/structured_result_not_submitted|did not submit.*structured/i.test(detail))
+    return '助手未能生成完整结果，请稍后再试。';
+  if (/rejected_by_user/.test(text)) return '已取消本次操作。';
   if (!text) return '操作未能完成，请稍后重试。';
   if (status === 401 || /A valid bearer credential is required/i.test(text)) {
     return '请先登录账号后再继续。';
@@ -405,9 +455,6 @@ export function humanizeErrorMessage(raw: string, status?: number): string {
   }
   if (/^Forbidden$/i.test(text)) {
     return '当前账号无权执行该操作。';
-  }
-  if (/Merchant is not authorized/i.test(text)) {
-    return '当前账号暂未获得该门店的管理授权，请切换已授权门店或联系管理员分配权限。';
   }
   if (
     status === 502 ||
@@ -470,6 +517,8 @@ export function humanizeDetailText(raw: string): string {
     .replace(/[（(]\s*shop_wiki_not_indexed\s*[)）]/gi, '')
     .replace(/[（(]\s*allergy_unverified\s*[)）]/gi, '')
     .replace(/[（(]\s*parking_unverified\s*[)）]/gi, '')
+    .replace(/\bknowledge_not_configured\b/gi, '知识库尚未配置')
+    .replace(/\bno_matching_evidence\b/gi, '未找到匹配的探店证据')
     .replace(/\bshop_wiki_not_indexed\b/gi, '暂无可用探店索引')
     .replace(/\ballergy_unverified\b/gi, '暂未核验过敏原')
     .replace(/\bparking_unverified\b/gi, '停车信息待确认')
@@ -502,7 +551,12 @@ export function memoryTagLabel(tag: string): string {
     case 'preference':
       return '口味偏好';
     case 'avoid':
+    case 'dietary_taboo':
       return '明确忌口';
+    case 'craving':
+      return '近期想吃';
+    case 'temporary_budget':
+      return '临时预算';
     case 'spice':
       return '辣度偏好';
     case 'budget':

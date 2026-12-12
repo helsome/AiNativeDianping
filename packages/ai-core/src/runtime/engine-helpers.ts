@@ -150,6 +150,7 @@ export function createGatewayToolBridge(
     grantedPermissions?: readonly Permission[];
     terminalTools?: readonly AgentTool<any>[];
     groundedOutputTool?: string;
+    autoSubmitTool?: string;
   },
 ): GatewayToolBridge {
   const signal = sceneAbortSignal(context);
@@ -263,7 +264,7 @@ export function createGatewayToolBridge(
             : { authToken: context.authToken }),
           signal,
         });
-        if (call.name === options.groundedOutputTool && result.isError !== true) {
+        if ((call.name === options.groundedOutputTool || call.name === options.autoSubmitTool) && result.isError !== true) {
           groundedOutput = result.data;
         }
         counters.toolCallCount += 1;
@@ -276,6 +277,7 @@ export function createGatewayToolBridge(
         observeTool(context, call.name, durationMs, result.isError !== true);
         return {
           content: result.content,
+          ...(call.name === options.autoSubmitTool && result.isError !== true ? { terminate: true } : {}),
           ...(result.isError === true ? { isError: true } : {}),
         };
       } catch (error) {

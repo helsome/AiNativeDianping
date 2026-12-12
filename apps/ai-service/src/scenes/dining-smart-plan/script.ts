@@ -17,7 +17,6 @@ const CALL_IDS = {
   vouchers: '00000000-0000-4000-8000-000000000104',
   evidence: '00000000-0000-4000-8000-000000000105',
   compose: '00000000-0000-4000-8000-000000000106',
-  submit: '00000000-0000-4000-8000-000000000107',
 } as const;
 
 const SCRIPT_USAGE = {
@@ -38,7 +37,7 @@ export interface DiningSmartPlanDeterministicOptions {
  *
  * It drives the identical multi-turn sequence a live model must follow:
  * constraints -> optional pending memory -> Java search -> voucher reads ->
- * versioned evidence reads -> deterministic compose -> submit_structured_result.
+ * versioned evidence reads -> deterministic compose (submitted by the runtime).
  * Every argument after the first turn is derived from prior real tool output,
  * so the script cannot bypass the typed boundary or fabricate a card.
  */
@@ -141,17 +140,6 @@ function nextDiningPlanStep(
     return toolStep(DINING_SMART_PLAN_TOOL_NAMES.compose, CALL_IDS.compose, {
       maxRecommendations: options.maxRecommendations ?? 3,
     });
-  }
-
-  const submit = toolResult(request.messages, 'submit_structured_result');
-  if (submit === undefined) {
-    const card = parseJsonObject(compose.content);
-    if (card === null) {
-      return {
-        text: 'Dining plan compose returned a non-object card; refusing to submit fabricated output.',
-      };
-    }
-    return toolStep('submit_structured_result', CALL_IDS.submit, card);
   }
 
   return {

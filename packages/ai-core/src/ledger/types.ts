@@ -223,7 +223,7 @@ export interface UsageSnapshotRecord extends UsageSnapshotInput {
   capturedAt: string;
 }
 
-export type AgentTaskStatus = 'pending' | 'running' | 'completed';
+export type AgentTaskStatus = 'pending' | 'running' | 'completed' | 'failed';
 
 export interface AgentTaskRecord {
   runId: string;

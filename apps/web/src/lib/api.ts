@@ -6,6 +6,7 @@ import {
   xRayTraceSummarySchema,
 } from '@dianping/contracts';
 import { z } from 'zod';
+import { humanizeErrorMessage } from './labels';
 
 export const API_ROOT = '/xray/api';
 export const sessionSchema = z.object({ user: userDtoSchema.nullable() });
@@ -64,9 +65,14 @@ export async function checkedResponse(response: Response): Promise<Response> {
     try {
       const body: unknown = await response.json();
       const parsed = z
-        .object({ error: z.object({ message: z.string() }) })
+        .object({ error: z.object({ message: z.string(), code: z.string().optional() }) })
         .safeParse(body);
-      if (parsed.success) message = parsed.data.error.message;
+      if (parsed.success) {
+        const error = parsed.data.error;
+        message = response.status === 403 && error.code?.startsWith('merchant_')
+          ? humanizeErrorMessage(error.message, 403, error.code)
+          : error.message;
+      }
     } catch {
       /* An upstream may return an empty or non-JSON error. */
     }

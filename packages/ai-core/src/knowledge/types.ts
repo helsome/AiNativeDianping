@@ -90,6 +90,7 @@ export interface WikiSearchFilter {
 }
 
 export interface WikiEvidenceSlice {
+  readonly capturedAt?: string;
   readonly sliceId: string;
   readonly sourceType: KnowledgeSourceType;
   readonly sourceIds: readonly string[];

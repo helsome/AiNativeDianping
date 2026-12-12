@@ -72,8 +72,12 @@ export function createQuickFindSearchTool(
       }
 
       const shops = parsed.data.data ?? [];
-      const rows = shops.map(toRow);
-      const card = buildCard(input, rows, parsed.data.total ?? rows.length);
+      const rows = shops
+        .filter((shop) => shop.typeId === input.typeId &&
+          !input.excludedCuisines?.some((term) => shop.name.includes(term)))
+        .map(toRow);
+      const filtered = input.excludedCuisines?.length || rows.length !== shops.length;
+      const card = buildCard(input, rows, filtered ? rows.length : parsed.data.total ?? rows.length);
       return { content: JSON.stringify(card), data: card };
     },
   });
