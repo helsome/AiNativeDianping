@@ -1,5 +1,6 @@
 import type { SceneManifest } from '@dianping/ai-core';
 
+import { diningIntent } from './intent.js';
 import { parseQuickFindInput } from './parse.js';
 import {
   QUICK_FIND_SCENE_ID,
@@ -45,6 +46,7 @@ export function createLbsQuickFindScene(): SceneManifest<QuickFindOutput> {
       triggerOnPeakQps: false,
       fallbackStrategy: 'fast_tool_route',
     },
+    matchIntent: ({ input }) => diningIntent(input) ? false : undefined,
     routing: {
       keywords: [
         '找附近',

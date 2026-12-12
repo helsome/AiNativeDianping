@@ -1,9 +1,10 @@
+import { z } from 'zod';
 import { canonicalJson } from '../ledger/canonical.js';
 import type { TokenUsage } from '../gateway/types.js';
 import type { ModelTier } from '../gateway/types.js';
 import { wrapUntrustedUgcData } from '../policy/ugc-boundary.js';
 import type { Permission } from '../policy/types.js';
-import type { AgentRolePlan, SceneManifest } from './scene-manifest.js';
+import type { AgentRoleFinding, AgentRolePlan, SceneManifest } from './scene-manifest.js';
 import {
   createGatewayToolBridge,
   EngineConfigurationError,
@@ -26,6 +27,10 @@ export interface AgentRunOptions {
   modelTier?: ModelTier;
   requireStructuredResult?: boolean;
   usageScope?: string;
+  binding?: {
+    parameters: z.ZodObject;
+    bind(args: Record<string, unknown>): Record<string, unknown>;
+  };
 }
 
 export class GroundingEvidenceMismatchError extends Error {
@@ -67,11 +72,14 @@ export async function runAgent(
   const signal = sceneAbortSignal(context);
   signal.throwIfAborted();
   const grounding = await buildGrounding(context, options, signal);
-  const structuredResultTool = options.requireStructuredResult
+  const { autoSubmitTool } = options.scene;
+  const { binding } = options;
+  const structuredResultTool = options.requireStructuredResult && !autoSubmitTool
     ? createStructuredResultTool(options.scene.outputSchema)
     : undefined;
   const bridge = createGatewayToolBridge(context, {
     allowedTools: options.allowedTools,
+    ...(autoSubmitTool ? { autoSubmitTool } : {}),
     ...(options.scene.groundedOutputTool === undefined
       ? {} : { groundedOutputTool: options.scene.groundedOutputTool }),
     ...(options.grantedPermissions === undefined
@@ -97,10 +105,15 @@ export async function runAgent(
         : [
             'Complete the business task only by calling submit_structured_result with arguments that match its schema. Plain assistant text is not a completed business result.',
           ]),
+      ...(autoSubmitTool ? [`Finish by calling ${autoSubmitTool} alone. The server validates and returns its result directly. Do not copy the result.`] : []),
       ...grounding.promptSections,
     ].join('\n\n'),
     tools: [
-      ...context.tools.chatToolSpecs(options.allowedTools),
+      ...context.tools.chatToolSpecs(options.allowedTools).map((spec) =>
+        spec.name === autoSubmitTool && binding
+          ? { ...spec, parameters: z.toJSONSchema(binding.parameters, { io: 'input' }) }
+          : spec,
+      ),
       ...(structuredResultTool === undefined
         ? []
         : [
@@ -119,15 +132,26 @@ export async function runAgent(
     ...(options.usageScope === undefined
       ? {}
       : { usageScope: options.usageScope }),
+    onUsageSnapshot: (entry) => context.recordUsage?.(options.usageScope ?? 'run', entry),
     usePiAgentLoop: true,
-    ...(structuredResultTool === undefined
-      ? {}
-      : { terminalToolNames: [structuredResultTool.tool.name] }),
-    policyGuard: bridge.guard,
+    terminalToolNames: autoSubmitTool ? [autoSubmitTool] : structuredResultTool ? [structuredResultTool.tool.name] : [],
+    policyGuard: {
+      beforeToolCall(call, toolContext) {
+        const fullCall = binding && call.name === autoSubmitTool
+          ? { ...call, arguments: binding.bind(binding.parameters.parse(call.arguments)) }
+          : call;
+        return bridge.guard.beforeToolCall(fullCall, toolContext);
+      },
+    },
     toolExecutor: bridge.executor,
   });
 
-  const submission = structuredResultTool?.read();
+  let submission = structuredResultTool?.read();
+  if (autoSubmitTool) {
+    const data = bridge.readGroundedOutput();
+    if (data === undefined) throw new StructuredResultNotSubmittedError();
+    submission = { submitted: true, value: options.scene.outputSchema.parse(data) };
+  }
   if (submission?.submitted === false) {
     throw new StructuredResultNotSubmittedError();
   }
@@ -149,7 +173,7 @@ export async function runAgent(
   }
 
   return {
-    text: options.scene.groundedOutputTool === undefined ? result.text : '',
+    text: options.scene.groundedOutputTool || autoSubmitTool ? '' : result.text,
     ...(submission?.submitted === true
       ? { structuredResult: submission.value }
       : {}),
@@ -166,13 +190,23 @@ export function roleAgentOptions(
   scene: SceneManifest,
   role: AgentRolePlan,
   input: string,
-  usageScope?: string,
+  usageScope: string,
+  context: EngineContext,
+  findings: readonly AgentRoleFinding[],
+  runCreatedAt: string,
 ): AgentRunOptions {
+  const binding = role.toolBinding;
   return {
     scene:
       role.outputSchema === undefined
         ? scene
-        : { ...scene, outputSchema: role.outputSchema },
+        : { ...scene, outputSchema: role.outputSchema, ...(role.autoSubmitTool ? { autoSubmitTool: role.autoSubmitTool } : {}) },
+    ...(binding ? {
+      binding: {
+        parameters: binding.parameters,
+        bind: (args: Record<string, unknown>) => binding.bind(args, context.request, findings, runCreatedAt),
+      },
+    } : {}),
     allowedTools: role.allowedTools,
     ...(role.grantedPermissions === undefined
       ? {}

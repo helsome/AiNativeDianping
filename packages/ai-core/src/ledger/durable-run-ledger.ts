@@ -71,6 +71,16 @@ import type {
 export const EFFECT_MAY_HAVE_COMPLETED = 'effect_may_have_completed';
 export const CANCELLED_BY_UNCERTAIN = 'cancelled_due_to_uncertain_effect';
 export const CANCELLED_BY_TERMINAL_RUN = 'cancelled_by_terminal_run';
+
+const FAIL_UNFINISHED_AGENT_TASKS_SQL = `
+  UPDATE ai_agent_tasks AS task
+     SET status = 'failed', lease_owner = NULL, lease_expires_at = NULL,
+         fence_token = task.fence_token + 1, updated_at = now(),
+         completed_at = COALESCE(parent.completed_at, parent.updated_at)
+    FROM ai_runs AS parent
+   WHERE task.run_id = parent.id
+     AND parent.status IN ('failed', 'cancelled')
+     AND task.status IN ('pending', 'running')`;
 export const RUN_RECOVERED_AFTER_RESTART = 'run_recovered_after_restart';
 
 const DEFAULT_EVENT_LIMIT = 200;
@@ -200,9 +210,7 @@ export class DurableRunLedger {
         task_key varchar(128) NOT NULL,
         role varchar(128) NOT NULL,
         ordinal integer NOT NULL CHECK (ordinal >= 0),
-        status varchar(16) NOT NULL CHECK (
-          status IN ('pending', 'running', 'completed')
-        ),
+        status varchar(16) NOT NULL,
         input jsonb NOT NULL,
         output jsonb,
         lease_owner varchar(255),
@@ -212,21 +220,39 @@ export class DurableRunLedger {
         updated_at timestamptz NOT NULL DEFAULT now(),
         completed_at timestamptz,
         PRIMARY KEY (run_id, task_key),
-        UNIQUE (run_id, ordinal),
-        CHECK (
-          (status = 'pending' AND lease_owner IS NULL
-            AND lease_expires_at IS NULL AND output IS NULL
-            AND completed_at IS NULL)
-          OR
-          (status = 'running' AND lease_owner IS NOT NULL
-            AND lease_expires_at IS NOT NULL AND output IS NULL
-            AND completed_at IS NULL)
-          OR
-          (status = 'completed' AND lease_owner IS NULL
-            AND lease_expires_at IS NULL AND output IS NOT NULL
-            AND completed_at IS NOT NULL)
-        )
+        UNIQUE (run_id, ordinal)
       );
+      DO $migration$
+      BEGIN
+        PERFORM pg_advisory_xact_lock(hashtext('ai_agent_tasks_lifecycle_check'));
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+           WHERE conrelid = 'ai_agent_tasks'::regclass
+             AND conname = 'ai_agent_tasks_lifecycle_check'
+        ) THEN
+          ALTER TABLE ai_agent_tasks
+            DROP CONSTRAINT IF EXISTS ai_agent_tasks_status_check,
+            DROP CONSTRAINT IF EXISTS ai_agent_tasks_check,
+            ADD CONSTRAINT ai_agent_tasks_lifecycle_check CHECK (
+              (status = 'pending' AND lease_owner IS NULL
+                AND lease_expires_at IS NULL AND output IS NULL
+                AND completed_at IS NULL)
+              OR
+              (status = 'running' AND lease_owner IS NOT NULL
+                AND lease_expires_at IS NOT NULL AND output IS NULL
+                AND completed_at IS NULL)
+              OR
+              (status = 'completed' AND lease_owner IS NULL
+                AND lease_expires_at IS NULL AND output IS NOT NULL
+                AND completed_at IS NOT NULL)
+              OR
+              (status = 'failed' AND lease_owner IS NULL
+                AND lease_expires_at IS NULL AND output IS NULL
+                AND completed_at IS NOT NULL)
+            );
+        END IF;
+      END $migration$;
+      ${FAIL_UNFINISHED_AGENT_TASKS_SQL};
       CREATE INDEX IF NOT EXISTS ai_agent_tasks_reclaim_idx
         ON ai_agent_tasks (status, lease_expires_at)
         WHERE status = 'running';
@@ -543,7 +569,7 @@ export class DurableRunLedger {
       const terminal = isTerminal(nextStatus);
       if (terminal && current.status === nextStatus) {
         await this.assertNoInFlightProposals(client, id);
-        await this.appendMissingTerminalEvents(client, current, options);
+        await this.finalizeRun(client, current, options);
         return current;
       }
       if (current.status === nextStatus) return current;
@@ -616,7 +642,7 @@ export class DurableRunLedger {
             reason: CANCELLED_BY_TERMINAL_RUN,
           });
         }
-        await this.appendMissingTerminalEvents(client, record, options);
+        await this.finalizeRun(client, record, options);
       }
       return record;
     });
@@ -652,6 +678,16 @@ export class DurableRunLedger {
       );
       return { event, messages: parsed };
     });
+  }
+
+  /** Entries are cumulative within a role, never sum consecutive turns. */
+  async latestUsageByScope(runId: string): Promise<UsageSnapshotRecord[]> {
+    const result = await this.db.query<unknown>(
+      `SELECT DISTINCT ON (scope) * FROM ai_usage_ledger
+        WHERE run_id = $1 ORDER BY scope, turn DESC`,
+      [parseOrThrow(uuidSchema, runId, 'runId')],
+    );
+    return result.rows.map(parseUsageRow);
   }
 
   async appendUsageSnapshot(
@@ -720,10 +756,16 @@ export class DurableRunLedger {
       );
     }
     const encodedInput = toJson(input.input, 'agent task input');
+    // The parent row lock serializes late task creation with finalization.
     await this.db.query(
-      `INSERT INTO ai_agent_tasks
+      `WITH active_run AS (
+         SELECT id FROM ai_runs
+          WHERE id = $1 AND status NOT IN ('completed', 'failed', 'cancelled')
+          FOR UPDATE
+       )
+       INSERT INTO ai_agent_tasks
          (run_id, task_key, role, ordinal, status, input)
-       VALUES ($1, $2, $3, $4, 'pending', $5::jsonb)
+       SELECT id, $2, $3, $4, 'pending', $5::jsonb FROM active_run
        ON CONFLICT (run_id, task_key) DO NOTHING`,
       [runId, taskKey, role, input.ordinal, encodedInput],
     );
@@ -778,6 +820,7 @@ export class DurableRunLedger {
           AND EXISTS (
             SELECT 1 FROM ai_runs AS run
              WHERE run.id = ai_agent_tasks.run_id
+               AND run.status NOT IN ('completed', 'failed', 'cancelled')
                AND run.execution_owner = $3
           )
         RETURNING *, (
@@ -838,6 +881,7 @@ export class DurableRunLedger {
           AND EXISTS (
             SELECT 1 FROM ai_runs AS run
              WHERE run.id = ai_agent_tasks.run_id
+               AND run.status NOT IN ('completed', 'failed', 'cancelled')
                AND run.execution_owner = $3
                AND run.execution_fence = $7
           )`,
@@ -880,6 +924,7 @@ export class DurableRunLedger {
           AND EXISTS (
             SELECT 1 FROM ai_runs AS run
              WHERE run.id = ai_agent_tasks.run_id
+               AND run.status NOT IN ('completed', 'failed', 'cancelled')
                AND run.execution_owner = $3
                AND run.execution_fence = $7
           )
@@ -967,6 +1012,14 @@ export class DurableRunLedger {
       );
       return record;
     });
+  }
+
+  async findProposalByKey(key: string): Promise<ActionProposalRecord | undefined> {
+    const result = await this.db.query<unknown>(
+      'SELECT * FROM ai_action_proposals WHERE idempotency_key = $1',
+      [key],
+    );
+    return result.rows[0] === undefined ? undefined : parseProposalRow(result.rows[0]);
   }
 
   async getProposal(proposalId: string): Promise<ActionProposalRecord> {
@@ -1303,7 +1356,7 @@ export class DurableRunLedger {
             'run.status',
             { status: 'completed' },
           );
-          await this.appendMissingTerminalEvents(client, completedRun, {
+          await this.finalizeRun(client, completedRun, {
             output: options.completeRun.output,
             terminalEvent: {
               status: 'completed',
@@ -1311,7 +1364,7 @@ export class DurableRunLedger {
             },
           });
         } else {
-          await this.appendMissingTerminalEvents(client, run, {
+          await this.finalizeRun(client, run, {
             output: options.completeRun.output,
             terminalEvent: {
               status: 'completed',
@@ -1354,7 +1407,7 @@ export class DurableRunLedger {
           'run.status',
           { status: 'failed' },
         );
-        await this.appendMissingTerminalEvents(client, failedRun, {
+        await this.finalizeRun(client, failedRun, {
           errorCode: options.failRun.code,
           errorMessage: options.failRun.message,
           output,
@@ -1451,7 +1504,7 @@ export class DurableRunLedger {
           'run.status',
           { status: 'failed' },
         );
-        await this.appendMissingTerminalEvents(client, failedRun, {
+        await this.finalizeRun(client, failedRun, {
           errorCode: options.failRun.code,
           errorMessage: options.failRun.message,
           output,
@@ -1598,7 +1651,7 @@ export class DurableRunLedger {
           reason: CANCELLED_BY_UNCERTAIN,
         });
       }
-      await this.appendMissingTerminalEvents(client, failedRun, {
+      await this.finalizeRun(client, failedRun, {
         errorCode: EFFECT_MAY_HAVE_COMPLETED,
         errorMessage: reason,
         terminalEvent: {
@@ -1867,6 +1920,7 @@ export class DurableRunLedger {
         ],
       );
       const recoveredRun = parseRunRow(updated.rows[0]);
+      await client.query(`${FAIL_UNFINISHED_AGENT_TASKS_SQL} AND task.run_id = $1`, [runId]);
       let sequence = await this.nextSequence(client, runId);
       await this.insertEvent(client, runId, sequence, 'run.status', {
         status: 'failed',
@@ -1927,12 +1981,15 @@ export class DurableRunLedger {
     }
   }
 
-  private async appendMissingTerminalEvents(
+  private async finalizeRun(
     client: LedgerClient,
     run: RunRecord,
     options: RunStatusUpdate,
   ): Promise<void> {
     if (!isTerminal(run.status)) return;
+    if (run.status !== 'completed') {
+      await client.query(`${FAIL_UNFINISHED_AGENT_TASKS_SQL} AND task.run_id = $1`, [run.id]);
+    }
     const terminalEvent = terminalEventFor(run, options);
     const existing = await client.query<{ event_type: string }>(
       `SELECT event_type

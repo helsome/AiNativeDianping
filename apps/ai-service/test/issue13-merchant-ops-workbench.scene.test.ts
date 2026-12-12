@@ -56,7 +56,7 @@ const blog = {
   userId: '2001',
   title: '探店记录',
   images: '',
-  content: '上菜慢，等了很久。',
+  content: '工作日午市通常不用排队。',
   createTime: '2025-12-25T12:00:00',
   updateTime: '2025-12-25T12:00:00',
 };
@@ -65,7 +65,7 @@ const comment = {
   blogId: '301',
   userId: '2002',
   parentId: '0',
-  content: '服务差，排队太久',
+  content: '周六六点到店排了二十分钟，服务差',
   status: 0,
   createTime: '2025-12-26T12:00:00',
   updateTime: '2025-12-26T12:00:00',
@@ -263,7 +263,9 @@ describe('merchant.ops_workbench', () => {
     expect(draft.review.evidence).toContain(HASH);
     expect(draft.review.window.coverage).toBe('partial');
     expect(draft.review.sources.map((s) => s.id)).toEqual(['301', '401']);
-    expect(draft.review.painPoints[0]?.sourceHashes.length).toBeGreaterThan(0);
+    expect(draft.review.painPoints[0]).toMatchObject({
+      topic: '排队与等候', sourceHashes: [draft.review.sources[1]?.hash],
+    });
     expect(draft.unknownMetrics).toMatchObject({
       coldHours: null,
       grossMargin: null,
@@ -279,6 +281,47 @@ describe('merchant.ops_workbench', () => {
       strategistInput.findings.map((f: { role: string }) => f.role),
     ).toEqual(['ReviewAnalystAgent', 'CompetitorGeoAgent']);
     expect(strategistInput.findings[0].text).toBeUndefined();
+    expect(strategistInput.findings[0].topics).toContainEqual({
+      topic: '排队与等候', matchingSourceCount: 1,
+    });
+    expect(strategistInput.findings[0]).not.toHaveProperty('sampleSize');
+    expect(JSON.stringify(strategistInput)).not.toContain(HASH);
+    expect(Date.parse(draft.campaign.endTime) - Date.parse(draft.campaign.beginTime)).toEqual(86_400_000);
+    expect(await h.runtime.getXRay(runId)).toMatchObject({ turnCount: 4 });
+  });
+
+  it('denies unauthorized shops before starting the model or creating a run', async () => {
+    const scene = createMerchantOpsWorkbenchScene({ authorizeMerchant: () => false });
+    await expect(scene.authorizeStart!(request())).rejects.toMatchObject({
+      code: 'merchant_authorization_denied', status: 403,
+    });
+  });
+
+  it('preserves the completed roles and measured usage on a failed strategist call', async () => {
+    const provider = new DeterministicMockProvider({
+      rules: [
+        {
+          when: (req) => req.systemPrompt?.includes('ROLE=PromoStrategistAgent') === true,
+          respond: {
+            text: 'I cannot create a draft.',
+            usage: { inputTokens: 20, outputTokens: 5, cacheReadTokens: 0, costUsd: 0.01 },
+          },
+        },
+        createMerchantOpsWorkbenchDeterministicRule(),
+      ],
+    });
+    const h = harness({ provider });
+    const { run, runId } = await start(h);
+    expect(run.status).toBe('failed');
+    expect(await h.runtime.getXRay(runId)).toMatchObject({
+      turnCount: 3, inputTokens: 22, outputTokens: 7, totalCostUsd: 0.01,
+      failedRole: 'PromoStrategistAgent',
+      completedRoles: ['ReviewAnalystAgent', 'CompetitorGeoAgent'],
+    });
+    expect((await h.ledger.listAgentTasks(runId)).map(t => t.status)).toEqual([
+      'completed', 'completed', 'failed',
+    ]);
+    expect(await h.ledger.listProposals(runId)).toHaveLength(0);
   });
 
   it('approves exactly once via standard Java seckill tool and returns schema-valid publication receipt', async () => {

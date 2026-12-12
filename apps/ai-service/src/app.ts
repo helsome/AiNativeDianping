@@ -74,6 +74,7 @@ export interface AiServiceDeps {
   now?: () => Date;
   /** Required for user-scoped routes; missing resolver fails closed. */
   identityResolver?: AiIdentityResolver;
+  authorizedMerchantShopIds?: (userId: string) => readonly string[];
   /** Bearer token required for global degradation mutations. */
   adminToken?: string;
   /** Live readiness across PostgreSQL, Redis, RabbitMQ, and Java Bridge. */
@@ -170,6 +171,21 @@ export function createAiServiceApp(deps: AiServiceDeps): Hono {
     memory: deps.memoryManagement,
     authenticate: async (context) => (await requireIdentity(context, deps)).userId,
     errorResponse,
+  });
+
+  app.get('/api/v1/ai/merchant/shop-ids', async (c) => {
+    try {
+      const { userId } = await requireIdentity(c, deps);
+      c.header('cache-control', 'private, no-store');
+      if (!deps.authorizedMerchantShopIds) {
+        return c.json({
+          error: { code: 'merchant_grants_unconfigured', message: '服务端尚未配置商家门店授权。' },
+        }, 503);
+      }
+      return c.json({ shopIds: deps.authorizedMerchantShopIds(userId) });
+    } catch (error) {
+      return errorResponse(error);
+    }
   });
 
   app.get('/api/v1/ai/scenes', (c) => {

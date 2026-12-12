@@ -239,3 +239,17 @@ describe('IntentRouter', () => {
     );
   });
 });
+
+it('lets manifests reject an incompatible keyword route or supply a structural match without overriding explicit requests', () => {
+  const registry = new SceneRegistry().registerAll([
+    { ...fastScene('test.fast', {keywords: ['hotpot', 'nearby']}),
+      matchIntent: () => false },
+    { ...fastScene('test.plan', {keywords: ['dining']}),
+      matchIntent: () => 'party-size' },
+  ]);
+  const router = new IntentRouter(registry);
+  const decision = router.route(runRequest(undefined, 'nearby hotpot for four'));
+  expect(decision.scene.sceneId).toBe('test.plan');
+  expect(decision.matchedKeywords).toEqual(['party-size']);
+  expect(router.route(runRequest('test.fast', 'hotpot')).scene.sceneId).toBe('test.fast');
+});

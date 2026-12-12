@@ -3,7 +3,7 @@ import { executionStrategySchema, sceneIdSchema } from '@dianping/contracts';
 import { z } from 'zod';
 
 import type { ModelTier } from '../gateway/types.js';
-import type { RiskLevel } from '../ledger/types.js';
+import type { ActionProposalRecord, RiskLevel } from '../ledger/types.js';
 import type { ToolResult } from '../tools/types.js';
 import type { Permission } from '../policy/types.js';
 import type { SessionTurnSummary } from './session-context.js';
@@ -111,9 +111,15 @@ export interface HitlProposalPlan {
     input: string,
     request: AiRunRequest,
     precheckResults: readonly ToolResult[],
-    upstreamOutput?: unknown,
+    upstreamOutput: unknown,
+    idempotencyKey: string,
   ): Record<string, unknown>;
-  idempotencyKey(input: string, request: AiRunRequest): string;
+  idempotencyKey(
+    input: string,
+    request: AiRunRequest,
+    precheckResults: readonly ToolResult[],
+    findProposal: (key: string) => Promise<ActionProposalRecord | undefined>,
+  ): string | Promise<string>;
   expiresInMs?: number;
   summarize(result: unknown): string;
 }
@@ -136,6 +142,17 @@ export interface AgentRolePlan {
   timeoutMs?: number;
   grantedPermissions?: readonly Permission[];
   outputSchema?: z.ZodType;
+  autoSubmitTool?: string;
+  /** Project a compact model call into the full, policy-checked business tool. */
+  toolBinding?: {
+    parameters: z.ZodObject;
+    bind(
+      args: Record<string, unknown>,
+      request: AiRunRequest,
+      findings: readonly AgentRoleFinding[],
+      runCreatedAt: string,
+    ): Record<string, unknown>;
+  };
   buildInput?(
     input: string,
     request: AiRunRequest,
@@ -177,8 +194,12 @@ export interface SceneManifest<TOutput = unknown> {
   routing: z.output<typeof sceneRoutingSchema>;
   outputSchema: z.ZodType<TOutput>;
   systemPrompt: string;
+  /** Reject an incompatible keyword match, or provide a label for a structural match. */
+  matchIntent?(request: AiRunRequest): string | false | undefined;
   summarizeSessionTurn?(output: unknown): SessionTurnSummary | undefined;
   groundedOutputTool?: string;
+  /** Take the validated tool result directly, without a model transcription. */
+  autoSubmitTool?: string;
   authorizeStart?(request: AiRunRequest): void | Promise<void>;
   fastPath?: FastPathPlan;
   hitl?: HitlProposalPlan;
@@ -248,6 +269,10 @@ export function assertSceneManifest(manifest: SceneManifest): SceneManifest {
     );
   }
 
+  requireTool(allowed, manifest.autoSubmitTool, manifest.sceneId, 'autoSubmitTool');
+  if (manifest.autoSubmitTool && manifest.groundedOutputTool) {
+    throw new SceneManifestError('Choose one structured output strategy', manifest.sceneId);
+  }
   requireTool(
     allowed,
     manifest.groundedOutputTool,
@@ -276,6 +301,10 @@ export function assertSceneManifest(manifest: SceneManifest): SceneManifest {
       ? []
       : [manifest.multiAgent.supervisor]),
   ]) {
+    requireTool(new Set(agent.allowedTools), agent.autoSubmitTool, manifest.sceneId, agent.role);
+    if ((agent.toolBinding && !agent.autoSubmitTool) || (agent.autoSubmitTool && !agent.outputSchema)) {
+      throw new SceneManifestError('Role tool binding requires a terminal tool and output schema', manifest.sceneId);
+    }
     for (const toolName of agent.allowedTools) {
       requireTool(allowed, toolName, manifest.sceneId, `agent ${agent.role}`);
     }

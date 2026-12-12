@@ -22,12 +22,12 @@ scenes.register(createSeckillGuardedBuyScene());
 
 ## Deliberate limits
 
-- The HITL plan API cannot see the proposal id when it derives the idempotency
-  key, so the key is `dp-seckill:v1:<userId>:<voucher-or-shop>`. When the request
-  names no voucher, the key is shop-scoped; Java's own ledger is voucher + user
-  scoped, so a retry of the same buy still collapses and different users cannot
-  collide. The key is persisted on the proposal; approval replays it verbatim.
-  See the Issue comment for the `dp-seckill:<proposalId>` limitation.
+- Precheck resolves both shop and voucher requests to the same voucher. The
+  first key is `dp-seckill:v1:<userId>:voucher-<voucherId>`. Only a rejected
+  or expired proposal permits a fresh confirmation, keyed by its predecessor's
+  proposal ID. Concurrent requests compete for one unique key. Approval always
+  replays the exact key stored with the card. An active or uncertain older
+  shop-scoped proposal for that voucher also blocks a fresh purchase.
 - No `X-Inject-Fault` header exists in production code. Timeout-after-send is
   modeled in tests by a fetch transport that rejects after the request is sent.
 - Success means Java returned an order id. Persistence is confirmed by polling

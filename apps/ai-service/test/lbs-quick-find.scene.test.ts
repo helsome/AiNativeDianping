@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AiRuntime, InMemoryRuntimeLedger, PeakDegradationController, PolicyGuard, SceneRegistry, TypedToolRegistry } from '@dianping/ai-core';
+import { AiRuntime, IntentRouter, InMemoryRuntimeLedger, PeakDegradationController, PolicyGuard, SceneRegistry, TypedToolRegistry } from '@dianping/ai-core';
 import { createDiningSmartPlanScene } from '../src/scenes/dining-smart-plan/scene.js';
 
 import {
@@ -322,4 +322,58 @@ describe('lbs.quick_find scene', () => {
     expect(result.run.errorCode).toBe('lbs_quick_find_unsupported_constraint');
     expect(java.requests).toHaveLength(0);
   });
+});
+
+describe('nearby search and planning boundaries', () => {
+  it.each([
+    ['我不想吃火锅，附近找家烧烤', '烧烤', undefined],
+    ['不要咖啡，帮我找一家面馆', '面馆', undefined],
+    ['附近找一间咖啡厅', '咖啡', undefined],
+    ['在西湖银泰附近找家烧烤', '烧烤', '西湖银泰'],
+    ['想找静安大悦城附近的日料店', '日料', '静安大悦城'],
+    ['找西湖银泰附近的咖啡馆', '咖啡', '西湖银泰'],
+    ['在家附近找间烧烤店', '烧烤', undefined],
+    ['去烧烤店，四个人', '烧烤', undefined],
+    ['今晚四个人在运河上街附近找家火锅店', '火锅', '运河上街'],
+  ] as const)('sends the positive cuisine and actual landmark for %s', async (input, keyword, area) => {
+    const java = hotpotBridge();
+    const { runtime } = createSceneRuntime({
+      tools: [createQuickFindSearchTool(java.bridge)], scenes: [createLbsQuickFindScene()],
+    });
+    await runScene(runtime, { input, sceneId: 'lbs.quick_find', userId: TEST_USER_ID });
+    expect(java.requests[0]?.query['keyword']).toBe(keyword);
+    expect(java.requests[0]?.query['area']).toBe(area);
+  });
+
+  it.each([
+    ['我不想吃火锅，附近找家烧烤', 'lbs.quick_find'],
+    ['附近1公里评分最高的火锅店', 'lbs.quick_find'],
+    ['附近人均100以内的咖啡馆', 'lbs.quick_find'],
+    ['周六晚上四个人聚餐，总预算400元，想吃火锅', 'dining.smart_plan'],
+    ['家附近找个火锅店，1公里，人均100，需要停车', 'dining.smart_plan'],
+    ['四个人', 'dining.smart_plan'],
+    ['附近吃火锅，我海鲜过敏', 'dining.smart_plan'],
+  ])('routes %s to %s', (input, sceneId) => {
+    const router = new IntentRouter(new SceneRegistry().registerAll([
+      createLbsQuickFindScene(), createDiningSmartPlanScene(),
+    ]));
+    expect(router.route({ input, userId: TEST_USER_ID }).scene.sceneId).toBe(sceneId);
+  });
+});
+
+it('filters rejected cuisines and unrelated categories from returned nearby shops', async () => {
+  const java = createFakeJavaBridge(() => ({
+    body: { success: true, data: [
+      { ...HOTPOT_NEAR, name: '火锅店' },
+      { ...HOTPOT_FAR, name: '咖啡店' },
+      { ...HOTPOT_NEAR, name: '理发店', typeId: '3' },
+    ], total: 3 },
+  }));
+  const { runtime } = createSceneRuntime({
+    tools: [createQuickFindSearchTool(java.bridge)], scenes: [createLbsQuickFindScene()],
+  });
+  const run = await runScene(runtime, { input: '附近有什么店，不想吃火锅', userId: TEST_USER_ID });
+  const card = quickFindOutputSchema.parse(submittedOutput(run.events)).result;
+  expect(card.rows.map(({ name }) => name)).toEqual(['咖啡店']);
+  expect(card.total).toBe(1);
 });

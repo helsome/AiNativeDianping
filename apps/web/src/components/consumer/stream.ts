@@ -1,5 +1,6 @@
-import { uuidSchema, type AiStreamEvent } from '@dianping/contracts';
+import { uuidSchema, type AiStreamEvent, type ActionProposal } from '@dianping/contracts';
 import { parseAiEvent, parseSse } from '../../lib/sse';
+import { proposalStatusMeta } from '../../lib/labels';
 import { checkedResponse } from '../../lib/api';
 export const CONSUMER_API = '/api/consumer';
 export const stopsStream = (event: AiStreamEvent) =>
@@ -75,4 +76,34 @@ export async function consumeRun(
     }
   }
   return runId;
+}
+
+
+export function appendTurn<T extends { prompt: string; error: { authRequired: boolean } | null }>(
+  turns: readonly T[],
+  next: T,
+): T[] {
+  const previous = turns.at(-1);
+  if (previous?.error?.authRequired && previous.prompt === next.prompt)
+    return [...turns.slice(0, -1), next];
+  return [...turns, next];
+}
+
+export function turnProgress(turn: {
+  settled: boolean;
+  error: { authRequired: boolean } | null;
+  connectionTone: 'idle' | 'working' | 'warn' | 'done';
+  proposal: ActionProposal | null;
+}) {
+  if (turn.error)
+    return { showConnection: false, label: turn.error.authRequired ? '等待登录' : '未完成' };
+  if (!turn.settled) return { showConnection: true, label: '进行中' };
+  if (turn.connectionTone === 'warn') return { showConnection: true, label: '已停止等待' };
+  if (turn.proposal) {
+    const label = turn.proposal.status === 'pending' ? '等待确认'
+      : turn.proposal.status === 'rejected' ? '本次操作已结束'
+      : proposalStatusMeta(turn.proposal.status).label;
+    return { showConnection: false, label };
+  }
+  return { showConnection: false, label: '已完成' };
 }

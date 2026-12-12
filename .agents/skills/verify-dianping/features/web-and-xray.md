@@ -22,6 +22,7 @@ Existing screenshots and operation notes live under `docs/verification/issue-14/
 
 ## Gotchas
 
+- Start a dining request before login. Continue through login and check for a single settled question. Reject a voucher once, then precheck the same voucher again. Require one Chinese cancellation receipt per rejection and a fresh confirmation card before any purchase.
 - Campaign creation and an order receipt do not prove payment completion.
 - Do not stop on a terminal run.status before consuming its semantic failure/completion event. The client reconnects with an exclusive UUID cursor and must not repeat a write to recover a stream.
 - Close owned browser tabs before an isolated benchmark. UI polling and compilation must not overlap benchmark windows.

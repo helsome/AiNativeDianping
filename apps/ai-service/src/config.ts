@@ -234,6 +234,16 @@ function readBudget(
   return { perUserUsd, globalUsd };
 }
 
+export function readLedgerConnectionString(
+  env: AiServiceEnvironment,
+): string | undefined {
+  return (
+    optionalValue(env, 'AI_LEDGER_DATABASE_URL') ??
+    optionalValue(env, 'AI_RUN_LEDGER_DATABASE_URL') ??
+    optionalValue(env, 'DATABASE_URL')
+  );
+}
+
 function readRemoteAdapter(
   env: AiServiceEnvironment,
   serviceMode: AiServiceMode,
@@ -266,9 +276,9 @@ function readRemoteAdapter(
     return { status: 'disabled', reason: 'explicit' };
   }
   if (adapterMode === 'local') {
-    if (serviceMode !== 'self-check') {
+    if (serviceMode === 'live' && readLedgerConnectionString(env) === undefined) {
       throw new AiServiceConfigurationError(
-        `${names.modeName}=local is allowed only in self-check mode`,
+        `${names.modeName}=local with a live provider requires a PostgreSQL ledger`,
       );
     }
     if (hasRemoteValue) {

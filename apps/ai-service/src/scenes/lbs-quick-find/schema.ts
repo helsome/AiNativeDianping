@@ -53,6 +53,7 @@ export const quickFindSearchInputSchema = z
   .object({
     typeId: javaIdSchema,
     typeIdSource: typeIdSourceSchema,
+    excludedCuisines: z.array(z.string().min(1).max(32)).max(20).optional(),
     keyword: z.string().min(1).max(128).optional(),
     minPrice: z.number().int().nonnegative().optional(),
     maxPrice: z.number().int().nonnegative().optional(),

@@ -341,6 +341,7 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
       });
       run.completedAt = this.isoNow();
       run.updatedAt = run.completedAt;
+      this.failUnfinishedAgentTasks(run);
       this.appendEventRecord(run.id, 'run.status', { status: 'failed' });
       for (const proposal of this.pendingProposals(run.id)) {
         proposal.status = 'expired';
@@ -387,7 +388,7 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
         if (inFlight.length > 0) {
           throw new RunHasInFlightProposalsError(runId, inFlight);
         }
-        this.appendMissingTerminalEvents(run, options);
+        this.finalizeRun(run, options);
       }
       return cloneRun(run);
     }
@@ -434,7 +435,7 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
           reason: 'cancelled_by_terminal_run',
         });
       }
-      this.appendMissingTerminalEvents(run, options);
+      this.finalizeRun(run, options);
     }
 
     return cloneRun(run);
@@ -497,7 +498,7 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
   }
 
   async ensureAgentTask(input: EnsureAgentTaskInput): Promise<AgentTaskRecord> {
-    this.requireRun(input.runId);
+    const run = this.requireRun(input.runId);
     if (!Number.isInteger(input.ordinal) || input.ordinal < 0) {
       throw new LedgerValidationError(
         'Agent task ordinal must be non-negative',
@@ -516,6 +517,9 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
         );
       }
       return cloneAgentTask(existing);
+    }
+    if (isTerminal(run.status)) {
+      throw new RunOwnershipConflictError(run.id, 'cannot add a task to a terminal run');
     }
     const timestamp = this.isoNow();
     const task: AgentTaskRecord = {
@@ -556,17 +560,17 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
       throw new LedgerValidationError('Agent task leaseTtlMs must be positive');
     }
     const run = this.requireRun(runId);
-    if (run.executionOwner !== options.leaseOwner) {
+    if (isTerminal(run.status) || run.executionOwner !== options.leaseOwner) {
       throw new RunOwnershipConflictError(
         runId,
         `agent task ${taskKey} owner does not hold the run claim`,
       );
     }
     const task = this.requireAgentTask(runId, taskKey);
-    if (task.status === 'completed') {
+    if (task.status === 'completed' || task.status === 'failed') {
       throw new RunOwnershipConflictError(
         runId,
-        `agent task ${taskKey} completed`,
+        `agent task ${taskKey} ${task.status}`,
       );
     }
     const now = this.now();
@@ -671,6 +675,11 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
     );
     this.appendEventRecord(input.runId, 'proposal.created', record);
     return cloneProposal(record);
+  }
+
+  async findProposalByKey(key: string): Promise<ActionProposalRecord | undefined> {
+    const id = this.proposalsByIdempotencyKey.get(key);
+    return id ? this.getProposal(id) : undefined;
   }
 
   async getProposal(proposalId: string): Promise<ActionProposalRecord> {
@@ -1032,7 +1041,7 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
         reason: 'cancelled_due_to_uncertain_effect',
       });
     }
-    this.appendMissingTerminalEvents(run, {
+    this.finalizeRun(run, {
       errorCode: 'effect_may_have_completed',
       errorMessage: reason,
       terminalEvent: {
@@ -1068,11 +1077,26 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
     return cloneProposal(proposal);
   }
 
-  private appendMissingTerminalEvents(
+  private failUnfinishedAgentTasks(run: RunRecord): void {
+    for (const task of this.agentTasks.values()) {
+      if (task.runId !== run.id || (task.status !== 'running' && task.status !== 'pending')) {
+        continue;
+      }
+      task.status = 'failed';
+      task.leaseOwner = null;
+      task.leaseExpiresAt = null;
+      task.fenceToken += 1;
+      task.completedAt = run.completedAt ?? run.updatedAt;
+      task.updatedAt = run.updatedAt;
+    }
+  }
+
+  private finalizeRun(
     run: RunRecord,
     options: RunStatusUpdate,
   ): void {
     if (!isTerminal(run.status)) return;
+    if (run.status !== 'completed') this.failUnfinishedAgentTasks(run);
     const terminalEvent = terminalEventFor(run, options);
     const eventTypes = new Set(
       (this.events.get(run.id) ?? []).map((event) => event.eventType),
@@ -1139,6 +1163,7 @@ export class InMemoryRuntimeLedger implements RuntimeLedger {
   ): void {
     const run = this.requireRun(claim.runId);
     if (
+      isTerminal(run.status) ||
       task.status !== 'running' ||
       task.leaseOwner !== claim.leaseOwner ||
       task.fenceToken !== claim.fenceToken ||

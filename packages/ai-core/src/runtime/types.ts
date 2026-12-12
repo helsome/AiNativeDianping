@@ -14,6 +14,7 @@ import type { PolicyGuard } from '../policy/policy-guard.js';
 import type { TypedToolRegistry } from '../tools/typed-tool-registry.js';
 import type {
   ActionProposalRecord,
+  UsageSnapshotRecord,
   AgentTaskClaim,
   AgentTaskRecord,
   AppendEventInput,
@@ -83,6 +84,7 @@ export interface RuntimeLedger {
     lastEventId?: string,
     options?: { limit?: number },
   ): Promise<RunEvent[]>;
+  latestUsageByScope?(runId: string): Promise<UsageSnapshotRecord[]>;
   ensureAgentTask(input: EnsureAgentTaskInput): Promise<AgentTaskRecord>;
   listAgentTasks(runId: string): Promise<AgentTaskRecord[]>;
   claimAgentTask(
@@ -96,6 +98,7 @@ export interface RuntimeLedger {
     output: unknown,
   ): Promise<AgentTaskRecord>;
   createProposal(input: CreateProposalInput): Promise<ActionProposalRecord>;
+  findProposalByKey(key: string): Promise<ActionProposalRecord | undefined>;
   getProposal(proposalId: string): Promise<ActionProposalRecord>;
   listProposals(runId: string): Promise<ActionProposalRecord[]>;
   claimProposal(
@@ -191,6 +194,7 @@ export interface EngineMetrics {
 }
 
 export interface EngineContext {
+  recordUsage?(scope: string, snapshot: { turn: number; cumulative: TokenUsage }): void;
   runId: string;
   runClaim: RunExecutionClaim;
   request: AiRunRequest;

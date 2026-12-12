@@ -56,7 +56,7 @@ import {
   type ClarificationChip,
   type UserMemoryItem,
 } from './schemas';
-import { CONSUMER_API, consumeRun } from './stream';
+import { CONSUMER_API, consumeRun, appendTurn, turnProgress } from './stream';
 
 export const scenes = [
   ['lbs.quick_find', '↗', '1km 找店', '找附近1公里评分最高的火锅店'],
@@ -633,6 +633,7 @@ export function AiDrawer({
       );
       setMemories(parsed.memories);
     } catch (failure) {
+      setMemories([]);
       setMemoriesError(
         humanizeErrorMessage(
           failure instanceof Error ? failure.message : '读取偏好失败',
@@ -951,7 +952,7 @@ export function AiDrawer({
       demoDecision: '',
       settled: demo,
     };
-    setTurns((prev) => [...prev, initialTurn]);
+    setTurns((prev) => appendTurn(prev, initialTurn));
 
     if (demo) return;
 
@@ -1013,33 +1014,26 @@ export function AiDrawer({
           steps: t.steps.map((s) => ({ ...s, state: 'done' })),
         }));
       }
-      if (event.eventType === 'run.failed') {
-        updateTurn(turnId, (t) => ({
-          ...t,
-          settled: true,
-          connectionTone: 'warn',
-          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
-          error: {
-            message: humanizeErrorMessage(event.payload.message),
-            authRequired: isAuthError(null, event.payload.message),
-            retryable: Boolean(event.payload.retryable),
-          },
-        }));
-      }
       if (
-        event.eventType === 'run_finished' &&
-        event.payload.status === 'failed'
+        event.eventType === 'run.failed' ||
+        (event.eventType === 'run_finished' && event.payload.status !== 'completed') ||
+        (event.eventType === 'run.status' && event.payload.status === 'awaiting_reauthentication')
       ) {
-        const msg = event.payload.message ?? '本次运行未能完成，请检查条件。';
+        const reauth = event.eventType === 'run.status';
+        const msg = reauth ? '请重新登录后继续。' : event.payload.message ??
+          (event.eventType === 'run_finished' && event.payload.status === 'cancelled'
+            ? '本次请求已停止。' : '本次运行未能完成，请检查条件。');
         updateTurn(turnId, (t) => ({
           ...t,
           settled: true,
           connectionTone: 'warn',
-          steps: t.steps.map((s) => ({ ...s, state: 'done' })),
+          steps: t.steps.map((s) =>
+            s.state === 'working' ? { ...s, state: 'stopped' } : s,
+          ),
           error: {
-            message: humanizeErrorMessage(msg),
-            authRequired: isAuthError(null, msg),
-            retryable: false,
+            message: humanizeErrorMessage(msg, undefined, reauth ? undefined : event.payload.code),
+            authRequired: reauth || isAuthError(null, msg),
+            retryable: event.eventType === 'run.failed' && event.payload.retryable,
           },
         }));
       }
@@ -1110,7 +1104,7 @@ export function AiDrawer({
         }));
       });
       if (current === epoch.current) {
-        updateTurn(turnId, (t) => ({
+        updateTurn(turnId, (t) => t.error ? t : ({
           ...t,
           settled: true,
           connectionTone: 'done',
@@ -1149,6 +1143,7 @@ export function AiDrawer({
   useEffect(() => {
     if (ask && ask.serial !== lastAsk.current) {
       lastAsk.current = ask.serial;
+      if (turns.at(-1)?.error?.authRequired && input === ask.input) setInput('');
       void start(ask.input, ask.scene, ask.metadata);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1165,6 +1160,7 @@ export function AiDrawer({
       updateTurn(turnId, (t) => ({
         ...t,
         proposal: latest,
+        receipt: latest.status === 'rejected' ? '' : t.receipt,
         uncertain:
           latest.status === 'effect_may_have_completed' ||
           ['approved', 'executing'].includes(latest.status),
@@ -1232,15 +1228,6 @@ export function AiDrawer({
           receipt: '操作已完成，最新状态请以你的订单或笔记记录为准。',
         }));
       }
-      if (latest?.status === 'rejected') {
-        updateTurn(turn.id, (t) => ({
-          ...t,
-          receipt:
-            targetProposal.riskLevel === 'financial_write'
-              ? '已取消本次操作，未扣款也未锁券。'
-              : '已取消本次发布，未公开任何笔记内容。',
-        }));
-      }
     } catch (failure) {
       updateTurn(turn.id, (t) => ({
         ...t,
@@ -1267,6 +1254,7 @@ export function AiDrawer({
     updateTurn(turn.id, (t) => ({ ...t, error: null }));
     try {
       const latest = await refreshProposal(targetProposal, turn.id);
+      if (latest?.status === 'rejected') return;
       if (targetProposal.riskLevel === 'financial_write') {
         const orders = voucherOrderListResponseSchema.parse(
           await jsonRequest('orders'),
@@ -1545,6 +1533,7 @@ export function AiDrawer({
                   ),
               );
               const isLastTurn = turnIndex === turns.length - 1;
+              const progress = turnProgress(turn);
               const waitingFirstEvent =
                 !turn.settled &&
                 turn.steps.length === 0 &&
@@ -1558,7 +1547,7 @@ export function AiDrawer({
                       {turn.prompt}
                     </div>
                   )}
-                  {(!turn.settled || turn.connectionTone === 'warn') && (
+                  {progress.showConnection && (
                     <p className="c-connection">
                       <span
                         className={`od-dot ${
@@ -1603,17 +1592,21 @@ export function AiDrawer({
                         ariaLabel="查看本轮执行步骤"
                         summary={
                           <span className="c-steps-summary">
-                            已完成 · {turn.steps.length} 步推理与工具核验
+                            {progress.label} · {turn.steps.length} 步执行记录
                           </span>
                         }
                       >
                         <ol className="c-steps">
                           {turn.steps.map((step) => (
                             <li key={step.id}>
-                              <span className="c-step-done" aria-hidden="true">
-                                <CheckMark size={12} />
-                              </span>
-                              <span>{step.text}</span>
+                              {step.state === 'done' ? (
+                                <span className="c-step-done" aria-hidden="true">
+                                  <CheckMark size={12} />
+                                </span>
+                              ) : (
+                                <span className="od-dot" aria-hidden="true" />
+                              )}
+                              <span>{step.text.replace(/^正在/, '')}</span>
                             </li>
                           ))}
                         </ol>
@@ -1927,7 +1920,7 @@ export function AiDrawer({
             ) : !userId ? (
               <div className="c-empty-inline">
                 <p className="muted" style={{ margin: 0 }}>
-                  登录后同步你的专属过敏忌口与长期口味偏好。
+                  登录后可查看当前账号的偏好同步状态。
                 </p>
                 <button
                   type="button"
@@ -1958,7 +1951,7 @@ export function AiDrawer({
               </div>
             ) : memories.length === 0 ? (
               <p className="muted">
-                暂无保存的饮食偏好。对话中提到忌口（如「不要香菜」「海鲜过敏」）后会自动记录。
+                暂无保存的饮食偏好。组局时请说明忌口和过敏情况，确认后才会作为长期偏好使用。
               </p>
             ) : (
               <div className="c-memory-list">
@@ -2172,6 +2165,7 @@ export function AiDrawer({
             </div>
             {menuParamsOpen && (
               <>
+                <p className="muted">以下人数和预算仅用于拍菜单点菜，不影响聚餐方案。</p>
                 <div className="c-menu-prereq">
                   <span
                     className={`od-badge ${activeShopId ? 'success' : 'warn'}`}
@@ -2389,6 +2383,7 @@ export function AiDrawer({
               type="button"
               className={`c-ctx-btn ${menuParamsOpen ? 'is-active' : ''}`}
               data-testid="menu-params-toggle"
+              aria-expanded={menuParamsOpen}
               onClick={() => {
                 const next = !menuParamsOpen;
                 setMenuParamsOpen(next);
@@ -2398,7 +2393,7 @@ export function AiDrawer({
                 }
               }}
             >
-              👥 {menuPartySize}人 · ¥{menuBudgetYuan}
+              拍菜单参数
             </button>
             <button
               type="button"

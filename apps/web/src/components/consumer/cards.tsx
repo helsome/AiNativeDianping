@@ -8,6 +8,7 @@ import {
   formatRemainingCountdown,
   formatShortClock,
   humanizeDetailText,
+  humanizeErrorMessage,
   orderStatusLabel,
   proposalStatusMeta,
   stockSyncLabel,
@@ -129,8 +130,12 @@ export function BusinessResult({
     case 'dining_plan_card':
       return (
         <section className="c-result od-item-enter" data-testid="dining-plan-card">
-          <h3>这次组局，有据可依</h3>
-          <p>{card.summary}</p>
+          <h3>
+            {card.recommendations.length === 0
+              ? '暂未找到可核验的聚餐方案'
+              : `${card.constraints.partySize} 人聚餐方案`}
+          </h3>
+          <p>{humanizeDetailText(card.summary)}</p>
           {card.evidenceGaps.map((g) => (
             <p className="c-gap" key={g}>
               待确认项 · {humanizeDetailText(g)}
@@ -143,13 +148,29 @@ export function BusinessResult({
                   {row.rank}. {row.name}
                 </strong>
                 <b className="tabular">
-                  {yuan(row.finalPricePerPersonCents)} / 人
+                  {row.voucher
+                    ? `预计 ${yuan(row.finalPricePerPersonCents)} / 人`
+                    : `原人均 ${yuan(row.listPricePerPersonCents)}`}
                 </b>
               </div>
               <small className="tabular">
-                原价 {yuan(row.listPricePerPersonCents)} · 节省{' '}
-                {yuan(row.savingsPerPersonCents)}
+                {row.voucher && `原人均 ${yuan(row.listPricePerPersonCents)} · `}
+                {card.constraints.partySize} 人预计合计{' '}
+                {yuan(row.voucher
+                  ? row.totalFinalCents
+                  : row.listPricePerPersonCents * card.constraints.partySize)}
               </small>
+              {row.voucher ? (
+                <p className="c-gap">
+                  {card.constraints.partySize > 1
+                    ? `按每人一张券、同桌可用 ${card.constraints.partySize} 张估算。单次抢购仅一张，请先向门店核实同桌用券规则。`
+                    : '按一张券估算，请先向门店核实使用条件。'}
+                </p>
+              ) : (
+                <p className="c-gap">
+                  {row.voucherNote ?? '未查到可用券，按门店原人均估算。'}
+                </p>
+              )}
               <p>{row.reason}</p>
               {row.evidenceGaps.map((g) => (
                 <p className="c-gap" key={g}>
@@ -196,21 +217,21 @@ export function BusinessResult({
                 </SmoothDisclosure>
               ))}
               <div className="c-result-row-actions">
-                <button
-                  type="button"
-                  data-testid="dining-buy"
-                  aria-label={`预检${row.name}优惠券`}
-                  onClick={() =>
-                    onAsk('预检这张秒杀券', row.actionAnchor.sceneId, {
-                      shopId: row.shopId,
-                      ...(row.actionAnchor.voucherId
-                        ? { voucherId: row.actionAnchor.voucherId }
-                        : {}),
-                    })
-                  }
-                >
-                  {row.actionAnchor.label}
-                </button>
+                {row.voucher && row.actionAnchor.voucherId === row.voucher.voucherId && (
+                  <button
+                    type="button"
+                    data-testid="dining-buy"
+                    aria-label={`查看${row.name}抢券条件`}
+                    onClick={() =>
+                      onAsk('预检这张秒杀券', row.actionAnchor.sceneId, {
+                        shopId: row.shopId,
+                        voucherId: row.actionAnchor.voucherId,
+                      })
+                    }
+                  >
+                    查看抢券条件
+                  </button>
+                )}
                 {onSelectShop && (
                   <button
                     type="button"
@@ -229,20 +250,25 @@ export function BusinessResult({
               已排除 {item.name} · {humanizeDetailText(item.detail)}
             </p>
           ))}
-          {card.voteOptions && card.voteOptions.length > 0 && (
+          {card.voteOptions && card.voteOptions.length > 1 && (
             <SmoothDisclosure
-              ariaLabel="展开同行投票对比"
-              summary={<span>同行投票对比（{card.voteOptions.length} 家）</span>}
+              ariaLabel="展开候选门店对比"
+              summary={<span>候选门店对比（{card.voteOptions.length} 家）</span>}
             >
               {card.voteOptions.map((opt) => (
                 <article className="c-result-row" key={opt.shopId}>
                   <div className="c-result-row-head">
                     <strong>{opt.label}</strong>
-                    <b className="tabular">{yuan(opt.finalPricePerPersonCents)} / 人</b>
+                    <b className="tabular">
+                      {opt.savingsPerPersonCents > 0
+                        ? `预计 ${yuan(opt.finalPricePerPersonCents)} / 人`
+                        : `原人均 ${yuan(opt.listPricePerPersonCents)}`}
+                    </b>
                   </div>
                   <small className="tabular">
-                    原价 {yuan(opt.listPricePerPersonCents)} · 省{' '}
-                    {yuan(opt.savingsPerPersonCents)}
+                    {card.constraints.partySize} 人预计合计{' '}
+                    {yuan(opt.finalPricePerPersonCents * card.constraints.partySize)}
+                    {opt.savingsPerPersonCents > 0 && ' · 按每人一张券估算'}
                   </small>
                   <p>亮点：{opt.pros.join('；')}</p>
                   {opt.cons.length > 0 && <p>留意：{opt.cons.join('；')}</p>}
@@ -853,7 +879,7 @@ export function ProposalCard({
             : financial
               ? '抢券确认'
               : '发布确认'}{' '}
-          · {statusMeta.label}
+          {proposal.status !== 'rejected' && `· ${statusMeta.label}`}
         </span>
         {countdown && isPendingActive && (
           <span
@@ -1031,9 +1057,11 @@ export function ProposalCard({
           {proposal.status === 'executed'
             ? '已完成本次操作，可在上方查看详细回执。'
             : proposal.status === 'rejected'
-              ? financial
-                ? '已取消本次操作，未扣款也未锁券。'
-                : '已取消本次发布，未公开任何笔记内容。'
+              ? isOrderAction
+                ? '已取消本次操作，未提交订单变更。'
+                : financial
+                  ? '已取消本次操作，未扣款也未锁券。'
+                  : '已取消本次发布，未公开任何笔记内容。'
               : proposal.status === 'expired'
                 ? '本次确认已超时失效，可重新查看店内好券。'
                 : proposal.status === 'failed'
@@ -1061,8 +1089,8 @@ export function ProposalCard({
             )}
           </button>
         )}
-      {proposal.failureReason && (
-        <p className="c-gap">{proposal.failureReason}</p>
+      {proposal.status !== 'rejected' && proposal.failureReason && (
+        <p className="c-gap">{humanizeErrorMessage(proposal.failureReason)}</p>
       )}
     </section>
   );

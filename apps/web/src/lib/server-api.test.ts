@@ -30,6 +30,37 @@ function request(
 const me = () => Response.json({ success: true, data: user });
 
 describe('web API authentication and proxy boundary', () => {
+  it('loads only granted merchant shops, ignoring a spoofed shop and user in the URL', async () => {
+    const shop = { id: '101', name: '运河里杭帮菜', address: '台州路', score: 48 };
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ shopIds: ['101'] }))
+      .mockResolvedValueOnce(Response.json({ success: true, data: shop }));
+    const response = await handleWebApi(request('shops?userId=999&shopId=202'), ['shops'], env, fetcher);
+    expect(await response.json()).toEqual({ success: true, data: [shop] });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+      'http://ai:8082/api/v1/ai/merchant/shop-ids',
+      'http://java:8081/shop/101',
+    ]);
+    expect(new Headers(fetcher.mock.calls[0]?.[1]?.headers).get('authorization')).toBe('Bearer user-token');
+  });
+  it('never falls back to public search for an empty grant list or unavailable configuration', async () => {
+    for (const status of [200, 403, 503]) {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ shopIds: [] }, { status }));
+      const response = await handleWebApi(request('shops'), ['shops'], env, fetcher);
+      expect(response.status).toBe(status);
+      if (status === 200) expect(await response.json()).toEqual({ success: true, data: [] });
+      else expect(await response.text()).toMatch(/门店|授权/);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('refuses a Java shop response for a different shop', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ shopIds: ['101'] }))
+      .mockResolvedValueOnce(Response.json({ success: true, data: { id: '102', name: '未授权', address: '巷', score: 40 } }));
+    const response = await handleWebApi(request('shops'), ['shops'], env, fetcher);
+    expect(response.status).toBe(502);
+    expect(await response.text()).not.toContain('未授权');
+  });
   it('checks the browser Host behind a container while refusing foreign origins and forged forwarding headers', () => {
     const req = new Request('http://0.0.0.0:3000/api/consumer/auth/login', {
       method: 'POST', headers: { host: '127.0.0.1:3000', origin: 'http://127.0.0.1:3000' },

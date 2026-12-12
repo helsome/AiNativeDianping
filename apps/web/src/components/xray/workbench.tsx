@@ -17,6 +17,8 @@ import {
 } from '../../lib/api';
 import {
   degradationReasonLabel,
+  traceCostLabel,
+  failedRunDetail,
   eventTypeLabel,
   formatRelativeTime,
   humanizeErrorMessage,
@@ -313,6 +315,7 @@ function RunInspection({
     return events.filter((event) => classifyEvent(event).includes(filterKey));
   }, [events, filterKey]);
 
+  const failureDetail = failedRunDetail(summary.data);
   const statusMeta = summary.data ? runStatusMeta(summary.data.status) : null;
   const isInitialConnecting =
     authorized &&
@@ -390,7 +393,7 @@ function RunInspection({
                 {summary.data.inputTokens} / {summary.data.outputTokens}
               </div>
               <div className="od-metric-sub">
-                USD {summary.data.totalCostUsd.toFixed(6)}
+                {traceCostLabel(summary.data)}
               </div>
             </div>
             <div className="od-metric-cell">
@@ -404,6 +407,11 @@ function RunInspection({
             </div>
           </div>
 
+          {failureDetail && (
+            <p className="od-inline-alert" data-testid="failed-run-detail">
+              {failureDetail.message} {failureDetail.usageNote}
+            </p>
+          )}
           <div className="od-trace-split">
             <section aria-labelledby="events-title" style={{ minWidth: 0 }}>
               <div className="od-section-head">

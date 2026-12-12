@@ -88,10 +88,7 @@ export function seckillIdempotencyKey(
   userId: string,
   intent: SeckillIntent,
 ): string {
-  // HitlProposalPlan.idempotencyKey cannot see the proposal id, so this key is
-  // scoped to the authenticated user and the parsed intent instead. Java scopes
-  // its ledger by voucher + user, so retries of one intent collapse safely and
-  // different users or vouchers cannot collide.
+  // New proposals use the voucher resolved by the read-only precheck.
   const target =
     intent.voucherId === undefined
       ? `shop-${intent.shopId}`

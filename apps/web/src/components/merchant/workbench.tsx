@@ -19,6 +19,7 @@ import {
 import {
   api,
   checkedResponse,
+  loadXray,
   scenesSchema,
   sessionSchema,
   shopsSchema,
@@ -28,6 +29,8 @@ import {
   formatRemainingCountdown,
   formatShortClock,
   humanizeErrorMessage,
+  humanizeDetailText,
+  failedRunDetail,
   proposalStatusMeta,
   runStatusMeta,
 } from '../../lib/labels';
@@ -182,6 +185,30 @@ const merchantProposalArgsSchema = z.object({
   rules: z.string().trim().min(1),
 });
 
+export function ReviewSample({
+  sampleSize,
+  painPoints,
+}: {
+  sampleSize: number;
+  painPoints: Review['painPoints'];
+}) {
+  return (
+    <>
+      <p className="muted tabular">
+        近 30 天共采样 {sampleSize} 条来源，覆盖不完整。
+      </p>
+      <ul className="od-list-plain">
+        {painPoints.map((item) => (
+          <li key={item.topic}>
+            <strong>{item.topic}</strong> · 命中 {new Set(item.sourceHashes).size} 条来源
+            <p className="meta">{item.note}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function MerchantWorkbench() {
   const { pushToast } = useToast();
   const session = useQuery({
@@ -191,7 +218,7 @@ export function MerchantWorkbench() {
   const currentUserId = session.data?.user?.id;
   const [keyword, setKeyword] = useState('');
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<Shop | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [title, setTitle] = useState('午市体验券');
   const [pay, setPay] = useState('80');
   const [face, setFace] = useState('100');
@@ -256,23 +283,36 @@ export function MerchantWorkbench() {
     queryFn: () => api('scenes', scenesSchema),
   });
   const shops = useQuery({
-    queryKey: ['merchant-shops', search],
-    queryFn: () =>
-      api(`shops?keyword=${encodeURIComponent(search)}`, shopsSchema),
+    queryKey: ['merchant-shops', currentUserId],
+    enabled: Boolean(currentUserId),
+    queryFn: ({ signal }) => api('shops', shopsSchema, { signal }),
+    retry: false,
+    gcTime: 0,
   });
 
-  // Auto-select first shop on initial load so user has immediate context
+  const failedTrace = useQuery({
+    queryKey: ['xray', runId],
+    enabled: Boolean(runId && error && !busy && !proposal),
+    queryFn: ({ signal }) => loadXray(runId, signal),
+    retry: false,
+  });
+  const failureDetail = failedRunDetail(failedTrace.data);
+  const granted = shops.error ? undefined : shops.data?.data;
+  const visibleShops = granted?.filter(
+    (shop) => !search || shop.name.includes(search) || shop.area?.includes(search),
+  );
+  const selected = granted?.find((shop) => shop.id === selectedId) ?? null;
   useEffect(() => {
-    if (!selected && shops.data?.data.length) {
-      const first = shops.data.data[0]!;
-      setSelected(first);
+    if (!selected && granted?.length && !busy && !proposal) {
+      const first = granted[0]!;
+      setSelectedId(first.id);
       if (!pricingTouchedRef.current && first.avgPrice && first.avgPrice > 0) {
         const suggestedFace = Math.max(50, Math.round(first.avgPrice / 10) * 10);
         setFace(String(suggestedFace));
         setPay(String(Math.round(suggestedFace * 0.8)));
       }
     }
-  }, [shops.data, selected]);
+  }, [granted, selected, busy, proposal]);
 
   const ready = scenes.data?.scenes.some(
     (scene) => scene.sceneId === 'merchant.ops_workbench',
@@ -288,9 +328,7 @@ export function MerchantWorkbench() {
   const preview = analyzeCampaignInputs(pay, face, stock, begin, end);
 
   const selectedHiddenBySearch = Boolean(
-    selected &&
-      shops.data?.data &&
-      !shops.data.data.some((s) => s.id === selected.id),
+    selected && !visibleShops?.some((shop) => shop.id === selected.id),
   );
 
   function selectShop(shop: Shop) {
@@ -299,7 +337,7 @@ export function MerchantWorkbench() {
     controller.current?.abort();
     busyRef.current = false;
     setBusy(false);
-    setSelected(shop);
+    setSelectedId(shop.id);
     setError('');
     setOutputs({});
     setActiveRoleIndex(0);
@@ -442,7 +480,7 @@ export function MerchantWorkbench() {
 
   function accept(event: AiStreamEvent) {
     if (event.eventType === 'run.failed') {
-      setError(humanizeErrorMessage(event.payload.message));
+      setError(humanizeErrorMessage(event.payload.message, undefined, event.payload.code));
       setShakeKey((k) => k + 1);
       setStatus('诊断未通过，未提交上架');
     }
@@ -572,6 +610,7 @@ export function MerchantWorkbench() {
       await consumeRun(response, abort.signal, accept, setStatus);
     } catch (failure) {
       if (!abort.signal.aborted) {
+        setStatus('诊断未完成');
         setError(message(failure));
         setShakeKey((k) => k + 1);
       }
@@ -894,7 +933,7 @@ export function MerchantWorkbench() {
             <div className="od-section-head">
               <div>
                 <h2>选择门店</h2>
-                <p>仅展示与允许诊断当前账号有权管理的门店。</p>
+                <p>仅展示当前账号有权管理的门店。</p>
               </div>
             </div>
             <form
@@ -983,7 +1022,7 @@ export function MerchantWorkbench() {
                 <Skeleton style={{ height: 52 }} />
                 <Skeleton style={{ height: 52 }} />
               </div>
-            ) : shops.data && shops.data.data.length === 0 ? (
+            ) : visibleShops?.length === 0 ? (
               <div
                 className="od-surface-subtle"
                 style={{ marginTop: 14, textAlign: 'center' }}
@@ -992,7 +1031,7 @@ export function MerchantWorkbench() {
                 <p className="muted" style={{ margin: '0 0 10px' }}>
                   {search
                     ? `未找到匹配「${search}」的授权门店`
-                    : '当前账号暂无可管理的门店'}
+                    : '当前账号暂无可管理的门店，请联系管理员授权后再试。'}
                 </p>
                 {search && (
                   <button
@@ -1010,7 +1049,7 @@ export function MerchantWorkbench() {
               </div>
             ) : (
               <ul className="od-list-scroll" data-testid="merchant-shop-list">
-                {shops.data?.data.map((shop) => (
+                {visibleShops?.map((shop) => (
                   <li className="od-list-row" key={shop.id}>
                     <button
                       type="button"
@@ -1328,6 +1367,7 @@ export function MerchantWorkbench() {
                 <h2>诊断进度与依据</h2>
                 <p role="status" data-testid="merchant-run-status">
                   {status}
+                  {failureDetail?.message && ` · ${failureDetail.message}`}
                 </p>
               </div>
               {runId && (
@@ -1351,7 +1391,8 @@ export function MerchantWorkbench() {
 
             <ol className="od-status-list">
               {roles.map(([role, tool, label, task], idx) => {
-                const done = tool in outputs;
+                const failed = failureDetail?.failedRole === role;
+                const done = !failed && (failureDetail?.completedRoles?.includes(role) ?? (tool in outputs));
                 const isWorking = busy && !done && idx === activeRoleIndex;
                 return (
                   <li
@@ -1381,18 +1422,17 @@ export function MerchantWorkbench() {
                         <span className="muted">· {task}</span>
                       </div>
                       <span
-                        className={`od-badge ${done ? 'success' : isWorking ? 'accent' : ''}`}
+                        className={`od-badge ${failed ? 'danger' : done ? 'success' : isWorking ? 'accent' : ''}`}
                       >
-                        {done
-                          ? '已完成'
-                          : isWorking
-                            ? '分析中…'
-                            : busy
-                              ? '队列等待'
-                              : '待启动'}
+                        {failed ? '未完成'
+                          : done ? '已完成'
+                          : isWorking ? '分析中…'
+                          : busy ? '队列等待'
+                          : failureDetail ? '未执行'
+                          : '待启动'}
                       </span>
                     </div>
-                    {done && (
+                    {done && tool in outputs && (
                       <SmoothDisclosure
                         summary={<span>查看详细依据（{label}）</span>}
                       >
@@ -1409,23 +1449,17 @@ export function MerchantWorkbench() {
                 {review && (
                   <div>
                     <h3>口碑依据与覆盖限制</h3>
-                    <p className="muted tabular">
-                      近 30 天采样：{review.sources.length} 条来源，覆盖不完整。
-                    </p>
-                    <ul className="od-list-plain">
-                      {review.painPoints.map((item) => (
-                        <li key={item.topic}>
-                          <strong>{item.topic}</strong> · {item.note}
-                        </li>
-                      ))}
-                    </ul>
+                    <ReviewSample
+                      sampleSize={review.sources.length}
+                      painPoints={review.painPoints}
+                    />
                     <p className="meta" style={{ marginTop: 12 }}>
                       {review.unknownMetrics.reason}
                     </p>
                     {review.gaps.length > 0 && (
                       <ul className="od-list-plain">
                         {review.gaps.map((gap) => (
-                          <li key={gap}>{gap}</li>
+                          <li key={gap}>{humanizeDetailText(gap)}</li>
                         ))}
                       </ul>
                     )}

@@ -18,6 +18,18 @@ const SELF_CHECK_ENV = {
 } as const;
 
 describe('default ai-service dependencies', () => {
+  it('uses the same server-side merchant grants for shop discovery and action scope', async () => {
+    const deps = await createDefaultAiServiceDeps({
+      env: { ...SELF_CHECK_ENV, AI_MERCHANT_GRANTS: '2003:101,2004:102,2003:101,2003:105' },
+    });
+    try {
+      expect(deps.authorizedMerchantShopIds?.('2003')).toEqual(['101', '105']);
+      expect(deps.authorizedMerchantShopIds?.('2005')).toEqual([]);
+    } finally {
+      await deps.close?.();
+    }
+  });
+
   it('fails closed when no explicit service mode is configured', async () => {
     await expect(createDefaultAiServiceDeps({ env: {} })).rejects.toThrow(
       AiServiceConfigurationError,

@@ -1,6 +1,7 @@
 import type { SessionTurnSummary } from '@dianping/ai-core';
 import { z } from 'zod';
 
+import { cuisinePreferences } from '../lbs-quick-find/intent.js';
 import { extractDiningArea } from '../lbs-quick-find/area.js';
 
 import {
@@ -13,13 +14,13 @@ import {
 } from './schema.js';
 
 const PARTY_FRIENDS_PATTERN =
-  /(\d{1,2})\s*个\s*(?:朋友|同事|同学)|(?:我|俺)\s*和\s*(\d{1,2})\s*个/;
-const PARTY_PATTERN = /(\d{1,2})\s*(?:个人|人|位)(?!民)/;
+  /(?:我|俺)\s*(?:和|跟|带着?)\s*(\d{1,2})\s*个?\s*(?:朋友|同事|同学|人)/u;
+const PARTY_PATTERN = /(?<!\d)(\d{1,2})\s*(?:个人|人|位|个(?:朋友|同事|同学))(?!民|均)/u;
 const BUDGET_PATTERN =
-  /(?:人均|每人|每个人)\s*(\d{1,5})\s*(?:元|块|以内|内)?|(?:预算)\s*(?:人均)?\s*(\d{1,5})/;
+  /((?:人均|每人|每个人)(?:预算)?|预算(?:人均|每人)?|总预算|一共(?:预算)?|总共|合计)\s*(?:为|是|不超过|最多|不超|控制在|大概|大约|约|[:：])?\s*(\d{1,5})(?:\.(\d{1,2}))?(?![\d.]|\s*个?人)/gu;
 const WHEN_PATTERN =
-  /周[一二三四五六日天](?:晚上|晚|中午|下午|早上|早)?(?:\s*\d{1,2}\s*点)?|(?:晚上|晚|中午|下午|早上|早)\s*\d{1,2}\s*点/;
-const PARKING_PATTERN = /好停车|要停车|需要停车|有车位|停车方便|开车去|停车/;
+  /(?:周[一二三四五六日天末]|今天|明天|后天|今晚|明晚|今早|明早)(?:晚上|晚|中午|下午|早上|早)?(?:\s*\d{1,2}\s*点)?|(?:晚上|晚|中午|下午|早上|早)\s*\d{1,2}\s*点/;
+const PARKING_PATTERN = /停车|车位|泊车|开车去/;
 const AVOID_MARKETING_PATTERN =
   /避开[^。；;]{0,16}(?:网红|营销)|(?:网红|营销)[^。；;]{0,16}(?:避开|不要|别去)|拒绝网红|不要网红|不选网红/;
 
@@ -60,20 +61,6 @@ const TABOO_TERMS = [
   '酒精',
 ] as const;
 
-const CUISINE_TERMS = [
-  '火锅',
-  '日料',
-  '寿司',
-  '烧烤',
-  '烤肉',
-  '川菜',
-  '粤菜',
-  '本帮菜',
-  '西餐',
-  '咖啡',
-  '面馆',
-] as const;
-
 const KNOWN_AREAS = [
   '陆家嘴',
   '静安寺',
@@ -107,7 +94,9 @@ const diningSessionSlotSchema = z.object({
   area: z.string().min(1).max(128).optional(),
   whenText: z.string().min(1).max(64).optional(),
   budgetPerPersonCents: z.number().int().nonnegative().optional(),
+  totalBudgetCents: z.number().int().nonnegative().optional(),
   cuisineKeyword: z.string().min(1).max(32).optional(),
+  excludedCuisines: z.array(z.string().min(1).max(32)).max(12).optional(),
   parkingRequired: z.boolean().optional(),
   avoidMarketingHype: z.boolean().optional(),
   dietary: z.array(z.string()).max(12).optional(),
@@ -124,15 +113,20 @@ export function parseDiningInput(
 ): ParsedDiningInput {
   const input = rawInput.normalize('NFKC').trim();
   const inherited = diningSessionSlotSchema.parse(previousSlots ?? {});
-  const currentParty = parsePartySize(input);
+  const numericInput = normalizeQuantities(input);
+  const currentParty = parsePartySize(numericInput);
   const party = currentParty.assumed && inherited.partySize !== undefined
     ? { size: inherited.partySize, assumed: false, reason: '' }
     : currentParty;
-  const budgetPerPersonCents = parseBudget(input) ?? inherited.budgetPerPersonCents ?? null;
+  const budget = parseBudget(numericInput, party.assumed ? undefined : party.size, inherited);
+  const { budgetPerPersonCents } = budget;
   const area = parseArea(input) ?? inherited.area ?? null;
   const whenText = matchFirst(WHEN_PATTERN, input) ?? inherited.whenText ?? null;
-  const cuisineKeyword = parseCuisineKeyword(input) ?? inherited.cuisineKeyword ?? null;
-  const parkingPreference = /不(?:用|需要|考虑)停车/u.test(input)
+  const { keyword: cuisineKeyword, excluded } = parseCuisine(input, inherited.cuisineKeyword);
+  for (const term of inherited.excludedCuisines ?? []) {
+    if (term !== cuisineKeyword) excluded.add(term);
+  }
+  const parkingPreference = /不(?:用|需要|考虑)(?:停车|车位|泊车)/u.test(input)
     ? false
     : PARKING_PATTERN.test(input) ? true : inherited.parkingRequired;
   const parkingRequired = parkingPreference === true;
@@ -151,7 +145,7 @@ export function parseDiningInput(
 
   const requestedDimensions = new Set<string>();
   for (const rule of DIMENSION_PATTERNS) {
-    if (rule.pattern.test(input)) requestedDimensions.add(rule.dimension);
+    if (rule.dimension !== 'parking' && rule.pattern.test(input)) requestedDimensions.add(rule.dimension);
   }
   if (cuisineKeyword !== null) requestedDimensions.add('taste');
   if (parkingRequired) requestedDimensions.add('parking');
@@ -164,7 +158,9 @@ export function parseDiningInput(
   if (area === null) unresolved.push('未识别具体商圈，按关键词与人均筛选');
   if (parkingPreference === undefined) unresolved.push('未确认是否需要停车');
   if (budgetPerPersonCents === null) {
-    unresolved.push('未识别人均预算，未做预算上限排除');
+    unresolved.push(budget.totalBudgetCents === undefined
+      ? '未识别人均预算，未做预算上限排除'
+      : '已记录总预算，待确认人数后计算人均上限');
   }
   if (whenText !== null) {
     unresolved.push('到店时段未与门店营业时间做机器核验');
@@ -177,11 +173,12 @@ export function parseDiningInput(
     partySize: party.size,
     area,
     whenText,
-    budgetPerPersonCents,
+    ...budget,
     parkingRequired,
     ...(parkingPreference === undefined ? {} : { parkingPreference }),
     avoidMarketingHype: AVOID_MARKETING_PATTERN.test(input) || inherited.avoidMarketingHype === true,
     cuisineKeyword,
+    ...(excluded.size ? { excludedCuisines: [...excluded].slice(0, 12) } : {}),
     dietary,
     requestedDimensions: [...requestedDimensions].sort().slice(0, 12),
     unresolved: unresolved.slice(0, 12),
@@ -197,7 +194,7 @@ function parsePartySize(input: string): {
 } {
   const friends = PARTY_FRIENDS_PATTERN.exec(input);
   if (friends !== null) {
-    const explicit = Number(friends[1] ?? friends[2] ?? '0');
+    const explicit = Number(friends[1]);
     if (Number.isInteger(explicit) && explicit > 0 && explicit < 20) {
       return {
         size: explicit + 1,
@@ -220,25 +217,65 @@ function parsePartySize(input: string): {
   };
 }
 
-function parseBudget(input: string): number | null {
-  const match = BUDGET_PATTERN.exec(input);
-  if (match === null) return null;
-  const yuan = Number(match[1] ?? match[2]);
-  if (!Number.isInteger(yuan) || yuan < 0) return null;
-  return yuan * 100;
+// This copy only feeds the party and money parsers. Skip weekdays next to party numbers.
+function normalizeQuantities(input: string): string {
+  const digits = '零一二三四五六七八九';
+  const units: Record<string, number> = { 十: 10, 百: 100, 千: 1000, 万: 10000 };
+  return input.replace(/(?<!周|星期)[零〇一二两三四五六七八九十百千万]+(?!共)/gu, (text) => {
+    let value = 0;
+    let digit = 0;
+    for (const ch of text.replaceAll('两', '二').replaceAll('〇', '零')) {
+      const unit = units[ch];
+      if (unit !== undefined) {
+        value += (digit || 1) * unit;
+        digit = 0;
+      } else {
+        digit = digit * 10 + digits.indexOf(ch);
+      }
+    }
+    return String(value + digit);
+  });
 }
 
-function parseCuisineKeyword(input: string): string | null {
-  const positiveSeafood =
-    /(?:想吃|要吃|来点|找(?:个|家)?|吃顿)[^，,。；;]{0,8}海鲜|海鲜(?:餐|店|馆|大餐)/u;
-  if (
-    positiveSeafood.test(input) &&
-    !/海鲜\s*过敏|不吃\s*海鲜|忌口[^。；;]{0,8}海鲜/u.test(input)
-  ) {
-    return '海鲜';
+function parseBudget(
+  input: string,
+  partySize: number | undefined,
+  inherited: z.output<typeof diningSessionSlotSchema>,
+) {
+  let totalBudgetCents: number | undefined;
+  let explicitPerPersonCents: number | undefined;
+  for (const [, unit, whole, fraction] of input.matchAll(BUDGET_PATTERN)) {
+    const cents = Number(whole) * 100 + Number((fraction ?? '').padEnd(2, '0'));
+    if (/人均|每人|每个人/u.test(unit ?? '')) explicitPerPersonCents = cents;
+    else totalBudgetCents = cents;
   }
-  if (/素食(?:餐厅|馆|店)/u.test(input)) return '素食';
-  return matchFirstTerm(CUISINE_TERMS, input);
+  if (totalBudgetCents === undefined && explicitPerPersonCents === undefined) {
+    totalBudgetCents = inherited.totalBudgetCents;
+    explicitPerPersonCents = inherited.budgetPerPersonCents;
+  }
+  const share = totalBudgetCents !== undefined && partySize !== undefined
+    ? Math.floor(totalBudgetCents / partySize)
+    : undefined;
+  return {
+    ...(totalBudgetCents === undefined ? {} : { totalBudgetCents }),
+    ...(explicitPerPersonCents === undefined ? {} : { explicitPerPersonCents }),
+    budgetPerPersonCents: share === undefined ? explicitPerPersonCents ?? null
+      : Math.min(share, explicitPerPersonCents ?? share),
+  };
+}
+
+function parseCuisine(input: string, previous?: string) {
+  const preferences = cuisinePreferences(input);
+  const { excluded } = preferences;
+  let keyword = preferences.keyword;
+  if (/海鲜\s*过敏|不(?:想|要)?吃\s*海鲜|忌口[^。；;]{0,8}海鲜/u.test(input)) {
+    excluded.add('海鲜');
+  } else if (/(?:想吃|要吃|来点|找(?:个|家)?|吃顿)[^，,。；;]{0,8}海鲜|海鲜(?:餐|店|馆|大餐)/u.test(input)) {
+    keyword ??= '海鲜';
+  }
+  if (/素食(?:餐厅|馆|店)/u.test(input)) keyword ??= '素食';
+  keyword ??= previous;
+  return { keyword: keyword && !excluded.has(keyword) ? keyword : null, excluded };
 }
 
 function parseArea(input: string): string | null {
@@ -396,19 +433,6 @@ function uniqueDietary(
 function matchFirst(pattern: RegExp, input: string): string | null {
   const match = pattern.exec(input);
   return match === null ? null : match[0].trim();
-}
-
-function matchFirstTerm(
-  terms: readonly string[],
-  input: string,
-): string | null {
-  let best: { index: number; term: string } | null = null;
-  for (const term of terms) {
-    const index = input.indexOf(term);
-    if (index < 0) continue;
-    if (best === null || index < best.index) best = { index, term };
-  }
-  return best?.term ?? null;
 }
 
 function cleanTerm(value: string): string | null {

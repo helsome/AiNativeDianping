@@ -531,13 +531,13 @@ describe('issue10 dining.smart_plan scene', () => {
       DINING_SMART_PLAN_TOOL_NAMES.vouchers,
       DINING_SMART_PLAN_TOOL_NAMES.evidence,
       DINING_SMART_PLAN_TOOL_NAMES.compose,
-      'submit_structured_result',
     ]);
-    expect(provider.requests).toHaveLength(6);
+    expect(provider.requests).toHaveLength(5);
+    expect(provider.requests[0]?.systemPrompt).not.toContain('submit_structured_result');
 
     expect(java.requests[0]?.query).toMatchObject({
       area: '陆家嘴',
-      maxPrice: '150',
+      typeId: '1',
       sortBy: 'avgPrice',
     });
 
@@ -913,5 +913,65 @@ describe('issue10 dining.smart_plan scene', () => {
     expect(result.run.errorCode).toBe('structured_result_not_submitted');
     expect(submittedOutput(result.events)).toBeUndefined();
     expect(java.requests).toEqual([]);
+  });
+});
+
+describe('grounded dining constraints', () => {
+  it('keeps a total budget across turns, with prices checked after vouchers and food-only search', async () => {
+    const java = javaBridge();
+    const runtime = createDiningRuntime({
+      provider: new DeterministicMockProvider({ rules: [createDiningSmartPlanDeterministicRule()] }),
+      knowledge: happyKnowledge(), javaBridge: java.bridge,
+    });
+    const sessionId = 'dec01010-a010-4911-8b02-f028cc800005';
+    const first = await runScene(runtime, { ...requestFor('在陆家嘴聚餐，总预算400元，避开网红店'), sessionId });
+    const initial = diningPlanCardSchema.parse(submittedOutput(first.events));
+    expect(initial.clarificationChips?.map((item) => item.label)).toContain('4 人');
+    expect(initial.clarificationChips?.map((item) => item.label)).not.toContain('人均 100 内');
+    const follow = await runScene(runtime, { userId: TEST_USER_ID, input: '四个人', sessionId });
+    const card = diningPlanCardSchema.parse(submittedOutput(follow.events));
+    expect(card.constraints).toMatchObject({ partySize: 4, area: '陆家嘴', budgetPerPersonCents: 10_000 });
+    expect(card.recommendations.map((item) => item.shopId)).toEqual(['2']);
+    expect(card.recommendations[0]?.totalFinalCents).toEqual(40_000);
+    expect(card.summary).toContain('总预算 400.00 元');
+    expect(card.summary).toContain('人均预算 100.00 元');
+    const query = java.requests.filter(({path}) => path === '/shop/search')[1]?.query;
+    expect(query).toMatchObject({ typeId: '1', area: '陆家嘴' });
+    expect(query).not.toHaveProperty('maxPrice');
+  });
+
+  it('rejects a misplaced keyword and keeps non-food stores and over-budget stores out of references', async () => {
+    const java = createFakeJavaBridge(({path}) => ({
+      body: { success: true, data: path === '/shop/search'
+        ? [SHOPS[0], { ...SHOPS[1], typeId: '3' }, SHOPS[3]]
+        : [] },
+    }));
+    const rule = createDiningSmartPlanDeterministicRule();
+    const runtime = createDiningRuntime({
+      provider: new DeterministicMockProvider({ rules: [{
+        ...rule,
+        respond(request) {
+          const step = typeof rule.respond === 'function' ? rule.respond(request) : rule.respond;
+          if (step.toolCalls?.[0]?.name === DINING_SMART_PLAN_TOOL_NAMES.search) {
+            return { ...step, toolCalls: [{ ...step.toolCalls[0], arguments: { keyword: '陆家嘴' } }] };
+          }
+          return step;
+        },
+      }] }),
+      javaBridge: java.bridge,
+    });
+    const result = await runScene(runtime, requestFor('陆家嘴4人聚餐，人均125，比较优惠券和探店口碑'));
+    const card = diningPlanCardSchema.parse(submittedOutput(result.events));
+    expect(java.requests[0]?.query).not.toHaveProperty('keyword');
+    expect(java.requests[0]?.query).toMatchObject({ typeId: '1', area: '陆家嘴' });
+    expect(card.recommendations).toEqual([]);
+    expect(card.consideredCandidateCount).toBe(2);
+    expect(card.summary).toContain('仅供参考');
+    expect(card.summary).toContain('未核验');
+    expect(card.summary).toContain('江南小馆');
+    expect(card.summary).not.toContain('老码头食堂');
+    expect(card.summary).not.toContain('滨江记忆');
+    const allergy = await runScene(runtime, requestFor('陆家嘴4人聚餐，人均125，我海鲜过敏'));
+    expect(diningPlanCardSchema.parse(submittedOutput(allergy.events)).summary).not.toContain('江南小馆');
   });
 });

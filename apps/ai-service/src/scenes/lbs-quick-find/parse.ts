@@ -1,6 +1,7 @@
 import type { shopSearchSortSchema } from '@dianping/contracts';
 import type { z } from 'zod';
 
+import { cuisinePreferences } from './intent.js';
 import { extractDiningArea } from './area.js';
 
 import {
@@ -43,8 +44,7 @@ const KNOWN_AREAS = [
 
 interface CategoryRule {
   pattern: RegExp;
-  keyword?: string;
-  typeId?: string;
+  typeId: string;
 }
 
 const CATEGORY_RULES: readonly CategoryRule[] = [
@@ -57,18 +57,6 @@ const CATEGORY_RULES: readonly CategoryRule[] = [
   { pattern: /酒吧/, typeId: '8' },
   { pattern: /轰趴/, typeId: '9' },
   { pattern: /美甲|美睫/, typeId: '10' },
-  { pattern: /火锅/, keyword: '火锅' },
-  { pattern: /咖啡(?:馆|店)?/, keyword: '咖啡' },
-  { pattern: /杭帮菜/, keyword: '杭帮菜' },
-  { pattern: /烤肉/, keyword: '烤肉' },
-  { pattern: /寿司/, keyword: '寿司' },
-  { pattern: /日料/, keyword: '日料' },
-  { pattern: /川菜/, keyword: '川菜' },
-  { pattern: /粤菜/, keyword: '粤菜' },
-  { pattern: /面馆|面条/, keyword: '面馆' },
-  { pattern: /烧烤/, keyword: '烧烤' },
-  { pattern: /甜品/, keyword: '甜品' },
-  { pattern: /精酿/, keyword: '精酿' },
 ];
 
 const UNSUPPORTED_CONSTRAINTS: ReadonlyArray<{
@@ -153,7 +141,10 @@ export function parseQuickFindInput(
     };
   }
 
-  const category = findCategory(text);
+  const { keyword: cuisine, excluded } = cuisinePreferences(text);
+  const category = cuisine === undefined
+    ? CATEGORY_RULES.find(({ pattern }) => pattern.test(text))
+    : undefined;
   const metadataTypeId = metadata.slots?.typeId;
   const typeId = mergeSlot('typeId', category?.typeId, metadataTypeId) ?? '1';
   const typeIdSource =
@@ -164,7 +155,7 @@ export function parseQuickFindInput(
         : 'broad_food_default';
   const keyword = mergeSlot(
     'keyword',
-    category?.keyword,
+    cuisine,
     metadata.slots?.keyword,
   );
 
@@ -215,6 +206,7 @@ export function parseQuickFindInput(
   return {
     typeId,
     typeIdSource,
+    ...(excluded.size ? { excludedCuisines: [...excluded] } : {}),
     ...(keyword === undefined ? {} : { keyword }),
     ...(minPrice === undefined ? {} : { minPrice }),
     ...(maxPrice === undefined ? {} : { maxPrice }),
@@ -254,35 +246,6 @@ function mergeSlot<T>(
     );
   }
   return textValue ?? metadataValue;
-}
-
-function findCategory(
-  text: string,
-): { keyword?: string; typeId?: string } | undefined {
-  let best:
-    | { index: number; order: number; keyword?: string; typeId?: string }
-    | undefined;
-  for (const [order, rule] of CATEGORY_RULES.entries()) {
-    const match = rule.pattern.exec(text);
-    if (match === null) continue;
-    if (
-      best === undefined ||
-      match.index < best.index ||
-      (match.index === best.index && order < best.order)
-    ) {
-      best = {
-        index: match.index,
-        order,
-        ...(rule.keyword === undefined ? {} : { keyword: rule.keyword }),
-        ...(rule.typeId === undefined ? {} : { typeId: rule.typeId }),
-      };
-    }
-  }
-  if (best === undefined) return undefined;
-  return {
-    ...(best.keyword === undefined ? {} : { keyword: best.keyword }),
-    ...(best.typeId === undefined ? {} : { typeId: best.typeId }),
-  };
 }
 
 function findRadiusMeters(text: string): number | undefined {

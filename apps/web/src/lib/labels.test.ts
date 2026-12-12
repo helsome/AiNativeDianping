@@ -18,6 +18,8 @@ import {
   strategyLabel,
   timeOfDayContext,
   toolLabel,
+  traceCostLabel,
+  failedRunDetail,
 } from './labels';
 import {
   clearRecentRuns,
@@ -26,6 +28,44 @@ import {
 } from './recent-runs';
 
 describe('UI human-readable labels & formatting', () => {
+  it.each([
+    ['Idempotency key seckill:private-key:42 belongs to a different proposal', undefined],
+    ['proposal_idempotency_conflict', undefined],
+    ['conflict on private-key', 'proposal_idempotency_conflict'],
+  ])('hides proposal keys and directs users to the original record (%s)', (raw, code) => {
+    const hint = humanizeErrorMessage(raw, 409, code);
+    expect(hint).toContain('原提案');
+    expect(hint).toContain('订单');
+    expect(hint).toContain('避免重复');
+    expect(hint).not.toMatch(/private-key|idempotency|proposal_idempotency_conflict/i);
+  });
+
+  it('explains access, timeouts, and unavailable evidence in plain language', () => {
+    expect(humanizeErrorMessage('merchant_forbidden')).toMatch(/权限|授权/);
+    expect(humanizeErrorMessage('The operation was aborted due to timeout')).toContain('超时');
+    expect(humanizeDetailText('no_matching_evidence')).toContain('证据');
+  });
+  it('does not claim free model usage when no cost was recorded', () => {
+    const usage = { inputTokens: 25, outputTokens: 18, totalCostUsd: 0 };
+    expect(traceCostLabel(usage)).toContain('未计价');
+    expect(traceCostLabel({ ...usage, totalCostUsd: 0.01 })).toBe('USD 0.010000');
+  });
+
+  it('names the actual interrupted stage, distinguishes completed roles, and qualifies incomplete usage', () => {
+    expect(failedRunDetail({ status: 'completed' })).toBeNull();
+    expect(failedRunDetail({ status: 'failed' })?.usageNote).toContain('中断');
+    const detail = failedRunDetail({ status: 'failed', failedRole: 'PromoStrategistAgent', completedRoles: ['ReviewAnalystAgent', 'CompetitorGeoAgent'] });
+    expect(detail?.message).toContain('活动策划未完成');
+    expect(detail?.message).toContain('口碑分析、竞品扫描');
+    expect(detail?.message).not.toContain('独立风控');
+  });
+
+  it('labels all persisted dietary memory types', () => {
+    expect(memoryTagLabel('dietary_taboo')).toBe('明确忌口');
+    expect(memoryTagLabel('craving')).toBe('近期想吃');
+    expect(memoryTagLabel('temporary_budget')).toBe('临时预算');
+  });
+
   it('translates strategies, scenes, tools, degradation reasons, and statuses cleanly', () => {
     expect(strategyLabel('fast_tool_route')).toBe('极速直达');
     expect(strategyLabel('grounded_agent_loop')).toBe('多维核验');

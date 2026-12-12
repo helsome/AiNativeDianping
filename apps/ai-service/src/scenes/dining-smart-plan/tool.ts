@@ -275,11 +275,11 @@ export function createDiningPlanSearchTool(
       const state = store.get(context.runId);
       const constraints = requireConstraints(state);
       const size = input.size ?? 10;
-      const keyword = input.keyword ?? constraints.cuisineKeyword ?? undefined;
-      const maxPrice =
-        constraints.budgetPerPersonCents === null
-          ? undefined
-          : Math.ceil(constraints.budgetPerPersonCents / 100);
+      // Java matches keyword against names and addresses, not areas. A model-supplied
+      // location here would silently drop every nearby shop.
+      const keyword = constraints.cuisineKeyword ?? undefined;
+      const allowedShop = (shop: z.output<typeof shopSchema>) =>
+        shop.typeId === '1' && !constraints.excludedCuisines?.some((term) => shop.name.includes(term));
 
       try {
         const referencedShop = /第([一二三123])家/u.exec(state.rawInput ?? '')?.[1];
@@ -302,7 +302,7 @@ export function createDiningPlanSearchTool(
             ...(context.signal === undefined ? {} : { signal: context.signal }),
           });
           const parsed = shopResponseSchema.safeParse(detail.body);
-          if (!parsed.success || parsed.data.success !== true || parsed.data.data == null || parsed.data.data.id !== shopId) {
+          if (!parsed.success || parsed.data.success !== true || parsed.data.data == null || parsed.data.data.id !== shopId || !allowedShop(parsed.data.data)) {
             state.candidates = [];
             state.searchStatus = 'unavailable';
             state.searchReason = '上一轮门店的 Java 详情无法核验';
@@ -317,12 +317,13 @@ export function createDiningPlanSearchTool(
           method: 'GET',
           path: '/shop/search',
           query: {
+            typeId: '1',
             ...(state.location?.area == null ? {} : { area: state.location.area }),
             ...(state.location !== null && (state.location.source === 'provided' || state.location.area === null)
-              ? { typeId: '1', x: state.location.x, y: state.location.y, radiusMeters: 2_000 }
+              ? { x: state.location.x, y: state.location.y, radiusMeters: 2_000 }
               : {}),
             ...(keyword === undefined ? {} : { keyword }),
-            ...(maxPrice === undefined ? {} : { maxPrice }),
+            // Java sees list prices only. Enforce budget after voucher quotes.
             sortBy: 'avgPrice',
             current: 1,
             size,
@@ -348,7 +349,9 @@ export function createDiningPlanSearchTool(
             parsed.data.errorMsg ?? 'Java /shop/search 拒绝了检索';
           return searchResult(state);
         }
-        const candidates = (parsed.data.data ?? []).map(toCandidate);
+        const candidates = (parsed.data.data ?? [])
+          .filter(allowedShop)
+          .map(toCandidate);
         state.candidates = candidates;
         state.searchStatus = 'ok';
         state.searchReason = null;
@@ -393,6 +396,7 @@ export function createDiningPlanVoucherTool(
           candidate.avgPriceCents,
           clock(),
           context,
+          requireConstraints(state).partySize,
         );
         state.vouchers.set(shopId, result);
         results.push(result);
@@ -620,7 +624,10 @@ function composeDiningPlanCard(
     );
   }
 
-  const evaluations = candidates.map((candidate) =>
+  const totalBudget = constraints.totalBudgetCents;
+  const waitingForParty = totalBudget !== undefined &&
+    constraints.unresolved.some((item) => item.startsWith('未识别人数'));
+  const evaluations = waitingForParty ? [] : candidates.map((candidate) =>
     evaluateCandidate(candidate, state, constraints),
   );
   const eligible = evaluations
@@ -693,16 +700,13 @@ function composeDiningPlanCard(
       wiki: wikiStatus,
     },
     assumptions: [
-      '券面额按 Java actualValue（抵扣金额）计、payValue 为购券实付金额；按每人一张券且券面额完全覆盖人均计算，一桌限用张数与叠加规则以门店为准。',
+      '券面额按 Java actualValue（抵扣金额）计、payValue 为购券实付金额；按每人一张券且人均消费不低于券面额估算，一桌限用张数与叠加规则以门店为准。',
       '推荐排序只由整数分券后人均与店铺 ID 决定，模型文本与 UGC 不能改变排序。',
       '只使用版本哈希有效且带 blog/comment 源 ID 的证据；未覆盖维度以 evidenceGaps 标出。',
     ],
-    summary: summarizePlan(
-      constraints,
-      recommendations,
-      exclusions,
-      allEvidenceGaps.size,
-    ),
+    summary: waitingForParty
+      ? `总预算 ${formatYuan(totalBudget)}。请问几个人聚餐？确认人数后再计算每人预算和券后总价。`
+      : summarizePlan(constraints, recommendations, exclusions, allEvidenceGaps.size),
   });
   return card;
 }
@@ -712,7 +716,7 @@ function diningClarificationChips(constraints: DiningConstraints) {
     ...(constraints.unresolved.some((item) => item.startsWith('未识别人数'))
       ? [{ label: '2 人', value: '2个人' }, { label: '4 人', value: '4个人' }]
       : []),
-    ...(constraints.budgetPerPersonCents === null
+    ...(constraints.budgetPerPersonCents === null && constraints.totalBudgetCents === undefined
       ? [{ label: '人均 100 内', value: '人均100以内' }, { label: '人均 150 左右', value: '人均150' }]
       : []),
     ...(constraints.parkingPreference === undefined
@@ -819,6 +823,31 @@ function evaluateCandidate(
       ),
     };
   }
+  const voucherResult = state.vouchers.get(candidate.shopId);
+  const voucher =
+    voucherResult?.status === 'ok'
+      ? (voucherResult.quotes.find(
+          (quote) => quote.applicability === 'applicable',
+        ) ?? null)
+      : null;
+  const finalCents = voucher?.finalPerPersonCents ?? listCents;
+  const savingsCents = voucher?.savingsPerPersonCents ?? 0;
+  if (constraints.budgetPerPersonCents !== null) {
+    if (finalCents > constraints.budgetPerPersonCents) {
+      return {
+        ok: false,
+        exclusion: exclusionOf(
+          candidate,
+          'over_budget',
+          `${voucher ? '预计券后人均' : '门店人均'} ${formatYuan(finalCents)}，` +
+            `${constraints.partySize} 人合计约 ${formatYuan(finalCents * constraints.partySize)}，` +
+            `超过人均预算 ${formatYuan(constraints.budgetPerPersonCents)}。`,
+          null,
+        ),
+      };
+    }
+  }
+
   if (evidence.card.status !== 'ok') {
     const gapReason = evidence.card.gapReason ?? 'evidence_unavailable';
     const stale = [
@@ -860,31 +889,6 @@ function evaluateCandidate(
     !dimensionCovered('parking', evidenceDimensions)
   ) {
     if (!gaps.includes('停车')) gaps.push('停车');
-  }
-
-  const voucherResult = state.vouchers.get(candidate.shopId);
-  const voucher =
-    voucherResult?.status === 'ok'
-      ? (voucherResult.quotes.find(
-          (quote) => quote.applicability === 'applicable',
-        ) ?? null)
-      : null;
-  const finalCents = voucher?.finalPerPersonCents ?? listCents;
-  const savingsCents = voucher?.savingsPerPersonCents ?? 0;
-  if (constraints.budgetPerPersonCents !== null) {
-    if (finalCents > constraints.budgetPerPersonCents) {
-      return {
-        ok: false,
-        exclusion: exclusionOf(
-          candidate,
-          'over_budget',
-          `券后人均 ${formatYuan(finalCents)} 超过人均预算 ${formatYuan(
-            constraints.budgetPerPersonCents,
-          )}。`,
-          null,
-        ),
-      };
-    }
   }
 
   const voucherNote =
@@ -1059,7 +1063,7 @@ function addCardGaps(
     gaps.add(
       state.searchStatus === 'unavailable'
         ? `Java 店铺检索不可用：${state.searchReason ?? '未知原因'}`
-        : '未检索到满足商圈、关键词与人行预算的门店。',
+        : '未检索到满足商圈与关键词的餐饮门店。',
     );
   }
 }
@@ -1076,11 +1080,13 @@ function summarizePlan(
     constraints.budgetPerPersonCents === null
       ? ''
       : `，人均预算 ${formatYuan(constraints.budgetPerPersonCents)}`;
-  const head = `为 ${constraints.partySize} 人${where}的聚餐规划${when}${budget}`;
+  const total = constraints.totalBudgetCents === undefined
+    ? '' : `，总预算 ${formatYuan(constraints.totalBudgetCents)}`;
+  const head = `为 ${constraints.partySize} 人${where}的聚餐规划${when}${total}${budget}`;
   const recommendationPart =
     recommendations.length === 0
       ? '暂无满足全部约束的推荐'
-      : `推荐 ${recommendations.length} 家，券后人均 ${formatYuan(
+      : `推荐 ${recommendations.length} 家，${recommendations[0]?.voucher ? '预计券后人均' : '门店人均'} ${formatYuan(
           recommendations[0]?.finalPricePerPersonCents ?? 0,
         )} 起`;
   const exclusionPart =
@@ -1088,7 +1094,14 @@ function summarizePlan(
       ? ''
       : `；${exclusions.length} 家因约束或证据问题排除`;
   const gapPart = gapCount === 0 ? '' : `；附 ${gapCount} 项证据缺口`;
-  return `${head}：${recommendationPart}${exclusionPart}${gapPart}。`;
+  const references = recommendations.length === 0 && constraints.dietary.length === 0 &&
+    !constraints.avoidMarketingHype
+    ? exclusions.filter(({ reason }) => reason === 'evidence_unavailable')
+        .slice(0, 3).map(({ name }) => name)
+    : [];
+  const notice = references.length === 0 ? '' :
+    `仅供参考，以下门店缺少探店证据，${constraints.parkingRequired ? '停车条件和' : ''}口碑未核验：${references.join('、')}。`;
+  return `${head}：${recommendationPart}${exclusionPart}${gapPart}。${notice}`;
 }
 
 function exclusionOf(
@@ -1330,6 +1343,7 @@ async function readVouchers(
   listPriceCents: number | null,
   now: Date,
   context: { authToken?: string; signal?: AbortSignal },
+  partySize: number,
 ): Promise<DiningVoucherShopResult> {
   try {
     const response = await bridge.request({
@@ -1359,7 +1373,7 @@ async function readVouchers(
     }
     const quotes = (parsed.data.data ?? [])
       .filter((voucher) => voucher.shopId === shopId)
-      .map((voucher) => quoteVoucher(voucher, listPriceCents, now, shopId))
+      .map((voucher) => quoteVoucher(voucher, listPriceCents, now, shopId, partySize))
       .sort(compareVoucherQuotes);
     return diningVoucherShopResultSchema.parse({
       shopId,
@@ -1382,6 +1396,7 @@ export function quoteVoucher(
   listPriceCents: number | null,
   now: Date,
   shopId = voucher.shopId ?? '',
+  partySize = 1,
 ): DiningVoucherQuote {
   const payValueCents = voucher.payValue;
   const faceValueCents = voucher.actualValue;
@@ -1420,7 +1435,7 @@ export function quoteVoucher(
     if (voucher.stock === null || voucher.stock === undefined) {
       return notApplicable('stock_unknown');
     }
-    if (voucher.stock <= 0) return notApplicable('out_of_stock');
+    if (voucher.stock < partySize) return notApplicable('out_of_stock');
     const begin = parseJavaLocalDateTime(voucher.beginTime);
     const end = parseJavaLocalDateTime(voucher.endTime);
     if (voucher.beginTime != null && begin === null) {
@@ -1436,7 +1451,8 @@ export function quoteVoucher(
       return notApplicable('outside_window');
     }
   }
-  if (/(?:每桌|每单|每笔|每次)[^。；;]{0,12}限/.test(voucher.rules ?? '')) {
+  const terms = [voucher.title, voucher.subTitle, voucher.rules].join(' ').normalize('NFKC');
+  if (/(?:每|一|同一)(?:桌|单|笔|次)[^。；;]{0,16}(?:限|最多|只|仅|一张|1张|不可叠加)/u.test(terms)) {
     return notApplicable('table_limit_requires_verification');
   }
   if (payValueCents >= faceValueCents) return notApplicable('no_discount');
@@ -1542,7 +1558,7 @@ async function readEvidence(
         sourceCommentIds:
           slice.sourceType === 'comment' ? [...slice.sourceIds] : [],
         dimensions: [...slice.dimensions].sort(),
-        capturedAt: null,
+        capturedAt: slice.capturedAt ?? null,
       }));
     return {
       card: diningEvidenceShopResultSchema.parse({

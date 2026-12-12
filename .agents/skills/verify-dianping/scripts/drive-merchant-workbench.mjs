@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -78,11 +79,17 @@ async function main() {
   const endTime = new Date(Date.now() + 3_600_000).toISOString().slice(0, 19);
   const campaign = { title: `Merchant integration ${Date.now()}`, subTitle: 'Bounded live verification', rules: 'Verification fixture campaign', payValue: 8000, actualValue: 10000, stock: 3, beginTime, endTime };
   const before = count();
-  const denied = await run(customer, 'merchant.ops_workbench', '分析门店并策划活动', { shopId: '101', campaign });
-  assert.equal(denied.run.status, 'failed');
-  assert.equal(denied.proposals.length, 0);
+  const sessionId = randomUUID();
+  const denied = await request(ai, '/api/v1/ai/runs', customer, {
+    userId: customer.userId, sceneId: 'merchant.ops_workbench', sessionId,
+    input: '分析门店并策划活动', metadata: { shopId: '101', campaign },
+  });
+  assert.equal(denied.response.status, 403);
+  assert.equal(JSON.parse(denied.text).error.code, 'merchant_authorization_denied');
+  assert.equal(denied.response.headers.get('x-run-id'), null);
+  assert.equal(pg(`SELECT COUNT(*) FROM ai_runs WHERE request->>'sessionId'='${sessionId}';`), '0');
   assert.equal(count(), before);
-  evidence.unauthorized = { runId: denied.id, status: denied.run.status, zeroWrites: true };
+  evidence.unauthorized = { status: 403, zeroRuns: true, zeroWrites: true };
   const risky = await run(merchant, 'merchant.ops_workbench', '按2折发布，库存1000张，不得调整价格库存', { shopId: '101', campaign: { ...campaign, payValue: 2000, stock: 1000 } });
   assert.equal(risky.run.status, 'failed');
   assert.equal(risky.proposals.length, 0);
