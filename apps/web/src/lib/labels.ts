@@ -227,6 +227,24 @@ export function eventTypeLabel(eventType: string): string {
     case 'proposal_created':
     case 'proposal.created':
       return '生成待确认提案';
+    case 'proposal_approved':
+    case 'proposal.approved':
+      return '确认执行提案';
+    case 'proposal_rejected':
+    case 'proposal.rejected':
+      return '取消待确认提案';
+    case 'proposal_executed':
+    case 'proposal.executed':
+      return '完成提案执行';
+    case 'degradation_toggled':
+    case 'degradation.changed':
+      return '切换高峰降级状态';
+    case 'degraded':
+      return '触发高峰自动降级';
+    case 'tool_blocked':
+      return '业务工具调用拦截';
+    case 'knowledge_cited':
+      return '引用知识库证据';
     case 'result_submitted':
       return '产出结构化结果';
     case 'run.completed':
@@ -307,7 +325,33 @@ export function formatRelativeTime(
   if (diffSec < 60) return '刚刚';
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
   if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
-  return formatShortClock(iso) || `${Math.floor(diffSec / 86400)} 天前`;
+  const nowDay = new Date(nowMs);
+  const targetDay = new Date(ms);
+  const startOfToday = new Date(
+    nowDay.getFullYear(),
+    nowDay.getMonth(),
+    nowDay.getDate(),
+  ).getTime();
+  const startOfTarget = new Date(
+    targetDay.getFullYear(),
+    targetDay.getMonth(),
+    targetDay.getDate(),
+  ).getTime();
+  const dayDiff = Math.max(
+    1,
+    Math.round((startOfToday - startOfTarget) / 86400000),
+  );
+  if (dayDiff === 1) {
+    const clock = formatShortClock(iso);
+    return clock ? `昨天 ${clock}` : '昨天';
+  }
+  if (dayDiff < 30) return `${dayDiff} 天前`;
+  const yearDiff = nowDay.getFullYear() !== targetDay.getFullYear();
+  return targetDay.toLocaleDateString('zh-CN', {
+    ...(yearDiff ? { year: 'numeric' } : {}),
+    month: 'numeric',
+    day: 'numeric',
+  });
 }
 
 export function isAuthError(error: unknown, messageText?: string): boolean {
@@ -361,6 +405,20 @@ export function humanizeErrorMessage(raw: string, status?: number): string {
   }
   if (/^Forbidden$/i.test(text)) {
     return '当前账号无权执行该操作。';
+  }
+  if (/Merchant is not authorized/i.test(text)) {
+    return '当前账号暂未获得该门店的管理授权，请切换已授权门店或联系管理员分配权限。';
+  }
+  if (
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    /^(?:Failed to fetch|Load failed|NetworkError)/i.test(text) ||
+    /\b(?:502|503|504)\b.*(?:Bad Gateway|Service Unavailable|Gateway Timeout)/i.test(
+      text,
+    )
+  ) {
+    return '网络连接波动或服务暂未就绪，请检查网络后点击重试。';
   }
   if (text.startsWith('秒杀预检未通过：')) {
     const cleaned = text
@@ -416,4 +474,80 @@ export function humanizeDetailText(raw: string): string {
     .replace(/\ballergy_unverified\b/gi, '暂未核验过敏原')
     .replace(/\bparking_unverified\b/gi, '停车信息待确认')
     .trim();
+}
+
+export function stockSyncLabel(state: string): string {
+  switch (state) {
+    case 'caught_up':
+      return '已与库存同步';
+    case 'pending':
+      return '正在同步库存';
+    case 'unavailable':
+      return '暂未获取到库存状态';
+    case 'not_applicable':
+      return '无需回补库存';
+    default:
+      return state;
+  }
+}
+
+export function memoryTagLabel(tag: string): string {
+  switch (tag.toLowerCase()) {
+    case 'allergy':
+      return '过敏禁忌';
+    case 'safety':
+      return '强安全约束';
+    case 'dietary':
+      return '饮食习惯';
+    case 'preference':
+      return '口味偏好';
+    case 'avoid':
+      return '明确忌口';
+    case 'spice':
+      return '辣度偏好';
+    case 'budget':
+      return '预算区间';
+    default:
+      return tag;
+  }
+}
+
+export function timeOfDayContext(hour = new Date().getHours()): {
+  periodLabel: string;
+  heroSubtitle: string;
+  aiHint: string;
+} {
+  if (hour >= 6 && hour < 11) {
+    return {
+      periodLabel: '早茶与早餐',
+      heroSubtitle: '清晨顺路吃一口热乎的，开启松弛的一天。',
+      aiHint: '找 1km 清淡好停车的早茶馆',
+    };
+  }
+  if (hour >= 11 && hour < 14) {
+    return {
+      periodLabel: '午市干饭',
+      heroSubtitle: '午间不踩雷、上菜快，一家刚刚好的馆子。',
+      aiHint: '找 1km 评分高出餐快的午市店',
+    };
+  }
+  if (hour >= 14 && hour < 17) {
+    return {
+      periodLabel: '下午茶',
+      heroSubtitle: '找间安静有窗的咖啡甜点，小憩一会儿。',
+      aiHint: '找附近安静适合聊天的咖啡甜品',
+    };
+  }
+  if (hour >= 17 && hour < 21) {
+    return {
+      periodLabel: '晚间聚餐',
+      heroSubtitle: '一家值得绕路的小店，一次刚刚好的相聚。',
+      aiHint: '找 1km 高分火锅或聚餐好店',
+    };
+  }
+  return {
+    periodLabel: '深夜食堂',
+    heroSubtitle: '夜色已深，找一处还亮着灯的暖胃小馆。',
+    aiHint: '找附近仍在营业的好评夜宵',
+  };
 }

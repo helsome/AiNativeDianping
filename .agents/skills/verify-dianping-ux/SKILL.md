@@ -46,12 +46,15 @@ node .agents/skills/verify-dianping-ux/scripts/doctor.mjs "$RUN_DIR"
 
 ## Drive
 
-Run the full feature suite or isolate a single feature:
+Run the full feature suite or isolate a single feature (for `docs/demo/` showcase), or drive a live Next.js `apps/web` server via `drive-web.mjs`:
 
 ```bash
 node .agents/skills/verify-dianping-ux/scripts/drive-ux.mjs "$RUN_DIR" --feature all
 # Or target one feature:
 # --feature mobile-ai-drawer | consumer-discovery | hitl-one-tap-actions | merchant-workbench | xray-and-theme
+
+# Or verify live Next.js apps/web (when --url points to running Next.js):
+node .agents/skills/verify-dianping-ux/scripts/drive-web.mjs "$RUN_DIR"
 ```
 
 Each mapped journey and its exact assertions live in [`features/README.md`](features/README.md):
@@ -61,6 +64,7 @@ Each mapped journey and its exact assertions live in [`features/README.md`](feat
 - [`features/hitl-one-tap-actions.md`](features/hitl-one-tap-actions.md) — Absence of consent/sim-loss checkboxes and immediate one-tap coupon purchase updating order state.
 - [`features/merchant-workbench.md`](features/merchant-workbench.md) — One-tap 4-agent campaign publish, review reply approval, campaign retro stats across desktop & mobile.
 - [`features/xray-and-theme.md`](features/xray-and-theme.md) — X-Ray Run Ledger timeline, fast-vs-grounded comparison, degradation drill, and light/dark parity.
+- [`features/live-web-ux.md`](features/live-web-ux.md) — Live Next.js `apps/web` UX checks (Apple Liquid Glass blur, Command Palette `⌘K`, LIFO `Escape`, slash `/` menu, `390×660` drawer/sheet budgets, context-aware login).
 
 Hard UX gates enforced on every checkpoint:
 
@@ -99,6 +103,7 @@ All executable scripts live under `.agents/skills/verify-dianping-ux/scripts/`:
 
 - `launch.mjs <run-dir> [--url <external-url>]` — starts isolated static server (unless `--url` given) + headless Chrome CDP instance.
 - `doctor.mjs <run-dir>` — read-only liveness and HTTP/CDP readiness check.
-- `drive-ux.mjs <run-dir> [--feature ...]` — drives real UI journeys via CDP and enforces UX geometry & runtime gates.
+- `drive-ux.mjs <run-dir> [--feature ...]` — drives showcase UI journeys via CDP and enforces UX geometry & runtime gates.
+- `drive-web.mjs <run-dir>` — drives live compiled Next.js `apps/web` UI journeys via CDP (Liquid Glass, Command Palette, LIFO `Escape`, mobile budgets, context-aware login).
 - `cleanup.mjs <run-dir>` — stops tracked PIDs, removes temp Chrome profile, and verifies retained evidence.
 - `cdp-client.mjs` — internal Node 24 WebSocket CDP library imported by `drive-ux.mjs` (do not invoke directly).

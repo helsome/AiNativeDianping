@@ -15,25 +15,30 @@ import {
   type VoucherOrder,
 } from '@dianping/contracts';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 import { checkedResponse } from '../../lib/api';
 import {
   humanizeErrorMessage,
   isAuthError,
   isRetryableError,
+  memoryTagLabel,
   orderStatusLabel,
   proposalStatusMeta,
   sceneLabel,
   strategyLabel,
+  timeOfDayContext,
   toolLabel,
 } from '../../lib/labels';
 import { recordRecentRun } from '../../lib/recent-runs';
 import {
   CheckMark,
+  Skeleton,
+  SmoothCollapse,
   SmoothDisclosure,
   Spinner,
   smoothScrollTo,
+  useEscapeLayer,
   useFocusTrap,
   usePresence,
   useSheetDrag,
@@ -76,6 +81,54 @@ export const scenes = [
   ['support.troubleshoot', '?', '异常排障', '为什么我抢不了这张券？'],
 ] as const;
 
+const SLASH_COMMANDS: Array<{
+  command: string;
+  label: string;
+  scene?: string;
+  prompt?: string;
+  action?: 'clear' | 'memory' | 'orders';
+}> = [
+  {
+    command: '/找店',
+    label: '1km 极速找店',
+    scene: 'lbs.quick_find',
+    prompt: '找附近1公里评分最高的火锅店',
+  },
+  {
+    command: '/组局',
+    label: '多约束聚餐排雷与算券',
+    scene: 'dining.smart_plan',
+    prompt: '4人聚餐，人均150元，需要停车，比较优惠券和探店口碑',
+  },
+  {
+    command: '/拍菜单',
+    label: '拍菜单按忌口与预算点菜',
+    scene: 'dining.menu_copilot',
+    prompt: '帮我看下菜单按预算和忌口点菜',
+  },
+  {
+    command: '/盲盒',
+    label: '今天吃什么盲盒推荐',
+    scene: 'dining.mystery_box',
+    prompt: '帮我推荐今天吃什么盲盒',
+  },
+  {
+    command: '/动线',
+    label: '半日探店动线规划',
+    scene: 'dining.itinerary_plan',
+    prompt: '下午喝咖啡，晚上吃正餐，再去精酿，2人，总预算600元',
+  },
+  {
+    command: '/签到',
+    label: '每日签到与连签推荐',
+    scene: 'growth.daily_checkin',
+    prompt: '帮我今天签个到',
+  },
+  { command: '/记忆', label: '查看或管理饮食偏好与忌口', action: 'memory' },
+  { command: '/订单', label: '查看并关联优惠券订单', action: 'orders' },
+  { command: '/新对话', label: '开启全新对话（可撤销）', action: 'clear' },
+];
+
 export interface Ask {
   input: string;
   scene?: string | undefined;
@@ -90,10 +143,12 @@ interface StepItem {
 }
 
 interface UploadedPhoto {
+  localId: string;
   url: string;
   mimeType: ImageMimeType;
   preview: string;
   name: string;
+  uploading?: boolean;
 }
 
 interface ConversationTurn {
@@ -119,6 +174,12 @@ interface ConversationTurn {
   demoScene: string | null;
   demoDecision: string;
   settled: boolean;
+}
+
+export interface DrawerShopOption {
+  id: string;
+  name: string;
+  area?: string | null | undefined;
 }
 
 function makeUuid(): string {
@@ -162,10 +223,15 @@ export function AiDrawer({
   userId,
   shopId,
   shopName,
+  geo,
+  geoLabel,
+  shopsList = [],
   mobile = false,
   onLogin,
   onBoundary,
   onEnableDemo,
+  onSelectShopById,
+  returnFocusRef,
 }: {
   open: boolean;
   onClose: () => void;
@@ -174,10 +240,15 @@ export function AiDrawer({
   userId?: string | undefined;
   shopId?: string | undefined;
   shopName?: string | undefined;
+  geo?: { x: number; y: number } | null | undefined;
+  geoLabel?: string | undefined;
+  shopsList?: DrawerShopOption[] | undefined;
   mobile?: boolean | undefined;
   onLogin: (retryAsk?: Omit<Ask, 'serial'>) => void;
   onBoundary: (locked: boolean) => void;
   onEnableDemo?: (() => void) | undefined;
+  onSelectShopById?: ((shopId: string) => void) | undefined;
+  returnFocusRef?: React.RefObject<HTMLElement | null> | undefined;
 }) {
   const { pushToast } = useToast();
   const { mounted, state: presenceState } = usePresence(open, 240);
@@ -187,6 +258,9 @@ export function AiDrawer({
   const [busy, setBusy] = useState(false);
 
   const [dismissedShopId, setDismissedShopId] = useState<string | null>(null);
+  const [mentionedShop, setMentionedShop] = useState<DrawerShopOption | null>(
+    null,
+  );
   const [selectedOrderId, setSelectedOrderId] = useState('');
   const [fragments, setFragments] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
@@ -194,19 +268,22 @@ export function AiDrawer({
   const [menuPartySize, setMenuPartySize] = useState(2);
   const [menuBudgetYuan, setMenuBudgetYuan] = useState(240);
   const [uploadedImages, setUploadedImages] = useState<UploadedPhoto[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const [showAllScenes, setShowAllScenes] = useState(false);
 
   const [orderPickerOpen, setOrderPickerOpen] = useState(false);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersList, setOrdersList] = useState<VoucherOrder[]>([]);
   const [ordersError, setOrdersError] = useState('');
+  const [showAllOrders, setShowAllOrders] = useState(false);
 
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [memoriesLoading, setMemoriesLoading] = useState(false);
   const [memoriesError, setMemoriesError] = useState('');
   const [memories, setMemories] = useState<UserMemoryItem[]>([]);
+  const [pendingMemoryId, setPendingMemoryId] = useState<string | null>(null);
 
-  const [confirmClear, setConfirmClear] = useState(false);
+  const [slashDismissed, setSlashDismissed] = useState(false);
+  const [menuActiveIndex, setMenuActiveIndex] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [isSheetViewport, setIsSheetViewport] = useState(mobile);
 
@@ -215,13 +292,23 @@ export function AiDrawer({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const prevTurnCountRef = useRef(0);
+  const wasOpenRef = useRef(open);
   const lastAskRef = useRef<Omit<Ask, 'serial'> | null>(null);
   const pendingDemoReplayRef = useRef<Omit<Ask, 'serial'> | null>(null);
-  const clearTimerRef = useRef<number | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
+  const pendingDeleteTimersRef = useRef<
+    Map<string, { timer: number; flush: () => void }>
+  >(new Map());
+
+  const memoryPresence = usePresence(memoryOpen, 180);
+  const orderPresence = usePresence(orderPickerOpen, 180);
+  const composerSheetPresence = usePresence(menuParamsOpen || noteOpen, 180);
+  const anySubSheetOpen =
+    memoryOpen || orderPickerOpen || menuParamsOpen || noteOpen;
 
   useEffect(() => {
     setDismissedShopId(null);
+    if (shopId) setMentionedShop(null);
   }, [shopId]);
 
   useEffect(() => {
@@ -237,12 +324,36 @@ export function AiDrawer({
   }, [mobile]);
 
   useFocusTrap(drawerRef, open && isSheetViewport, mounted);
+
   useEffect(() => {
     const el = drawerRef.current;
     if (el && 'inert' in el) {
       el.inert = !open;
     }
   }, [open, mounted]);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      if (isSheetViewport) {
+        drawerRef.current?.focus({ preventScroll: true });
+        return undefined;
+      }
+      const raf = requestAnimationFrame(() => {
+        textareaRef.current?.focus();
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+    if (!open && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const target = returnFocusRef?.current;
+      if (target && target.isConnected) {
+        requestAnimationFrame(() => target.focus());
+      }
+    }
+    wasOpenRef.current = open;
+    return undefined;
+  }, [open, isSheetViewport, returnFocusRef]);
 
   const activeProposalTurn = [...turns]
     .reverse()
@@ -258,7 +369,11 @@ export function AiDrawer({
 
   useEffect(
     () => () => {
-      if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
+      for (const pending of pendingDeleteTimersRef.current.values()) {
+        window.clearTimeout(pending.timer);
+        pending.flush();
+      }
+      pendingDeleteTimersRef.current.clear();
       for (const u of objectUrlsRef.current) URL.revokeObjectURL(u);
     },
     [],
@@ -297,7 +412,19 @@ export function AiDrawer({
     setBusy(false);
     setTurns([]);
     setSessionId(makeUuid());
-    setConfirmClear(false);
+    if (userSwitchedOrLoggedOut) {
+      setMemories([]);
+      setOrdersList([]);
+      setSelectedOrderId('');
+      setFragments('');
+      setUploadedImages([]);
+      setDismissedShopId(null);
+      setMentionedShop(null);
+      setMemoryOpen(false);
+      setOrderPickerOpen(false);
+      setMenuParamsOpen(false);
+      setNoteOpen(false);
+    }
     const pending = pendingDemoReplayRef.current;
     pendingDemoReplayRef.current = null;
     if (demo && pending) {
@@ -309,13 +436,7 @@ export function AiDrawer({
   }, [demo, userId]);
 
   const hasActivity = turns.length > 0 || busy;
-  const hasRichResult = turns.some(
-    (t) =>
-      t.cards.length > 0 ||
-      Boolean(t.proposal) ||
-      Boolean(t.support) ||
-      Boolean(t.receipt),
-  );
+  const uploading = uploadedImages.some((img) => img.uploading);
 
   useEffect(() => {
     if (turns.length === 0) {
@@ -353,30 +474,102 @@ export function AiDrawer({
     el.style.height = `${Math.min(96, Math.max(40, el.scrollHeight))}px`;
   }, [input]);
 
+  function closeSubSheets() {
+    setMemoryOpen(false);
+    setOrderPickerOpen(false);
+    setMenuParamsOpen(false);
+    setNoteOpen(false);
+  }
+
+  // Inline /slash command & @shop mention autocomplete
+  const composerMenu = useMemo(() => {
+    if (slashDismissed || busy) return null;
+    if (input.startsWith('/')) {
+      const q = input.trim().toLowerCase();
+      const matched = SLASH_COMMANDS.filter(
+        (cmd) =>
+          cmd.command.includes(q) ||
+          cmd.label.toLowerCase().includes(q.slice(1)),
+      );
+      if (matched.length === 0) return null;
+      return {
+        type: 'slash' as const,
+        items: matched.map((cmd) => ({
+          id: cmd.command,
+          title: cmd.command,
+          subtitle: cmd.label,
+          data: cmd,
+        })),
+      };
+    }
+    const mentionMatch = input.match(/@([^\s@]*)$/);
+    if (mentionMatch && shopsList.length > 0) {
+      const needle = (mentionMatch[1] ?? '').trim().toLowerCase();
+      const matched = shopsList
+        .filter(
+          (shop) =>
+            !needle ||
+            shop.name.toLowerCase().includes(needle) ||
+            (shop.area ?? '').toLowerCase().includes(needle),
+        )
+        .slice(0, 6);
+      if (matched.length === 0) return null;
+      return {
+        type: 'mention' as const,
+        rawMatch: mentionMatch[0],
+        items: matched.map((shop) => ({
+          id: shop.id,
+          title: `@${shop.name}`,
+          subtitle: shop.area ?? '关联到本轮对话',
+          shop,
+        })),
+      };
+    }
+    return null;
+  }, [busy, input, shopsList, slashDismissed]);
+
+  const menuOpen = Boolean(composerMenu && composerMenu.items.length > 0);
   useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !locked) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, locked, onClose]);
+    if (!composerMenu) {
+      setMenuActiveIndex(0);
+      return;
+    }
+    setMenuActiveIndex((prev) =>
+      composerMenu.items.length === 0
+        ? 0
+        : Math.min(prev, composerMenu.items.length - 1),
+    );
+  }, [composerMenu]);
+
+  // LIFO Escape layers: inline menu -> sub-sheet -> drawer
+  useEscapeLayer(open && menuOpen, () => setSlashDismissed(true));
+  useEscapeLayer(open && anySubSheetOpen && !menuOpen, closeSubSheets);
+  useEscapeLayer(
+    open && !locked && !anySubSheetOpen && !menuOpen,
+    onClose,
+  );
 
   const sheetDrag = useSheetDrag({
-    enabled: open && isSheetViewport && !busy,
+    enabled: open && isSheetViewport && !busy && !anySubSheetOpen,
     onClose,
   });
 
-  const activeShopId =
+  const canvasShopId =
     shopId && dismissedShopId !== shopId ? shopId : undefined;
-  const activeShopLabel =
-    activeShopId && shopName
+  const activeShopId = mentionedShop?.id ?? canvasShopId;
+  const activeShopLabel = mentionedShop
+    ? mentionedShop.name
+    : canvasShopId && shopName
       ? shopName
-      : activeShopId
-        ? `门店 #${activeShopId}`
+      : canvasShopId
+        ? `门店 #${canvasShopId}`
         : '';
+
+  const dayCtx = timeOfDayContext();
+  const memoryCount = memories.length;
+  const hasLockedAllergy = memories.some(
+    (m) => m.locked || m.tags.some((t) => t.toLowerCase() === 'allergy'),
+  );
 
   function updateTurn(
     turnId: string,
@@ -385,27 +578,26 @@ export function AiDrawer({
     setTurns((prev) => prev.map((t) => (t.id === turnId ? updater(t) : t)));
   }
 
-  function resetView() {
-    if (locked) return;
-    setTurns([]);
-    setSessionId(makeUuid());
-    setConfirmClear(false);
-    pushToast('已开启新对话', 'info');
-  }
-
   function handleClearClick() {
     if (locked) return;
-    if (!hasRichResult || confirmClear) {
-      if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
-      resetView();
-      return;
+    const prevTurns = turns;
+    const prevSessionId = sessionId;
+    setTurns([]);
+    setSessionId(makeUuid());
+    if (prevTurns.length > 0) {
+      pushToast('已开启新对话', 'info', {
+        action: {
+          label: '撤销',
+          onClick: () => {
+            if (busyRef.current) return;
+            setTurns(prevTurns);
+            setSessionId(prevSessionId);
+          },
+        },
+      });
+    } else {
+      pushToast('已开启新对话', 'info');
     }
-    setConfirmClear(true);
-    if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current);
-    clearTimerRef.current = window.setTimeout(
-      () => setConfirmClear(false),
-      3000,
-    );
   }
 
   function stopCurrentRun() {
@@ -432,7 +624,7 @@ export function AiDrawer({
   }
 
   async function loadMemories() {
-    if (demo) return;
+    if (demo || !userId) return;
     setMemoriesLoading(true);
     setMemoriesError('');
     try {
@@ -443,7 +635,7 @@ export function AiDrawer({
     } catch (failure) {
       setMemoriesError(
         humanizeErrorMessage(
-          failure instanceof Error ? failure.message : '读取记忆失败',
+          failure instanceof Error ? failure.message : '读取偏好失败',
         ),
       );
     } finally {
@@ -452,6 +644,14 @@ export function AiDrawer({
   }
 
   async function confirmMemory(memoryId: string) {
+    if (pendingMemoryId === memoryId) return;
+    const prevSnapshot = memories;
+    setPendingMemoryId(memoryId);
+    setMemories((prev) =>
+      prev.map((m) =>
+        m.id === memoryId ? { ...m, state: 'confirmed' as const } : m,
+      ),
+    );
     try {
       const res = z
         .object({ memory: userMemorySchema })
@@ -459,41 +659,73 @@ export function AiDrawer({
       setMemories((prev) =>
         prev.map((m) => (m.id === memoryId ? res.memory : m)),
       );
-      pushToast('已固定为永久忌口', 'success');
+      pushToast('已固定为长期饮食偏好', 'success');
     } catch (failure) {
+      setMemories(prevSnapshot);
       pushToast(
         humanizeErrorMessage(
-          failure instanceof Error ? failure.message : '确认失败',
+          failure instanceof Error ? failure.message : '固定失败',
         ),
         'warn',
       );
+    } finally {
+      setPendingMemoryId(null);
     }
   }
 
-  async function deleteMemory(memoryId: string) {
-    try {
-      await jsonRequest(`memories/${memoryId}`, undefined, 'DELETE');
-      setMemories((prev) => prev.filter((m) => m.id !== memoryId));
-      pushToast('已删除该条偏好记忆', 'info');
-    } catch (failure) {
-      pushToast(
-        humanizeErrorMessage(
-          failure instanceof Error ? failure.message : '删除失败',
-        ),
-        'warn',
-      );
-    }
+  function deleteMemory(memoryId: string) {
+    const index = memories.findIndex((m) => m.id === memoryId);
+    const removed = index >= 0 ? memories[index] : undefined;
+    if (!removed) return;
+
+    setMemories((prev) => prev.filter((m) => m.id !== memoryId));
+
+    const commitDelete = () => {
+      pendingDeleteTimersRef.current.delete(memoryId);
+      void fetch(`${CONSUMER_API}/memories/${memoryId}`, {
+        method: 'DELETE',
+        keepalive: true,
+      }).then((res) => {
+        if (!res.ok) {
+          setMemories((prev) =>
+            prev.some((m) => m.id === memoryId)
+              ? prev
+              : [...prev.slice(0, index), removed, ...prev.slice(index)],
+          );
+          pushToast('移除偏好失败，已恢复显示', 'warn');
+        }
+      });
+    };
+
+    const existing = pendingDeleteTimersRef.current.get(memoryId);
+    if (existing) window.clearTimeout(existing.timer);
+    const timer = window.setTimeout(commitDelete, 5000);
+    pendingDeleteTimersRef.current.set(memoryId, {
+      timer,
+      flush: commitDelete,
+    });
+
+    pushToast('已移除饮食偏好', 'info', {
+      action: {
+        label: '撤销',
+        onClick: () => {
+          const pending = pendingDeleteTimersRef.current.get(memoryId);
+          if (pending) {
+            window.clearTimeout(pending.timer);
+            pendingDeleteTimersRef.current.delete(memoryId);
+          }
+          setMemories((prev) =>
+            prev.some((m) => m.id === memoryId)
+              ? prev
+              : [...prev.slice(0, index), removed, ...prev.slice(index)],
+          );
+        },
+      },
+    });
   }
 
-  async function toggleOrderPicker() {
-    const next = !orderPickerOpen;
-    setOrderPickerOpen(next);
-    if (next) {
-      setMemoryOpen(false);
-      setMenuParamsOpen(false);
-      setNoteOpen(false);
-    }
-    if (!next || demo) return;
+  async function loadOrders() {
+    if (demo || !userId) return;
     setOrdersLoading(true);
     setOrdersError('');
     try {
@@ -501,7 +733,7 @@ export function AiDrawer({
         await jsonRequest('orders'),
       );
       if (!res.success) throw new Error(res.errorMsg ?? '读取订单失败');
-      setOrdersList((res.data ?? []).slice(0, 8));
+      setOrdersList(res.data ?? []);
     } catch (failure) {
       setOrdersError(
         humanizeErrorMessage(
@@ -513,12 +745,34 @@ export function AiDrawer({
     }
   }
 
+  async function toggleOrderPicker() {
+    const next = !orderPickerOpen;
+    setOrderPickerOpen(next);
+    if (next) {
+      setMemoryOpen(false);
+      setMenuParamsOpen(false);
+      setNoteOpen(false);
+      setShowAllOrders(false);
+      void loadOrders();
+    }
+  }
+
   async function handleFilesSelected(
     event: React.ChangeEvent<HTMLInputElement>,
   ) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     if (files.length === 0) return;
+
+    if (!userId && !demo) {
+      pushToast('请先登录账号后再上传菜单照片', 'warn', {
+        action: {
+          label: '去登录',
+          onClick: () => onLogin(),
+        },
+      });
+      return;
+    }
 
     const remaining = MAX_IMAGE_ATTACHMENTS - uploadedImages.length;
     const batch = files.slice(0, Math.max(0, remaining));
@@ -527,20 +781,34 @@ export function AiDrawer({
     }
     if (batch.length === 0) return;
 
-    setUploading(true);
-    try {
-      for (const file of batch) {
-        if (!isImageMimeType(file.type)) {
-          pushToast(
-            `${file.name} 格式不支持（仅限 ${IMAGE_MIME_TYPES.join(', ')}）`,
-            'warn',
-          );
-          continue;
-        }
-        if (file.size <= 0 || file.size > 4 * 1024 * 1024) {
-          pushToast(`${file.name} 超过 4MB 大小限制`, 'warn');
-          continue;
-        }
+    for (const file of batch) {
+      if (!isImageMimeType(file.type)) {
+        pushToast(
+          `${file.name} 格式不支持（仅限 ${IMAGE_MIME_TYPES.join(', ')}）`,
+          'warn',
+        );
+        continue;
+      }
+      if (file.size <= 0 || file.size > 4 * 1024 * 1024) {
+        pushToast(`${file.name} 超过 4MB 大小限制`, 'warn');
+        continue;
+      }
+      const localId = makeUuid();
+      const preview = URL.createObjectURL(file);
+      objectUrlsRef.current.push(preview);
+      setUploadedImages((prev) => [
+        ...prev,
+        {
+          localId,
+          url: '',
+          mimeType: file.type as ImageMimeType,
+          preview,
+          name: file.name,
+          uploading: true,
+        },
+      ]);
+
+      try {
         const form = new FormData();
         form.append('file', file);
         const res = await checkedResponse(
@@ -559,36 +827,45 @@ export function AiDrawer({
         if (!json.success || !json.data) {
           throw new Error(json.errorMsg ?? '上传失败');
         }
-        const preview = URL.createObjectURL(file);
-        objectUrlsRef.current.push(preview);
-        setUploadedImages((prev) => [
-          ...prev,
-          {
-            url: json.data!,
-            mimeType: file.type as ImageMimeType,
-            preview,
-            name: file.name,
-          },
-        ]);
+        setUploadedImages((prev) =>
+          prev.map((item) =>
+            item.localId === localId
+              ? { ...item, url: json.data!, uploading: false }
+              : item,
+          ),
+        );
+      } catch (failure) {
+        setUploadedImages((prev) =>
+          prev.filter((item) => item.localId !== localId),
+        );
+        pushToast(
+          humanizeErrorMessage(
+            failure instanceof Error ? failure.message : '图片上传失败',
+          ),
+          'warn',
+        );
       }
-    } catch (failure) {
-      pushToast(
-        humanizeErrorMessage(
-          failure instanceof Error ? failure.message : '图片上传失败',
-        ),
-        'warn',
-      );
-    } finally {
-      setUploading(false);
     }
   }
 
   function removeUploadedImage(index: number) {
-    setUploadedImages((prev) => {
-      const target = prev[index];
-      if (target) URL.revokeObjectURL(target.preview);
-      return prev.filter((_, i) => i !== index);
-    });
+    const removed = uploadedImages[index];
+    if (!removed) return;
+    setUploadedImages((prev) => prev.filter((_, i) => i !== index));
+    if (removed.url) {
+      pushToast(`已移除「${removed.name}」`, 'info', {
+        action: {
+          label: '撤销',
+          onClick: () => {
+            setUploadedImages((prev) =>
+              prev.some((x) => x.localId === removed.localId)
+                ? prev
+                : [...prev.slice(0, index), removed, ...prev.slice(index)],
+            );
+          },
+        },
+      });
+    }
   }
 
   async function start(
@@ -603,16 +880,20 @@ export function AiDrawer({
       return;
     }
 
+    const readyImages = uploadedImages.filter((u) => !u.uploading && u.url);
     const effectiveMetadata: Record<string, unknown> = {
+      ...(geo
+        ? { location: { x: geo.x, y: geo.y, label: geoLabel ?? '当前位置' } }
+        : {}),
       ...(activeShopId ? { shopId: activeShopId } : {}),
       ...(selectedOrderId ? { orderId: selectedOrderId } : {}),
       ...(fragments.trim()
         ? { fragments: { extras: [fragments.trim()] } }
         : {}),
-      ...(uploadedImages.length > 0
+      ...(readyImages.length > 0
         ? {
-            images: uploadedImages.map((u) => u.url),
-            imageAttachments: uploadedImages.map((u) => ({
+            images: readyImages.map((u) => u.url),
+            imageAttachments: readyImages.map((u) => ({
               url: u.url,
               mimeType: u.mimeType,
             })),
@@ -625,12 +906,12 @@ export function AiDrawer({
       const targetShop = effectiveMetadata['shopId'];
       const imgs = effectiveMetadata['imageAttachments'];
       if (!targetShop) {
-        pushToast('请先在左侧点击一家门店，再使用拍菜单点菜', 'warn');
+        pushToast('请先在门店列表中点击选择一家门店，再使用拍菜单点菜', 'warn');
         return;
       }
       if (!Array.isArray(imgs) || imgs.length === 0) {
         setMenuParamsOpen(true);
-        pushToast('请点击「📷 传图」上传菜单照片后，再发送或点选推荐', 'info');
+        pushToast('请先上传菜单照片，再由 AI 按忌口与预算配菜', 'info');
         return;
       }
       effectiveMetadata['partySize'] =
@@ -640,11 +921,8 @@ export function AiDrawer({
     }
 
     lastAskRef.current = { input: text, scene, metadata: effectiveMetadata };
-    setConfirmClear(false);
-    setOrderPickerOpen(false);
-    setMemoryOpen(false);
-    setMenuParamsOpen(false);
-    setNoteOpen(false);
+    setSlashDismissed(false);
+    closeSubSheets();
     if (clearInput) setInput('');
 
     const turnId = makeUuid();
@@ -1031,6 +1309,61 @@ export function AiDrawer({
     }
   }
 
+  function applyMenuItem(index: number) {
+    if (!composerMenu) return;
+    const item = composerMenu.items[index];
+    if (!item) return;
+    if (composerMenu.type === 'slash') {
+      const cmd = SLASH_COMMANDS.find((c) => c.command === item.id);
+      if (!cmd) return;
+      setSlashDismissed(false);
+      if (cmd.action === 'clear') {
+        setInput('');
+        handleClearClick();
+      } else if (cmd.action === 'memory') {
+        setInput('');
+        setMemoryOpen(true);
+        setOrderPickerOpen(false);
+        setMenuParamsOpen(false);
+        setNoteOpen(false);
+        void loadMemories();
+      } else if (cmd.action === 'orders') {
+        setInput('');
+        setOrderPickerOpen(true);
+        setMemoryOpen(false);
+        setMenuParamsOpen(false);
+        setNoteOpen(false);
+        void loadOrders();
+      } else if (cmd.prompt) {
+        setInput('');
+        void start(cmd.prompt, cmd.scene, undefined, true);
+      }
+    } else if (composerMenu.type === 'mention') {
+      const picked = shopsList.find((s) => s.id === item.id);
+      if (!picked) return;
+      setMentionedShop(picked);
+      setInput((prev) =>
+        prev.slice(0, prev.length - composerMenu.rawMatch.length).trimEnd(),
+      );
+      setSlashDismissed(false);
+      onSelectShopById?.(picked.id);
+      pushToast(`已关联门店「${picked.name}」`, 'info');
+      textareaRef.current?.focus();
+    }
+  }
+
+  const lockedReason = busy
+    ? '正在生成建议，请稍候…'
+    : activeUncertain
+      ? '请先点击上方按钮核对未完成的操作状态'
+      : activeProposal
+        ? '请先确认或取消上方的待审批提案卡片'
+        : '';
+
+  const primaryScenes = scenes.slice(0, 4);
+  const secondaryScenes = scenes.slice(4);
+  const visibleOrders = showAllOrders ? ordersList : ordersList.slice(0, 8);
+
   if (!mounted) return null;
 
   return (
@@ -1059,13 +1392,17 @@ export function AiDrawer({
         <div className="c-drawer-header-row">
           <div className="c-drawer-brand">
             <h2>随行 AI</h2>
-            {activeShopLabel && <span className="c-pill">{activeShopLabel}</span>}
+            {activeShopLabel && (
+              <span className="c-pill" title={activeShopLabel}>
+                {activeShopLabel}
+              </span>
+            )}
           </div>
           <div className="c-drawer-head-actions">
             <button
               type="button"
               data-testid="memory-toggle"
-              aria-label="查看或管理饮食记忆"
+              aria-label="查看或管理饮食偏好与忌口"
               className={memoryOpen ? 'active-chip' : undefined}
               onClick={() => {
                 const next = !memoryOpen;
@@ -1078,16 +1415,17 @@ export function AiDrawer({
                 }
               }}
             >
-              {isSheetViewport ? '记忆' : '饮食记忆'}
+              {isSheetViewport ? '偏好' : '饮食偏好'}
+              {memoryCount > 0 ? ` (${memoryCount})` : ''}
+              {hasLockedAllergy ? ' · 忌口锁定' : ''}
             </button>
             {hasActivity && !locked && (
               <button
                 type="button"
-                className={confirmClear ? 'danger-soft' : undefined}
                 aria-label="开启新对话"
                 onClick={handleClearClick}
               >
-                {confirmClear ? '确认新对话？' : '新对话'}
+                新对话
               </button>
             )}
             <button
@@ -1125,378 +1463,455 @@ export function AiDrawer({
         {demo && (
           <div style={{ padding: '8px 16px 0', flexShrink: 0 }}>
             <p className="c-gap" data-testid="demo-warning">
-              演示模式已开启 · 以下为本地示例体验，不会真正签到、下单或发布内容。
+              本地演示模式已开启 · 以下为样例推演，不会真正签到、下单或发布。
             </p>
           </div>
         )}
 
         <div className="c-drawer-results" aria-live="polite" ref={resultsRef}>
-        {!hasActivity ? (
-          <div className="c-greeting-empty">
-            <h3>今天需要我帮你找什么？</h3>
-            <p>好好吃饭，认真生活。把找店、排雷与算券交给有依据的建议。</p>
-            <div className="c-capsules">
-              {scenes.map(([id, icon, label, prompt]) => (
+          {!hasActivity ? (
+            <div className="c-greeting-empty">
+              <h3>
+                {activeShopLabel
+                  ? `想了解「${activeShopLabel}」的什么？`
+                  : `${dayCtx.periodLabel}，需要我帮你找什么？`}
+              </h3>
+              <p>
+                {activeShopLabel
+                  ? '可直接点击下方能力算券、避忌配菜，或写真实探店。'
+                  : dayCtx.heroSubtitle}
+              </p>
+              <div className="c-capsules">
+                {primaryScenes.map(([id, icon, label, prompt]) => (
+                  <button
+                    type="button"
+                    key={id}
+                    data-testid={`scene-${id}`}
+                    aria-label={label}
+                    disabled={busy}
+                    onClick={() => {
+                      void start(
+                        activeShopLabel && id === 'lbs.quick_find'
+                          ? `帮我比较${activeShopLabel}周边的优惠与口碑`
+                          : prompt,
+                        id,
+                      );
+                    }}
+                  >
+                    {icon} {label}
+                  </button>
+                ))}
+              </div>
+              <div className="c-capsules-more">
                 <button
                   type="button"
-                  key={id}
-                  data-testid={`scene-${id}`}
-                  aria-label={label}
-                  disabled={busy}
-                  onClick={() => {
-                    void start(prompt, id);
-                  }}
+                  className="ghost"
+                  aria-expanded={showAllScenes}
+                  style={{ fontSize: 12, minHeight: 30, padding: '4px 8px' }}
+                  onClick={() => setShowAllScenes((prev) => !prev)}
                 >
-                  {icon} {label}
+                  {showAllScenes
+                    ? '收起更多能力 ▴'
+                    : `更多场景（抢券、签到、写探店等 ${secondaryScenes.length} 项）▾`}
                 </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          turns.map((turn, turnIndex) => {
-            const turnChips = turn.clarificationChips.filter(
-              (chip) =>
-                !turn.cards.some(
-                  (c) =>
-                    c.kind === 'dining_plan_card' &&
-                    c.clarificationChips?.some((x) => x.value === chip.value),
-                ),
-            );
-            const isLastTurn = turnIndex === turns.length - 1;
-            return (
-              <div className="c-turn" key={turn.id} data-testid="ai-turn">
-                {turn.prompt && (
-                  <div className="c-user-bubble od-item-enter">{turn.prompt}</div>
-                )}
-                {(!turn.settled || turn.connectionTone === 'warn') && (
-                  <p className="c-connection">
-                    <span
-                      className={`od-dot ${
-                        turn.connectionTone === 'working'
-                          ? 'working'
-                          : turn.connectionTone === 'done'
-                            ? 'done'
-                            : turn.connectionTone === 'warn'
-                              ? 'warn'
-                              : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{turn.connection}</span>
-                  </p>
-                )}
-                {!busy &&
-                  turn.runId &&
-                  turn.connection.includes('已断开') && (
-                    <p className="meta" style={{ margin: '0 0 8px' }}>
-                      <Link
-                        href={`/xray?runId=${encodeURIComponent(turn.runId)}`}
-                        prefetch={false}
-                        className="c-source"
+                <SmoothCollapse open={showAllScenes}>
+                  <div className="c-capsules" style={{ paddingTop: 8 }}>
+                    {secondaryScenes.map(([id, icon, label, prompt]) => (
+                      <button
+                        type="button"
+                        key={id}
+                        data-testid={`scene-${id}`}
+                        aria-label={label}
+                        disabled={busy}
+                        onClick={() => {
+                          void start(prompt, id);
+                        }}
                       >
-                        去运行透视只读查看本次记录 →
-                      </Link>
+                        {icon} {label}
+                      </button>
+                    ))}
+                  </div>
+                </SmoothCollapse>
+              </div>
+            </div>
+          ) : (
+            turns.map((turn, turnIndex) => {
+              const turnChips = turn.clarificationChips.filter(
+                (chip) =>
+                  !turn.cards.some(
+                    (c) =>
+                      c.kind === 'dining_plan_card' &&
+                      c.clarificationChips?.some((x) => x.value === chip.value),
+                  ),
+              );
+              const isLastTurn = turnIndex === turns.length - 1;
+              const waitingFirstEvent =
+                !turn.settled &&
+                turn.steps.length === 0 &&
+                turn.cards.length === 0 &&
+                !turn.proposal &&
+                !turn.error;
+              return (
+                <div className="c-turn" key={turn.id} data-testid="ai-turn">
+                  {turn.prompt && (
+                    <div className="c-user-bubble od-item-enter">
+                      {turn.prompt}
+                    </div>
+                  )}
+                  {(!turn.settled || turn.connectionTone === 'warn') && (
+                    <p className="c-connection">
+                      <span
+                        className={`od-dot ${
+                          turn.connectionTone === 'working'
+                            ? 'working'
+                            : turn.connectionTone === 'done'
+                              ? 'done'
+                              : turn.connectionTone === 'warn'
+                                ? 'warn'
+                                : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{turn.connection}</span>
                     </p>
                   )}
-                {turn.steps.length > 0 &&
-                  (turn.settled ? (
-                    <SmoothDisclosure
-                      ariaLabel="查看本轮执行步骤"
-                      summary={
-                        <span className="c-steps-summary">
-                          已完成 · {turn.steps.length} 步推理与工具核验
-                        </span>
-                      }
+                  {waitingFirstEvent && (
+                    <div
+                      className="c-shop-skeleton"
+                      aria-label="正在组织推荐结果"
                     >
+                      <Skeleton style={{ height: 14, width: '64%' }} />
+                      <Skeleton style={{ height: 48, width: '100%' }} />
+                    </div>
+                  )}
+                  {!busy &&
+                    turn.runId &&
+                    turn.connection.includes('已断开') && (
+                      <p className="meta" style={{ margin: '0 0 8px' }}>
+                        <Link
+                          href={`/xray?runId=${encodeURIComponent(turn.runId)}`}
+                          prefetch={false}
+                          className="c-source"
+                        >
+                          去运行透视只读查看本次记录 →
+                        </Link>
+                      </p>
+                    )}
+                  {turn.steps.length > 0 &&
+                    (turn.settled ? (
+                      <SmoothDisclosure
+                        ariaLabel="查看本轮执行步骤"
+                        summary={
+                          <span className="c-steps-summary">
+                            已完成 · {turn.steps.length} 步推理与工具核验
+                          </span>
+                        }
+                      >
+                        <ol className="c-steps">
+                          {turn.steps.map((step) => (
+                            <li key={step.id}>
+                              <span className="c-step-done" aria-hidden="true">
+                                <CheckMark size={12} />
+                              </span>
+                              <span>{step.text}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </SmoothDisclosure>
+                    ) : (
                       <ol className="c-steps">
                         {turn.steps.map((step) => (
-                          <li key={step.id}>
-                            <span className="c-step-done" aria-hidden="true">
-                              <CheckMark size={12} />
-                            </span>
+                          <li key={step.id} className="od-item-enter">
+                            {step.state === 'working' ? (
+                              <span
+                                className="od-dot working"
+                                aria-hidden="true"
+                              />
+                            ) : step.state === 'stopped' ? (
+                              <span className="od-dot" aria-hidden="true" />
+                            ) : (
+                              <span className="c-step-done" aria-hidden="true">
+                                <CheckMark size={12} />
+                              </span>
+                            )}
                             <span>{step.text}</span>
                           </li>
                         ))}
                       </ol>
-                    </SmoothDisclosure>
-                  ) : (
-                    <ol className="c-steps">
-                      {turn.steps.map((step) => (
-                        <li key={step.id} className="od-item-enter">
-                          {step.state === 'working' ? (
-                            <span className="od-dot working" aria-hidden="true" />
-                          ) : step.state === 'stopped' ? (
-                            <span className="od-dot" aria-hidden="true" />
-                          ) : (
-                            <span className="c-step-done" aria-hidden="true">
-                              <CheckMark size={12} />
-                            </span>
-                          )}
-                          <span>{step.text}</span>
-                        </li>
-                      ))}
-                    </ol>
+                    ))}
+                  {turn.degraded && (
+                    <p
+                      className="c-gap"
+                      role="status"
+                      data-testid="degradation-warning"
+                    >
+                      当前已降级为基础找店，仅提供附近门店参考。尚未核验忌口、过敏原、停车与优惠券条件，不构成符合这些条件的聚餐推荐，请恢复后重新规划。
+                    </p>
+                  )}
+                  {turn.cards.map((card) => (
+                    <BusinessResult
+                      key={card.kind}
+                      card={card}
+                      onSelectShop={onSelectShopById}
+                      onAsk={(text, scene, metadata) =>
+                        void start(text, scene, metadata)
+                      }
+                    />
                   ))}
-                {turn.degraded && (
-                  <p
-                    className="c-gap"
-                    role="status"
-                    data-testid="degradation-warning"
-                  >
-                    当前已降级为基础找店，仅提供附近门店参考。尚未核验忌口、过敏原、停车与优惠券条件，不构成符合这些条件的聚餐推荐，请恢复后重新规划。
-                  </p>
-                )}
-                {turn.cards.map((card) => (
-                  <BusinessResult
-                    key={card.kind}
-                    card={card}
-                    onAsk={(text, scene, metadata) =>
-                      void start(text, scene, metadata)
-                    }
-                  />
-                ))}
-                {turnChips.length > 0 && (
-                  <div className="c-chips-row" aria-label="快速追问">
-                    {turnChips.map((chip) => (
-                      <button
-                        type="button"
-                        key={`${chip.label}-${chip.value}`}
-                        className="c-chip"
-                        data-testid="clarification-chip"
-                        disabled={busy}
-                        onClick={() => void start(chip.value, turn.sceneId)}
-                      >
-                        {chip.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {turn.support && (
-                  <section
-                    className="c-result od-item-enter"
-                    data-testid="support-diagnosis"
-                  >
-                    <h3>排障建议</h3>
-                    <p>{turn.support.answer}</p>
-                    {turn.support.evidenceGap && (
-                      <p className="c-gap">
-                        待核实项 · {turn.support.evidenceGap.reason}
-                      </p>
-                    )}
-                    {turn.support.order && (
-                      <p className="tabular">
-                        订单 {turn.support.order.orderId} ·{' '}
-                        {turn.support.order.statusLabel}
-                      </p>
-                    )}
-                    {turn.support.evidence.map((hash) => (
-                      <SmoothDisclosure
-                        key={hash}
-                        ariaLabel="查看排障依据版本"
-                        summary={<span>依据版本校验码</span>}
-                      >
-                        <code>{hash}</code>
-                      </SmoothDisclosure>
-                    ))}
-                    <ul>
-                      {turn.support.nextSteps.map((step) => (
-                        <li key={step}>{step}</li>
+                  {turnChips.length > 0 && (
+                    <div className="c-chips-row" aria-label="快速追问">
+                      {turnChips.map((chip) => (
+                        <button
+                          type="button"
+                          key={`${chip.label}-${chip.value}`}
+                          className="c-chip"
+                          data-testid="clarification-chip"
+                          disabled={busy}
+                          onClick={() => void start(chip.value, turn.sceneId)}
+                        >
+                          {chip.label}
+                        </button>
                       ))}
-                    </ul>
-                  </section>
-                )}
-                {turn.proposal && (
-                  <ProposalCard
-                    key={turn.proposal.proposalId}
-                    proposal={turn.proposal}
-                    busy={busy}
-                    uncertain={turn.uncertain}
-                    onDecision={(choice) => void decision(turn, choice)}
-                    onReconcile={() => void reconcile(turn)}
-                  />
-                )}
-                {turn.receipt && (
-                  <p className="c-gap od-fade-in" data-testid="business-receipt">
-                    {turn.receipt}
-                  </p>
-                )}
-                {turn.demoScene && (
-                  <section
-                    className="c-result od-item-enter"
-                    data-testid="demo-result"
-                  >
-                    <span className="od-badge accent">
-                      演示样例 · {sceneLabel(turn.demoScene)}
-                    </span>
-                    <h3>{sceneLabel(turn.demoScene)}</h3>
-                    {turn.demoScene === 'dining.smart_plan' ? (
-                      <>
-                        <p className="tabular">演示门店 A · 券后 ¥98 / 人</p>
+                    </div>
+                  )}
+                  {turn.support && (
+                    <section
+                      className="c-result od-item-enter"
+                      data-testid="support-diagnosis"
+                    >
+                      <h3>排障建议</h3>
+                      <p>{turn.support.answer}</p>
+                      {turn.support.evidenceGap && (
+                        <p className="c-gap">
+                          待核实项 · {turn.support.evidenceGap.reason}
+                        </p>
+                      )}
+                      {turn.support.order && (
+                        <p className="tabular">
+                          订单 {turn.support.order.orderId} ·{' '}
+                          {turn.support.order.statusLabel}
+                        </p>
+                      )}
+                      {turn.support.evidence.map((hash) => (
                         <SmoothDisclosure
-                          testId="demo-evidence"
-                          ariaLabel="查看演示证据"
-                          summary={<span>演示引用与版本校验码</span>}
+                          key={hash}
+                          ariaLabel="查看排障依据版本"
+                          summary={<span>依据版本校验码</span>}
                         >
-                          <code>{'a'.repeat(64)}</code>
-                          <p>本地示意哈希，无真实来源笔记。</p>
+                          <code>{hash}</code>
                         </SmoothDisclosure>
-                        <p className="c-gap">待核实项示例 · 停车条件尚未核实。</p>
-                      </>
-                    ) : turn.demoScene === 'dining.mystery_box' ? (
-                      <p>演示盲盒 · [稳妥高分] 外婆家 / [省钱有券] 茶颜悦色。不会写入真实数据。</p>
-                    ) : turn.demoScene === 'dining.itinerary_plan' ? (
-                      <p>演示动线 · 第1站咖啡 → 第2站正餐 → 第3站精酿，预计人均 ¥210。</p>
-                    ) : turn.demoScene === 'dining.menu_copilot' ? (
-                      <p>演示拍菜单点菜 · 已避开海鲜过敏菜品，推荐 3 菜并匹配满 200 减 30 券。</p>
-                    ) : turn.demoScene === 'lbs.quick_find' ? (
-                      <p className="tabular">
-                        演示门店 A · ★ 4.8 · 680m
-                        <br />
-                        演示门店 B · ★ 4.6 · 900m
-                      </p>
-                    ) : turn.demoScene === 'growth.daily_checkin' ? (
-                      <p className="tabular">
-                        演示连签 3 天，真实签到状态未改变。
-                      </p>
-                    ) : turn.demoScene === 'social.feed_digest' ? (
-                      <p>
-                        演示博主发现了一家街角咖啡馆。此内容为本地样例。
-                      </p>
-                    ) : turn.demoScene === 'ugc.review_copilot' ? (
-                      <p>
-                        演示草稿 · 今天和朋友的小聚。没有核销声明，也尚未发布。
-                      </p>
-                    ) : (
-                      <p>演示预检已完成，真实库存和订单未被查询。</p>
-                    )}
-                    {[
-                      'seckill.guarded_buy',
-                      'seckill.order_redeem',
-                      'seckill.order_refund',
-                      'ugc.review_copilot',
-                    ].includes(turn.demoScene) && (
-                      <div className="c-actions">
-                        <button
-                          type="button"
-                          data-testid="demo-approve"
-                          aria-label="演示批准，不执行真实操作"
-                          onClick={() =>
-                            updateTurn(turn.id, (t) => ({
-                              ...t,
-                              demoDecision: '已演示批准；未执行真实写操作。',
-                            }))
-                          }
-                        >
-                          演示批准
-                        </button>
-                        <button
-                          type="button"
-                          className="secondary"
-                          data-testid="demo-reject"
-                          aria-label="演示拒绝"
-                          onClick={() =>
-                            updateTurn(turn.id, (t) => ({
-                              ...t,
-                              demoDecision: '已演示拒绝。',
-                            }))
-                          }
-                        >
-                          演示拒绝
-                        </button>
-                        <button
-                          type="button"
-                          className="secondary"
-                          aria-label="演示不确定态"
-                          data-testid="demo-uncertain"
-                          onClick={() =>
-                            updateTurn(turn.id, (t) => ({
-                              ...t,
-                              demoDecision:
-                                '演示不确定态：应先只读查单，不可重试下单。',
-                            }))
-                          }
-                        >
-                          演示不确定态
-                        </button>
-                      </div>
-                    )}
-                    {turn.demoDecision && <p>{turn.demoDecision}</p>}
-                  </section>
-                )}
-                {turn.error && isLastTurn && (
-                  <div role="alert" className="c-gap od-error-shake">
-                    <p>{turn.error.message}</p>
-                    <div className="c-actions">
-                      {turn.error.authRequired ? (
+                      ))}
+                      <ul>
+                        {turn.support.nextSteps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                  {turn.proposal && (
+                    <ProposalCard
+                      key={turn.proposal.proposalId}
+                      proposal={turn.proposal}
+                      busy={busy}
+                      uncertain={turn.uncertain}
+                      onDecision={(choice) => void decision(turn, choice)}
+                      onReconcile={() => void reconcile(turn)}
+                    />
+                  )}
+                  {turn.receipt && (
+                    <p
+                      className="c-gap od-fade-in"
+                      data-testid="business-receipt"
+                    >
+                      {turn.receipt}
+                    </p>
+                  )}
+                  {turn.demoScene && (
+                    <section
+                      className="c-result od-item-enter"
+                      data-testid="demo-result"
+                    >
+                      <span className="od-badge accent">
+                        演示样例 · {sceneLabel(turn.demoScene)}
+                      </span>
+                      <h3>{sceneLabel(turn.demoScene)}</h3>
+                      {turn.demoScene === 'dining.smart_plan' ? (
                         <>
+                          <p className="tabular">演示门店 A · 券后 ¥98 / 人</p>
+                          <SmoothDisclosure
+                            testId="demo-evidence"
+                            ariaLabel="查看演示证据"
+                            summary={<span>演示引用与版本校验码</span>}
+                          >
+                            <code>{'a'.repeat(64)}</code>
+                            <p>本地示意哈希，无真实来源笔记。</p>
+                          </SmoothDisclosure>
+                          <p className="c-gap">待核实项示例 · 停车条件尚未核实。</p>
+                        </>
+                      ) : turn.demoScene === 'dining.mystery_box' ? (
+                        <p>
+                          演示盲盒 · [稳妥高分] 外婆家 / [省钱有券]
+                          茶颜悦色。不会写入真实数据。
+                        </p>
+                      ) : turn.demoScene === 'dining.itinerary_plan' ? (
+                        <p>
+                          演示动线 · 第1站咖啡 → 第2站正餐 →
+                          第3站精酿，预计人均 ¥210。
+                        </p>
+                      ) : turn.demoScene === 'dining.menu_copilot' ? (
+                        <p>
+                          演示拍菜单点菜 · 已避开海鲜过敏菜品，推荐 3 菜并匹配满
+                          200 减 30 券。
+                        </p>
+                      ) : turn.demoScene === 'lbs.quick_find' ? (
+                        <p className="tabular">
+                          演示门店 A · ★ 4.8 · 680m
+                          <br />
+                          演示门店 B · ★ 4.6 · 900m
+                        </p>
+                      ) : turn.demoScene === 'growth.daily_checkin' ? (
+                        <p className="tabular">
+                          演示连签 3 天，真实签到状态未改变。
+                        </p>
+                      ) : turn.demoScene === 'social.feed_digest' ? (
+                        <p>
+                          演示博主发现了一家街角咖啡馆。此内容为本地样例。
+                        </p>
+                      ) : turn.demoScene === 'ugc.review_copilot' ? (
+                        <p>
+                          演示草稿 ·
+                          今天和朋友的小聚。没有核销声明，也尚未发布。
+                        </p>
+                      ) : (
+                        <p>演示查券已完成，真实库存和订单未被查询。</p>
+                      )}
+                      {[
+                        'seckill.guarded_buy',
+                        'seckill.order_redeem',
+                        'seckill.order_refund',
+                        'ugc.review_copilot',
+                      ].includes(turn.demoScene) && (
+                        <div className="c-actions">
+                          <button
+                            type="button"
+                            data-testid="demo-approve"
+                            aria-label="演示批准，不执行真实操作"
+                            onClick={() =>
+                              updateTurn(turn.id, (t) => ({
+                                ...t,
+                                demoDecision: '已演示批准；未执行真实写操作。',
+                              }))
+                            }
+                          >
+                            演示批准
+                          </button>
                           <button
                             type="button"
                             className="secondary"
+                            data-testid="demo-reject"
+                            aria-label="演示拒绝"
                             onClick={() =>
-                              onLogin(lastAskRef.current ?? undefined)
+                              updateTurn(turn.id, (t) => ({
+                                ...t,
+                                demoDecision: '已演示拒绝。',
+                              }))
                             }
                           >
-                            立即登录继续
+                            演示拒绝
                           </button>
-                          {onEnableDemo && (
+                          <button
+                            type="button"
+                            className="secondary"
+                            aria-label="演示不确定态"
+                            data-testid="demo-uncertain"
+                            onClick={() =>
+                              updateTurn(turn.id, (t) => ({
+                                ...t,
+                                demoDecision:
+                                  '演示不确定态：应先只读查单，不可重试下单。',
+                              }))
+                            }
+                          >
+                            演示不确定态
+                          </button>
+                        </div>
+                      )}
+                      {turn.demoDecision && <p>{turn.demoDecision}</p>}
+                    </section>
+                  )}
+                  {turn.error && isLastTurn && (
+                    <div role="alert" className="c-gap od-error-shake">
+                      <p>{turn.error.message}</p>
+                      <div className="c-actions">
+                        {turn.error.authRequired ? (
+                          <>
                             <button
                               type="button"
-                              className="ghost"
-                              data-testid="enable-demo-fallback"
-                              onClick={() => {
-                                pendingDemoReplayRef.current =
-                                  lastAskRef.current;
-                                onEnableDemo();
-                              }}
+                              className="secondary"
+                              onClick={() =>
+                                onLogin(lastAskRef.current ?? undefined)
+                              }
                             >
-                              先用演示示例体验
+                              立即登录继续
                             </button>
-                          )}
-                        </>
-                      ) : turn.error.retryable && lastAskRef.current ? (
-                        <button
-                          type="button"
-                          className="secondary"
-                          onClick={() => {
-                            const prior = lastAskRef.current;
-                            if (prior) {
-                              void start(
-                                prior.input,
-                                prior.scene,
-                                prior.metadata,
-                              );
-                            }
-                          }}
-                        >
-                          重新尝试
-                        </button>
-                      ) : null}
+                            {onEnableDemo && (
+                              <button
+                                type="button"
+                                className="ghost"
+                                data-testid="enable-demo-fallback"
+                                onClick={() => {
+                                  pendingDemoReplayRef.current =
+                                    lastAskRef.current;
+                                  onEnableDemo();
+                                }}
+                              >
+                                先用演示示例体验
+                              </button>
+                            )}
+                          </>
+                        ) : turn.error.retryable && lastAskRef.current ? (
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => {
+                              const prior = lastAskRef.current;
+                              if (prior) {
+                                void start(
+                                  prior.input,
+                                  prior.scene,
+                                  prior.metadata,
+                                );
+                              }
+                            }}
+                          >
+                            重新尝试
+                          </button>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
 
-        {(memoryOpen || orderPickerOpen || menuParamsOpen || noteOpen) && (
+        {anySubSheetOpen && (
           <div
             className="c-drawer-sheet-backdrop"
             aria-hidden="true"
-            onClick={() => {
-              setMemoryOpen(false);
-              setOrderPickerOpen(false);
-              setMenuParamsOpen(false);
-              setNoteOpen(false);
-            }}
+            onClick={closeSubSheets}
           />
         )}
 
-        {memoryOpen && (
-          <section className="c-memory-panel" data-testid="memory-panel">
+        {memoryPresence.mounted && (
+          <section
+            className="c-memory-panel"
+            data-testid="memory-panel"
+            data-state={memoryPresence.state}
+          >
             <div className="c-memory-head">
-              <strong>我的饮食记忆（Mem0）</strong>
+              <strong>我的饮食偏好与忌口</strong>
               <button
                 type="button"
                 className="ghost"
@@ -1507,12 +1922,40 @@ export function AiDrawer({
             </div>
             {demo ? (
               <p className="muted">
-                演示模式下请登录后查看、固定或删除您的真实过敏与忌口记忆。
+                演示模式下请登录后查看、固定或删除您的真实过敏与忌口偏好。
               </p>
+            ) : !userId ? (
+              <div className="c-empty-inline">
+                <p className="muted" style={{ margin: 0 }}>
+                  登录后同步你的专属过敏忌口与长期口味偏好。
+                </p>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setMemoryOpen(false);
+                    onLogin();
+                  }}
+                >
+                  去登录 →
+                </button>
+              </div>
             ) : memoriesLoading ? (
-              <p className="muted">正在读取记忆…</p>
+              <div className="c-memory-list" aria-label="正在读取偏好">
+                <Skeleton style={{ height: 52 }} />
+                <Skeleton style={{ height: 52 }} />
+              </div>
             ) : memoriesError ? (
-              <p className="c-gap">{memoriesError}</p>
+              <div className="od-inline-alert is-error" role="alert">
+                <span>{memoriesError}</span>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => void loadMemories()}
+                >
+                  重试
+                </button>
+              </div>
             ) : memories.length === 0 ? (
               <p className="muted">
                 暂无保存的饮食偏好。对话中提到忌口（如「不要香菜」「海鲜过敏」）后会自动记录。
@@ -1531,10 +1974,12 @@ export function AiDrawer({
                         >
                           {mem.state === 'confirmed' ? '已固定生效' : '待确认偏好'}
                         </span>
-                        {mem.locked && <span className="od-badge accent">强安全约束</span>}
+                        {mem.locked && (
+                          <span className="od-badge accent">强安全约束</span>
+                        )}
                         {mem.tags.map((tag) => (
                           <span className="od-badge neutral" key={tag}>
-                            {tag}
+                            {memoryTagLabel(tag)}
                           </span>
                         ))}
                       </div>
@@ -1543,17 +1988,18 @@ export function AiDrawer({
                       {mem.state === 'in_flight' && (
                         <button
                           type="button"
+                          disabled={pendingMemoryId === mem.id}
                           onClick={() => void confirmMemory(mem.id)}
                         >
-                          固定
+                          {pendingMemoryId === mem.id ? '固定中…' : '固定'}
                         </button>
                       )}
                       <button
                         type="button"
                         className="ghost"
-                        onClick={() => void deleteMemory(mem.id)}
+                        onClick={() => deleteMemory(mem.id)}
                       >
-                        删除
+                        移除
                       </button>
                     </div>
                   </article>
@@ -1563,10 +2009,16 @@ export function AiDrawer({
           </section>
         )}
 
-        {orderPickerOpen && (
-          <div className="c-order-picker" data-testid="order-picker">
+        {orderPresence.mounted && (
+          <div
+            className="c-order-picker"
+            data-testid="order-picker"
+            data-state={orderPresence.state}
+          >
             <div className="c-memory-head">
-              <strong>我的订单</strong>
+              <strong>
+                我的订单{ordersList.length > 0 ? `（${ordersList.length}）` : ''}
+              </strong>
               <button
                 type="button"
                 className="ghost"
@@ -1577,89 +2029,136 @@ export function AiDrawer({
             </div>
             {demo ? (
               <p className="muted">演示模式下请登录后查看真实订单。</p>
+            ) : !userId ? (
+              <div className="c-empty-inline">
+                <p className="muted" style={{ margin: 0 }}>
+                  登录后可直接关联订单，发起核销、退款或写探店。
+                </p>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setOrderPickerOpen(false);
+                    onLogin();
+                  }}
+                >
+                  去登录 →
+                </button>
+              </div>
             ) : ordersLoading ? (
-              <p className="muted">正在读取订单…</p>
+              <div className="c-memory-list" aria-label="正在读取订单">
+                <Skeleton style={{ height: 42 }} />
+                <Skeleton style={{ height: 42 }} />
+              </div>
             ) : ordersError ? (
-              <p className="c-gap">{ordersError}</p>
+              <div className="od-inline-alert is-error" role="alert">
+                <span>{ordersError}</span>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => void loadOrders()}
+                >
+                  重试
+                </button>
+              </div>
             ) : ordersList.length === 0 ? (
-              <p className="muted">暂无优惠券订单。</p>
+              <p className="muted">暂无优惠券订单，去门店详情挑一张优惠吧。</p>
             ) : (
-              ordersList.map((order) => (
-                <div className="c-order-row" key={order.id}>
-                  <div className="c-order-meta">
-                    <strong className="tabular">订单 #{order.id}</strong>
-                    <small>{orderStatusLabel(order.status)}</small>
+              <>
+                {visibleOrders.map((order) => (
+                  <div className="c-order-row" key={order.id}>
+                    <div className="c-order-meta">
+                      <strong className="tabular">
+                        订单 #{order.id} · 券 #{order.voucherId}
+                      </strong>
+                      <small>{orderStatusLabel(order.status)}</small>
+                    </div>
+                    <div className="c-order-actions">
+                      <button
+                        type="button"
+                        className="c-ctx-btn"
+                        onClick={() => {
+                          setSelectedOrderId(order.id);
+                          setOrderPickerOpen(false);
+                          pushToast(`已关联订单 #${order.id}`, 'info');
+                        }}
+                      >
+                        关联
+                      </button>
+                      {[1, 2].includes(order.status) && (
+                        <>
+                          <button
+                            type="button"
+                            className="c-ctx-btn"
+                            disabled={busy}
+                            onClick={() =>
+                              void start(
+                                `帮我核销订单 #${order.id}`,
+                                'seckill.order_redeem',
+                                { orderId: order.id },
+                              )
+                            }
+                          >
+                            核销
+                          </button>
+                          <button
+                            type="button"
+                            className="c-ctx-btn"
+                            disabled={busy}
+                            onClick={() =>
+                              void start(
+                                `申请退券订单 #${order.id}`,
+                                'seckill.order_refund',
+                                { orderId: order.id },
+                              )
+                            }
+                          >
+                            退款
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="c-ctx-btn"
+                        disabled={busy}
+                        onClick={() =>
+                          void start(
+                            `查询订单 #${order.id} 并对账`,
+                            'support.order_action_reconcile',
+                            { orderId: order.id },
+                          )
+                        }
+                      >
+                        对账
+                      </button>
+                    </div>
                   </div>
-                  <div className="c-order-actions">
-                    <button
-                      type="button"
-                      className="c-ctx-btn"
-                      onClick={() => {
-                        setSelectedOrderId(order.id);
-                        setOrderPickerOpen(false);
-                      }}
-                    >
-                      关联
-                    </button>
-                    {[1, 2].includes(order.status) && (
-                      <>
-                        <button
-                          type="button"
-                          className="c-ctx-btn"
-                          disabled={busy}
-                          onClick={() =>
-                            void start(
-                              `帮我核销订单 #${order.id}`,
-                              'seckill.order_redeem',
-                              { orderId: order.id },
-                            )
-                          }
-                        >
-                          核销
-                        </button>
-                        <button
-                          type="button"
-                          className="c-ctx-btn"
-                          disabled={busy}
-                          onClick={() =>
-                            void start(
-                              `申请退券订单 #${order.id}`,
-                              'seckill.order_refund',
-                              { orderId: order.id },
-                            )
-                          }
-                        >
-                          退款
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      className="c-ctx-btn"
-                      disabled={busy}
-                      onClick={() =>
-                        void start(
-                          `查询订单 #${order.id} 并对账`,
-                          'support.order_action_reconcile',
-                          { orderId: order.id },
-                        )
-                      }
-                    >
-                      对账
-                    </button>
-                  </div>
-                </div>
-              ))
+                ))}
+                {ordersList.length > 8 && (
+                  <button
+                    type="button"
+                    className="ghost"
+                    style={{ alignSelf: 'center', fontSize: 12 }}
+                    onClick={() => setShowAllOrders((prev) => !prev)}
+                  >
+                    {showAllOrders
+                      ? '收起部分订单 ▴'
+                      : `展开全部 ${ordersList.length} 笔订单 ▾`}
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}
-        {(menuParamsOpen || noteOpen) && (
+
+        {composerSheetPresence.mounted && (
           <section
             className="c-composer-sheet"
             aria-label="点菜参数与体验备注"
+            data-state={composerSheetPresence.state}
           >
             <div className="c-memory-head">
-              <strong>点菜参数与备注</strong>
+              <strong>点菜参数与体验备注</strong>
               <button
                 type="button"
                 className="ghost"
@@ -1672,52 +2171,84 @@ export function AiDrawer({
               </button>
             </div>
             {menuParamsOpen && (
-              <div className="c-menu-params">
-                <label>
-                  人数
-                  <input
-                    type="number"
-                    min={1}
-                    max={12}
-                    value={menuPartySize}
-                    onChange={(e) =>
-                      setMenuPartySize(
-                        Math.max(1, Math.min(12, Number(e.target.value) || 1)),
+              <>
+                <div className="c-menu-prereq">
+                  <span
+                    className={`od-badge ${activeShopId ? 'success' : 'warn'}`}
+                  >
+                    {activeShopId
+                      ? `已选门店：${activeShopLabel}`
+                      : '需先选择一家门店'}
+                  </span>
+                  <span
+                    className={`od-badge ${
+                      uploadedImages.some((i) => !i.uploading)
+                        ? 'success'
+                        : 'warn'
+                    }`}
+                  >
+                    {uploadedImages.length > 0
+                      ? `已传 ${uploadedImages.length} 张菜单图`
+                      : '需上传菜单照片'}
+                  </span>
+                  {uploadedImages.length === 0 && (
+                    <button
+                      type="button"
+                      className="c-ctx-btn"
+                      disabled={uploading}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      📷 立即上传菜单照片
+                    </button>
+                  )}
+                </div>
+                <div className="c-menu-params">
+                  <label>
+                    人数
+                    <input
+                      type="number"
+                      min={1}
+                      max={12}
+                      value={menuPartySize}
+                      onChange={(e) =>
+                        setMenuPartySize(
+                          Math.max(1, Math.min(12, Number(e.target.value) || 1)),
+                        )
+                      }
+                    />
+                  </label>
+                  <label>
+                    总预算 (元)
+                    <input
+                      type="number"
+                      min={10}
+                      max={2000}
+                      value={menuBudgetYuan}
+                      onChange={(e) =>
+                        setMenuBudgetYuan(
+                          Math.max(
+                            10,
+                            Math.min(2000, Number(e.target.value) || 100),
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="c-ctx-btn"
+                    disabled={busy}
+                    onClick={() =>
+                      void start(
+                        '帮我看菜单按人数和预算避忌点菜',
+                        'dining.menu_copilot',
                       )
                     }
-                  />
-                </label>
-                <label>
-                  总预算 (元)
-                  <input
-                    type="number"
-                    min={10}
-                    max={2000}
-                    value={menuBudgetYuan}
-                    onChange={(e) =>
-                      setMenuBudgetYuan(
-                        Math.max(
-                          10,
-                          Math.min(2000, Number(e.target.value) || 100),
-                        ),
-                      )
-                    }
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="c-ctx-btn"
-                  disabled={busy}
-                  onClick={() =>
-                    void start(
-                      '帮我看菜单按人数和预算避忌点菜',
-                      'dining.menu_copilot',
-                    )
-                  }
-                >
-                  用当前照片点菜 →
-                </button>
-              </div>
+                  >
+                    用当前照片点菜 →
+                  </button>
+                </div>
+              </>
             )}
             {noteOpen && (
               <div className="c-note-bar">
@@ -1744,6 +2275,32 @@ export function AiDrawer({
             void start(input, undefined, undefined, true);
         }}
       >
+        {menuOpen && composerMenu && (
+          <div
+            className="c-slash-menu"
+            role="listbox"
+            aria-label={
+              composerMenu.type === 'slash' ? '快捷斜杠指令' : '选择关联门店'
+            }
+          >
+            {composerMenu.items.map((item, idx) => (
+              <button
+                type="button"
+                key={item.id}
+                role="option"
+                aria-selected={idx === menuActiveIndex}
+                className={`c-slash-item ${
+                  idx === menuActiveIndex ? 'is-active' : ''
+                }`}
+                onMouseEnter={() => setMenuActiveIndex(idx)}
+                onClick={() => applyMenuItem(idx)}
+              >
+                <span>{item.title}</span>
+                <small>{item.subtitle}</small>
+              </button>
+            ))}
+          </div>
+        )}
         <input
           ref={fileInputRef}
           type="file"
@@ -1757,11 +2314,28 @@ export function AiDrawer({
           <div className="c-ctx-chips">
             {activeShopLabel && (
               <span className="c-ctx-chip" data-testid="ctx-shop-chip">
-                @ {activeShopLabel}
+                <span className="c-ctx-chip-label">@ {activeShopLabel}</span>
                 <button
                   type="button"
                   aria-label="移除当前门店关联"
-                  onClick={() => setDismissedShopId(shopId ?? null)}
+                  onClick={() => {
+                    const prevMentioned = mentionedShop;
+                    const prevDismissed = dismissedShopId;
+                    if (prevMentioned) {
+                      setMentionedShop(null);
+                    } else if (shopId) {
+                      setDismissedShopId(shopId);
+                    }
+                    pushToast(`已移除门店关联「${activeShopLabel}」`, 'info', {
+                      action: {
+                        label: '撤销',
+                        onClick: () => {
+                          if (prevMentioned) setMentionedShop(prevMentioned);
+                          else setDismissedShopId(prevDismissed);
+                        },
+                      },
+                    });
+                  }}
                 >
                   ×
                 </button>
@@ -1769,11 +2343,20 @@ export function AiDrawer({
             )}
             {selectedOrderId && (
               <span className="c-ctx-chip">
-                订单 #{selectedOrderId}
+                <span className="c-ctx-chip-label">订单 #{selectedOrderId}</span>
                 <button
                   type="button"
                   aria-label="清除关联订单"
-                  onClick={() => setSelectedOrderId('')}
+                  onClick={() => {
+                    const prevOrder = selectedOrderId;
+                    setSelectedOrderId('');
+                    pushToast(`已取消关联订单 #${prevOrder}`, 'info', {
+                      action: {
+                        label: '撤销',
+                        onClick: () => setSelectedOrderId(prevOrder),
+                      },
+                    });
+                  }}
                 >
                   ×
                 </button>
@@ -1783,7 +2366,14 @@ export function AiDrawer({
               type="button"
               className="c-ctx-btn"
               disabled={uploading || uploadedImages.length >= MAX_IMAGE_ATTACHMENTS}
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                if (!userId && !demo) {
+                  onLogin();
+                  pushToast('请先登录账号后再上传图片', 'info');
+                  return;
+                }
+                fileInputRef.current?.click();
+              }}
             >
               {uploading ? '上传中…' : `📷 传图 (${uploadedImages.length}/4)`}
             </button>
@@ -1812,8 +2402,15 @@ export function AiDrawer({
             </button>
             <button
               type="button"
-              className={`c-ctx-btn ${noteOpen ? 'is-active' : ''}`}
+              className={`c-ctx-btn ${noteOpen ? 'is-active' : ''} ${
+                fragments.trim() ? 'has-value' : ''
+              }`}
               data-testid="note-chip-toggle"
+              title={
+                fragments.trim()
+                  ? `已附带体验备注：${fragments.trim().slice(0, 24)}`
+                  : '附带探店真实体验备注'
+              }
               onClick={() => {
                 const next = !noteOpen;
                 setNoteOpen(next);
@@ -1830,8 +2427,18 @@ export function AiDrawer({
           {uploadedImages.length > 0 && (
             <div className="c-upload-thumbs" aria-label="已上传图片预览">
               {uploadedImages.map((img, index) => (
-                <div className="c-upload-thumb" key={`${img.url}-${index}`}>
+                <div
+                  className={`c-upload-thumb ${
+                    img.uploading ? 'is-uploading' : ''
+                  }`}
+                  key={img.localId}
+                >
                   <img src={img.preview} alt={img.name} />
+                  {img.uploading && (
+                    <span className="c-upload-busy" aria-label="正在上传">
+                      <Spinner size={14} />
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="c-upload-remove"
@@ -1857,20 +2464,60 @@ export function AiDrawer({
             onFocus={(e) =>
               e.currentTarget.scrollIntoView({ block: 'nearest' })
             }
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setSlashDismissed(false);
+            }}
             onKeyDown={(e) => {
+              if (menuOpen && composerMenu) {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setMenuActiveIndex(
+                    (prev) => (prev + 1) % composerMenu.items.length,
+                  );
+                  return;
+                }
+                if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setMenuActiveIndex(
+                    (prev) =>
+                      (prev - 1 + composerMenu.items.length) %
+                      composerMenu.items.length,
+                  );
+                  return;
+                }
+                if (
+                  (e.key === 'Enter' || e.key === 'Tab') &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  applyMenuItem(menuActiveIndex);
+                  return;
+                }
+              }
+              if (
+                e.key === 'ArrowUp' &&
+                !input &&
+                lastAskRef.current?.input
+              ) {
+                e.preventDefault();
+                setInput(lastAskRef.current.input);
+                return;
+              }
               if (
                 e.key === 'Enter' &&
                 !e.shiftKey &&
                 !e.nativeEvent.isComposing
               ) {
                 e.preventDefault();
-                if (!busy && input.trim()) {
+                if (!locked && input.trim()) {
                   void start(input, undefined, undefined, true);
+                } else if (locked && input.trim()) {
+                  pushToast(lockedReason || '当前请先完成上方待确认操作', 'warn');
                 }
               }
             }}
-            placeholder="问我：找店、避忌配菜或抢优惠券"
+            placeholder="找店、算券，或输入 / 选指令"
           />
           {busy && !activeProposal ? (
             <button
@@ -1888,8 +2535,8 @@ export function AiDrawer({
               className="c-send-btn"
               aria-label="发送 AI 请求"
               data-testid="ai-send"
-              disabled={busy || !input.trim()}
-              title={busy ? '处理中…' : '发送'}
+              disabled={locked || !input.trim()}
+              title={locked ? lockedReason : '发送'}
             >
               {busy ? <Spinner size={14} /> : '↑'}
             </button>
@@ -1897,9 +2544,11 @@ export function AiDrawer({
         </div>
         <div className="c-composer-foot">
           <span className="c-composer-hint">
-            {activeShopLabel
-              ? `@ ${activeShopLabel} · Enter 发送`
-              : '支持多轮追问 · Enter 发送'}
+            {locked
+              ? lockedReason
+              : activeShopLabel
+                ? `@ ${activeShopLabel} · 输入 / 快捷指令 · Enter 发送`
+                : '输入 / 选场景 · @ 关联门店 · Enter 发送'}
           </span>
         </div>
       </form>

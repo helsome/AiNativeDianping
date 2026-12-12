@@ -40,6 +40,49 @@ export function smoothScrollTo(
   });
 }
 
+const escapeStack: Array<{ id: number; handler: () => void }> = [];
+let nextEscapeId = 1;
+let escapeListenerBound = false;
+
+function onGlobalEscapeKeyDown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || escapeStack.length === 0) return;
+  const top = escapeStack[escapeStack.length - 1];
+  if (!top) return;
+  event.preventDefault();
+  event.stopPropagation();
+  top.handler();
+}
+
+/**
+ * Registers an Escape-key handler onto a LIFO stack so only the topmost open
+ * modal, palette, drawer, or sub-sheet dismisses per Escape keypress.
+ */
+export function useEscapeLayer(active: boolean, onEscape: () => void) {
+  const handlerRef = useRef(onEscape);
+  handlerRef.current = onEscape;
+
+  useEffect(() => {
+    if (!active || typeof window === 'undefined') return;
+    if (!escapeListenerBound) {
+      window.addEventListener('keydown', onGlobalEscapeKeyDown, true);
+      escapeListenerBound = true;
+    }
+    const entry = {
+      id: nextEscapeId++,
+      handler: () => handlerRef.current(),
+    };
+    escapeStack.push(entry);
+    return () => {
+      const idx = escapeStack.indexOf(entry);
+      if (idx >= 0) escapeStack.splice(idx, 1);
+      if (escapeStack.length === 0 && escapeListenerBound) {
+        window.removeEventListener('keydown', onGlobalEscapeKeyDown, true);
+        escapeListenerBound = false;
+      }
+    };
+  }, [active]);
+}
+
 /**
  * Interruptible mount/exit presence lifecycle.
  * Keeps elements mounted during exit transitions, reverses smoothly if
@@ -182,7 +225,7 @@ export function useSlidingIndicator(
   containerRef: React.RefObject<HTMLElement | null>,
   activeKey: string,
   activeSelector: string,
-  axis: 'x' | 'y' = 'x',
+  axis: 'x' | 'y' | 'pill' = 'x',
 ) {
   const [style, setStyle] = useState<CSSProperties>({
     opacity: 0,
@@ -209,6 +252,18 @@ export function useSlidingIndicator(
           opacity: 1,
           height,
           transform: `translate3d(0, ${top}px, 0)`,
+          transition: !readyRef.current || suppressTransition ? 'none' : undefined,
+        });
+      } else if (axis === 'pill') {
+        const left = active.offsetLeft;
+        const top = active.offsetTop;
+        const width = active.offsetWidth;
+        const height = active.offsetHeight;
+        setStyle({
+          opacity: 1,
+          width,
+          height,
+          transform: `translate3d(${left}px, ${top}px, 0)`,
           transition: !readyRef.current || suppressTransition ? 'none' : undefined,
         });
       } else {
@@ -353,18 +408,7 @@ export function ModalSheet({
   const { mounted, state } = usePresence(open, 200);
   const panelRef = useRef<HTMLElement | null>(null);
   useFocusTrap(panelRef, open, mounted);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !preventClose) {
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, preventClose, onClose]);
+  useEscapeLayer(open && !preventClose, onClose);
 
   if (!mounted) return null;
 
@@ -565,11 +609,13 @@ export function CopyButton({
   label = '复制',
   copiedLabel = '已复制',
   onCopied,
+  onError,
 }: {
   value: string;
   label?: string;
   copiedLabel?: string;
   onCopied?: () => void;
+  onError?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -582,15 +628,39 @@ export function CopyButton({
   );
 
   async function copy() {
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      onCopied?.();
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        ok = true;
+      }
     } catch {
-      // Clipboard API unavailable in restricted contexts
+      ok = false;
     }
+    if (!ok && typeof document !== 'undefined') {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = value;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        helper.style.pointerEvents = 'none';
+        document.body.appendChild(helper);
+        helper.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(helper);
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) {
+      onError?.();
+      return;
+    }
+    setCopied(true);
+    onCopied?.();
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied(false), 1800);
   }
 
   return (

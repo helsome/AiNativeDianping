@@ -28,12 +28,31 @@ type ComparisonRun = {
   output: unknown;
 };
 
+const COMPARISON_PRESETS = [
+  {
+    label: '商圈高分对比',
+    question: '运河上街找评分最高的人均150元餐厅',
+  },
+  {
+    label: '多约束+忌口对比',
+    question: '今晚4人聚餐，不吃海鲜要安静好停车，人均180以内',
+  },
+  {
+    label: '约会+算券对比',
+    question: '找附近适合约会的江浙菜并帮我算券后价',
+  },
+] as const;
+
 export function RouteComparison({
   onInspect,
   onRunsUpdated,
+  sectionRef,
+  onExposeCompare,
 }: {
   onInspect: (runId: string) => void;
   onRunsUpdated?: () => void;
+  sectionRef?: React.RefObject<HTMLElement | null>;
+  onExposeCompare?: (fn: () => void) => void;
 }) {
   const { pushToast } = useToast();
   const session = useQuery({
@@ -111,29 +130,63 @@ export function RouteComparison({
           { mode, runId, trace, elapsedMs, output },
         ]);
       }
-      if (!abort.signal.aborted) {
+      if (abort.signal.aborted) {
+        setStatus('对比已中止');
+      } else {
         setStatus('两条真实路径已执行，可分别打开完整记录');
         pushToast('双路径对比已完成', 'success');
       }
     } catch (failure) {
-      if (!abort.signal.aborted)
+      if (abort.signal.aborted) {
+        setStatus('对比已中止');
+      } else {
+        setStatus('对比未完成');
         setError(
           failure instanceof Error
             ? humanizeErrorMessage(failure.message)
             : '对比未完成',
         );
+      }
     } finally {
       setBusy(false);
     }
   }
 
+  const compareRef = useRef(compare);
+  compareRef.current = compare;
+  useEffect(() => {
+    onExposeCompare?.(() => void compareRef.current());
+  }, [onExposeCompare]);
+
+  function applyPreset(label: string, presetQuestion: string) {
+    if (busy || question === presetQuestion) return;
+    const prev = question;
+    setQuestion(presetQuestion);
+    pushToast(`已切换对比问题：「${label}」`, 'info', {
+      action: {
+        label: '撤销',
+        onClick: () => setQuestion(prev),
+      },
+    });
+  }
+
+  const fastRun = runs.find((r) => r.mode === '极速找店');
+  const deepRun = runs.find((r) => r.mode === '深度组局');
+  const skeletonCount = busy ? Math.max(0, 2 - runs.length) : 0;
+
   return (
-    <section className="od-section" aria-labelledby="comparison-title">
+    <section
+      ref={sectionRef}
+      id="xray-comparison"
+      className="od-section"
+      aria-labelledby="comparison-title"
+      style={{ scrollMarginTop: 16 }}
+    >
       <div className="od-section-head">
         <div>
           <h2 id="comparison-title">同一问题，比较两条执行路径</h2>
           <p>
-            两次请求使用相同问题与账号，分别运行极速找店和深度组局。极速结果只提供门店参考，不核验过敏原、忌口、停车或券条件；深度结果以实际证据和缺口为准。高峰时深度请求可能自动降级。
+            使用相同问题分别运行极速找店与深度组局：对比工具调用、核验依据与延迟差异。
           </p>
         </div>
         <span className="od-badge" role="status">
@@ -147,66 +200,117 @@ export function RouteComparison({
           void compare();
         }}
       >
+        <div className="od-preset-row" aria-label="对比问题模板">
+          <span className="meta">推荐对比场景：</span>
+          {COMPARISON_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              className="od-preset-chip"
+              disabled={busy}
+              onClick={() => applyPreset(preset.label, preset.question)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
         <label>
-          同一条问题
+          同一条问题（⌘+Enter 运行对比）
           <textarea
             data-testid="comparison-question"
             value={question}
             maxLength={4000}
             disabled={busy}
             onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                event.preventDefault();
+                void compare();
+              }
+            }}
           />
         </label>
-        <div className="row">
-          <label className="grow">
-            参考门店编号（可选）
-            <input
-              data-testid="comparison-shop"
-              value={shopId}
-              pattern="[1-9][0-9]*"
-              placeholder="例如 101"
-              disabled={busy}
-              onChange={(event) => setShopId(event.target.value)}
-            />
-          </label>
-          <button
-            data-testid="comparison-start"
-            disabled={busy || !question.trim()}
-          >
-            {busy ? (
-              <>
-                <Spinner size={14} />
-                <span>正在运行对比…</span>
-              </>
-            ) : (
-              '运行对比'
+
+        <SmoothDisclosure
+          ariaLabel="展开高级选项与对比说明"
+          summary={<span>高级选项与对比说明（可选门店编号）</span>}
+        >
+          <div className="od-form-stack" style={{ paddingTop: 6 }}>
+            <label>
+              参考门店编号（可选）
+              <input
+                data-testid="comparison-shop"
+                value={shopId}
+                pattern="[1-9][0-9]*"
+                placeholder="例如 101"
+                disabled={busy}
+                onChange={(event) => setShopId(event.target.value)}
+              />
+            </label>
+            <p className="meta" style={{ margin: 0 }}>
+              极速结果只提供门店参考，不核验过敏原、忌口、停车或券条件；深度路径以实际证据和缺口为准，若识别到明确的第一人称过敏或忌口陈述，会暂存待确认偏好记忆；高峰时深度请求可能自动降级；若使用真实模型，费用计入当前账号预算。
+            </p>
+          </div>
+        </SmoothDisclosure>
+
+        <div className="od-action-bar">
+          <span className="meta">将依次在当前账号下执行两路独立运行</span>
+          <div className="row-center">
+            {busy && (
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => {
+                  controller.current?.abort();
+                  setStatus('对比已中止');
+                }}
+              >
+                停止等待
+              </button>
             )}
-          </button>
-          {busy && (
             <button
-              className="secondary"
-              type="button"
-              onClick={() => controller.current?.abort()}
+              type="submit"
+              data-testid="comparison-start"
+              disabled={busy || !question.trim()}
             >
-              停止等待
+              {busy ? (
+                <>
+                  <Spinner size={14} />
+                  <span>正在运行对比…</span>
+                </>
+              ) : (
+                '运行对比'
+              )}
             </button>
-          )}
+          </div>
         </div>
-        <p className="meta" style={{ margin: 0 }}>
-          此操作将使用当前账号依次运行极速找店与深度组局；深度路径若识别到明确的第一人称过敏或忌口陈述，会暂存待确认偏好记忆；若服务使用真实模型，费用计入当前账号预算。
-        </p>
       </form>
       {error && (
-        <p className="error" role="alert" style={{ marginTop: 12 }}>
+        <p className="error od-error-shake" role="alert" style={{ marginTop: 12 }}>
           {error}
         </p>
+      )}
+      {fastRun && deepRun && (
+        <div className="od-compare-summary od-fade-in tabular" role="status">
+          <strong>双路径差异速览</strong>
+          <span>
+            耗时差 {deepRun.elapsedMs - fastRun.elapsedMs >= 0 ? '+' : ''}
+            {deepRun.elapsedMs - fastRun.elapsedMs} ms（极速 {fastRun.elapsedMs} ms vs
+            深度 {deepRun.elapsedMs} ms）· 工具调用 {fastRun.trace.toolCallCount} 次 vs{' '}
+            {deepRun.trace.toolCallCount} 次 ·{' '}
+            {deepRun.trace.degraded
+              ? `深度路径已降级（${degradationReasonLabel(deepRun.trace.degradationReason)}）`
+              : `深度路径执行 ${deepRun.trace.turnCount} 回合多维核验`}
+          </span>
+        </div>
       )}
       {(runs.length > 0 || busy) && (
         <div className="od-compare-grid" data-testid="comparison-results">
           {runs.map((run) => {
             const runStatus = runStatusMeta(run.trace.status);
             return (
-              <article className="od-compare-col" key={run.runId}>
+              <article className="od-compare-col od-fade-in" key={run.runId}>
                 <div className="od-section-head" style={{ marginBottom: 4 }}>
                   <h3>{run.mode}</h3>
                   <span
@@ -266,14 +370,18 @@ export function RouteComparison({
               </article>
             );
           })}
-          {busy && runs.length < 2 && (
-            <article className="od-compare-col" aria-label="正在执行对比路径">
+          {Array.from({ length: skeletonCount }).map((_, idx) => (
+            <article
+              key={`skeleton-${idx}`}
+              className="od-compare-col"
+              aria-label="正在执行对比路径"
+            >
               <Skeleton style={{ height: 24, width: '48%' }} />
               <Skeleton style={{ height: 18, width: '80%' }} />
               <Skeleton style={{ height: 64, width: '100%' }} />
               <Skeleton style={{ height: 36, width: '60%', marginTop: 'auto' }} />
             </article>
-          )}
+          ))}
         </div>
       )}
     </section>

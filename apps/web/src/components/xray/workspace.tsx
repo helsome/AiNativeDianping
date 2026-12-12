@@ -1,7 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { uuidSchema } from '@dianping/contracts';
 import { z } from 'zod';
 import { api, ApiError, postJson, sessionSchema } from '../../lib/api';
 import { humanizeErrorMessage } from '../../lib/labels';
@@ -24,6 +25,19 @@ export function Workspace({
 }) {
   const client = useQueryClient();
   const { pushToast } = useToast();
+  const [pendingRunId, setPendingRunId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (active !== 'xray' || typeof window === 'undefined') {
+      setPendingRunId(null);
+      return;
+    }
+    const parsed = uuidSchema.safeParse(
+      new URLSearchParams(window.location.search).get('runId'),
+    );
+    setPendingRunId(parsed.success ? parsed.data : null);
+  }, [active]);
+
   const session = useQuery({
     queryKey: ['session'],
     queryFn: () => api('auth/session', sessionSchema),
@@ -66,6 +80,18 @@ export function Workspace({
     </div>
   ) : null;
 
+  const nonAuthSessionError =
+    session.error &&
+    !(session.error instanceof ApiError && session.error.status === 401);
+
+  const loginTitle = active === 'merchant' ? '登录商家工作台' : '登录运行透视';
+  const loginSubtitle =
+    active === 'merchant'
+      ? '登录后可管理你名下门店的经营诊断、差评回复审批与活动复盘。'
+      : pendingRunId
+        ? `登录后将自动为你打开运行记录 ${pendingRunId.slice(0, 8)}…，查看路由依据与完整工具事件。`
+        : '登录后可查看你发起的 AI 运行时间轴、双路径对比与降级监测。';
+
   return (
     <AppShell active={active} userSlot={userSlot}>
       <div className="od-scroll-page">
@@ -90,19 +116,22 @@ export function Workspace({
             </div>
           ) : (
             <section className="od-surface" aria-labelledby="login-title">
-              <h2 id="login-title">登录工作台</h2>
+              <h2 id="login-title">{loginTitle}</h2>
               <p className="muted" style={{ marginBottom: 16 }}>
-                使用验证码登录，管理你的门店诊断与历史运行记录。
+                {loginSubtitle}
               </p>
-              {session.error &&
-                !(
-                  session.error instanceof ApiError &&
-                  session.error.status === 401
-                ) && (
-                  <p className="error" role="alert" style={{ marginBottom: 12 }}>
-                    {humanizeErrorMessage(session.error.message)}
-                  </p>
-                )}
+              {nonAuthSessionError && (
+                <div className="od-inline-alert is-error" role="alert" style={{ marginBottom: 14 }}>
+                  <span>{humanizeErrorMessage(session.error.message)}</span>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => void session.refetch()}
+                  >
+                    重试检查登录状态
+                  </button>
+                </div>
+              )}
               <UnifiedLoginForm
                 autoFocus
                 layout="inline"

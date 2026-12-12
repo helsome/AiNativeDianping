@@ -10,6 +10,7 @@ import {
   humanizeDetailText,
   orderStatusLabel,
   proposalStatusMeta,
+  stockSyncLabel,
 } from '../../lib/labels';
 import { CopyButton, SmoothDisclosure, Spinner } from '../ui/motion';
 import { useToast } from '../ui/toast';
@@ -63,6 +64,7 @@ export function canDecide(
 export function BusinessResult({
   card,
   onAsk,
+  onSelectShop,
 }: {
   card: BusinessCard;
   onAsk: (
@@ -70,6 +72,7 @@ export function BusinessResult({
     scene?: string,
     metadata?: Record<string, unknown>,
   ) => void;
+  onSelectShop?: ((shopId: string) => void) | undefined;
 }) {
   const { pushToast } = useToast();
 
@@ -95,18 +98,30 @@ export function BusinessResult({
                   : `${Math.round(row.distanceMeters)}m`}
               </span>
               <small>{row.address}</small>
-              <button
-                type="button"
-                aria-label={`查看${row.name}优惠券`}
-                data-testid={`ranking-voucher-${row.shopId}`}
-                onClick={() =>
-                  onAsk('帮我看看这家店的秒杀券', 'seckill.guarded_buy', {
-                    shopId: row.shopId,
-                  })
-                }
-              >
-                看看优惠 →
-              </button>
+              <div className="c-result-row-actions">
+                <button
+                  type="button"
+                  aria-label={`查看${row.name}优惠券`}
+                  data-testid={`ranking-voucher-${row.shopId}`}
+                  onClick={() =>
+                    onAsk('帮我看看这家店的秒杀券', 'seckill.guarded_buy', {
+                      shopId: row.shopId,
+                    })
+                  }
+                >
+                  看看优惠 →
+                </button>
+                {onSelectShop && (
+                  <button
+                    type="button"
+                    className="ghost"
+                    aria-label={`在附近列表中选中${row.name}`}
+                    onClick={() => onSelectShop(row.shopId)}
+                  >
+                    定位门店
+                  </button>
+                )}
+              </div>
             </article>
           ))}
         </section>
@@ -180,21 +195,33 @@ export function BusinessResult({
                   ))}
                 </SmoothDisclosure>
               ))}
-              <button
-                type="button"
-                data-testid="dining-buy"
-                aria-label={`预检${row.name}优惠券`}
-                onClick={() =>
-                  onAsk('预检这张秒杀券', row.actionAnchor.sceneId, {
-                    shopId: row.shopId,
-                    ...(row.actionAnchor.voucherId
-                      ? { voucherId: row.actionAnchor.voucherId }
-                      : {}),
-                  })
-                }
-              >
-                {row.actionAnchor.label}
-              </button>
+              <div className="c-result-row-actions">
+                <button
+                  type="button"
+                  data-testid="dining-buy"
+                  aria-label={`预检${row.name}优惠券`}
+                  onClick={() =>
+                    onAsk('预检这张秒杀券', row.actionAnchor.sceneId, {
+                      shopId: row.shopId,
+                      ...(row.actionAnchor.voucherId
+                        ? { voucherId: row.actionAnchor.voucherId }
+                        : {}),
+                    })
+                  }
+                >
+                  {row.actionAnchor.label}
+                </button>
+                {onSelectShop && (
+                  <button
+                    type="button"
+                    className="ghost"
+                    aria-label={`在附近列表中选中${row.name}`}
+                    onClick={() => onSelectShop(row.shopId)}
+                  >
+                    定位门店
+                  </button>
+                )}
+              </div>
             </article>
           ))}
           {card.exclusions.map((item) => (
@@ -254,11 +281,29 @@ export function BusinessResult({
               {card.milestone.remainingDays} 天（仅作进度提示）。
             </p>
           )}
-          {card.suggestions.rows.map((row) => (
-            <p className="tabular" key={row.shopId}>
-              {row.name} · ★ {row.scoreOutOfFive}
-            </p>
-          ))}
+          {card.suggestions.rows.map((row) =>
+            onSelectShop ? (
+              <div className="c-result-row" key={row.shopId}>
+                <div className="c-result-row-head">
+                  <strong>{row.name}</strong>
+                  <b className="tabular">★ {row.scoreOutOfFive}</b>
+                </div>
+                <div className="c-result-row-actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => onSelectShop(row.shopId)}
+                  >
+                    查看门店与优惠 →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="tabular" key={row.shopId}>
+                {row.name} · ★ {row.scoreOutOfFive}
+              </p>
+            ),
+          )}
         </section>
       );
     case 'feed_digest_card':
@@ -275,6 +320,15 @@ export function BusinessResult({
                 {item.authorName ?? '关注博主'} ·{' '}
                 {item.shop?.name ?? '门店资料暂缺'}
               </small>
+              {onSelectShop && item.shop?.shopId && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => onSelectShop(item.shop!.shopId)}
+                >
+                  查看关联门店 →
+                </button>
+              )}
             </article>
           ))}
           {card.gaps.map((g) => (
@@ -327,7 +381,20 @@ export function BusinessResult({
       return (
         <section className="c-result od-item-enter" data-testid="ugc-receipt">
           <h3>探店笔记已发布</h3>
-          <a href={`/notes/${card.blogId}`}>{card.title} ↗</a>
+          <p>
+            <a href={`/notes/${card.blogId}`}>{card.title} ↗</a>
+          </p>
+          <div className="c-result-row-actions">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() =>
+                onAsk('总结我关注的博主最近发的探店', 'social.feed_digest')
+              }
+            >
+              看看关注动态 →
+            </button>
+          </div>
         </section>
       );
     case 'dining_mystery_box_card': {
@@ -362,26 +429,37 @@ export function BusinessResult({
                   : `${Math.round(item.distanceMeters)}m`}
               </small>
               <p>{item.reason}</p>
-              <button
-                type="button"
-                data-testid={`mystery-action-${item.shopId}`}
-                onClick={() =>
-                  onAsk(
-                    item.action.kind === 'voucher'
-                      ? '帮我预检这张秒杀券'
-                      : '帮我看看这家店的秒杀券',
-                    'seckill.guarded_buy',
-                    item.action.kind === 'voucher'
-                      ? {
-                          shopId: item.action.shopId,
-                          voucherId: item.action.voucherId,
-                        }
-                      : { shopId: item.action.shopId },
-                  )
-                }
-              >
-                {item.action.kind === 'voucher' ? '去看看这张券 →' : '查店内优惠 →'}
-              </button>
+              <div className="c-result-row-actions">
+                <button
+                  type="button"
+                  data-testid={`mystery-action-${item.shopId}`}
+                  onClick={() =>
+                    onAsk(
+                      item.action.kind === 'voucher'
+                        ? '帮我预检这张秒杀券'
+                        : '帮我看看这家店的秒杀券',
+                      'seckill.guarded_buy',
+                      item.action.kind === 'voucher'
+                        ? {
+                            shopId: item.action.shopId,
+                            voucherId: item.action.voucherId,
+                          }
+                        : { shopId: item.action.shopId },
+                    )
+                  }
+                >
+                  {item.action.kind === 'voucher' ? '去看看这张券 →' : '查店内优惠 →'}
+                </button>
+                {onSelectShop && (
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => onSelectShop(item.shopId)}
+                  >
+                    定位门店
+                  </button>
+                )}
+              </div>
             </article>
           ))}
           {card.evidenceGaps.map((g) => (
@@ -439,16 +517,61 @@ export function BusinessResult({
                   {humanizeDetailText(g)}
                 </p>
               ))}
-              <button
-                type="button"
-                onClick={() =>
-                  onAsk('帮我看看这家店的秒杀券', 'seckill.guarded_buy', {
-                    shopId: stop.shopId,
-                  })
-                }
-              >
-                查优惠券 →
-              </button>
+              {(stop.evidenceHash || stop.evidenceSourceIds.length > 0) && (
+                <SmoothDisclosure
+                  ariaLabel={`查看${stop.name}动线依据`}
+                  summary={<span>动线依据与原笔记</span>}
+                >
+                  {stop.evidenceHash && (
+                    <>
+                      <div
+                        className="row-center"
+                        style={{ justifyContent: 'space-between' }}
+                      >
+                        <span className="meta">内容版本校验码</span>
+                        <CopyButton
+                          value={stop.evidenceHash}
+                          label="复制校验码"
+                          onCopied={() => pushToast('已复制校验码', 'success')}
+                        />
+                      </div>
+                      <code>{stop.evidenceHash}</code>
+                    </>
+                  )}
+                  {stop.evidenceSourceIds.map((id) => (
+                    <a
+                      className="c-source"
+                      key={id}
+                      href={`/notes/${encodeURIComponent(id)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      查看原探店笔记 #{id} ↗
+                    </a>
+                  ))}
+                </SmoothDisclosure>
+              )}
+              <div className="c-result-row-actions">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAsk('帮我看看这家店的秒杀券', 'seckill.guarded_buy', {
+                      shopId: stop.shopId,
+                    })
+                  }
+                >
+                  查优惠券 →
+                </button>
+                {onSelectShop && (
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => onSelectShop(stop.shopId)}
+                  >
+                    定位门店
+                  </button>
+                )}
+              </div>
             </article>
           ))}
           {card.evidenceGaps.map((g) => (
@@ -456,6 +579,29 @@ export function BusinessResult({
               {humanizeDetailText(g)}
             </p>
           ))}
+          {card.voteOptions.length > 0 && (
+            <SmoothDisclosure
+              ariaLabel="展开各站备选投票"
+              summary={<span>各站备选对比（{card.voteOptions.length} 家）</span>}
+            >
+              {card.voteOptions.map((opt) => (
+                <article className="c-result-row" key={`${opt.stage}-${opt.shopId}`}>
+                  <div className="c-result-row-head">
+                    <strong>
+                      [{opt.stage}] {opt.label}
+                    </strong>
+                    <b className="tabular">{yuan(opt.finalPricePerPersonCents)} / 人</b>
+                  </div>
+                  <small className="tabular">
+                    原价 {yuan(opt.listPricePerPersonCents)} · 省{' '}
+                    {yuan(opt.savingsPerPersonCents)}
+                  </small>
+                  {opt.pros.length > 0 && <p>亮点：{opt.pros.join('；')}</p>}
+                  {opt.cons.length > 0 && <p>留意：{opt.cons.join('；')}</p>}
+                </article>
+              ))}
+            </SmoothDisclosure>
+          )}
         </section>
       );
     case 'menu_plan_card': {
@@ -525,11 +671,26 @@ export function BusinessResult({
               ))}
             </div>
           )}
-          {card.excludedItems.map((ex) => (
-            <p className="c-gap" key={`${ex.name}-${ex.reason}`}>
-              已排除 {ex.name} · {excludeReasonLabel[ex.reason]}
+          {card.excludedItems.length === 1 && (
+            <p className="c-gap">
+              已排除 {card.excludedItems[0]!.name} ·{' '}
+              {excludeReasonLabel[card.excludedItems[0]!.reason]}
             </p>
-          ))}
+          )}
+          {card.excludedItems.length > 1 && (
+            <SmoothDisclosure
+              ariaLabel="查看已排除菜品明细"
+              summary={
+                <span>已自动排除 {card.excludedItems.length} 道风险/存疑菜品</span>
+              }
+            >
+              {card.excludedItems.map((ex) => (
+                <p className="c-gap" key={`${ex.name}-${ex.reason}`}>
+                  已排除 {ex.name} · {excludeReasonLabel[ex.reason]}
+                </p>
+              ))}
+            </SmoothDisclosure>
+          )}
           {card.couponReference.map((coupon) => (
             <article className="c-result-row" key={coupon.voucherId}>
               <div className="c-result-row-head">
@@ -615,9 +776,9 @@ export function BusinessResult({
           </div>
           <p>{card.summary}</p>
           <small className="meta tabular">
-            库存同步：{card.stock.state}
-            {card.stock.mysqlStock !== null ? ` · MySQL ${card.stock.mysqlStock}` : ''}
-            {card.stock.redisStock !== null ? ` · Redis ${card.stock.redisStock}` : ''}
+            {stockSyncLabel(card.stock.state)}
+            {card.stock.mysqlStock !== null ? ` · 剩余 ${card.stock.mysqlStock} 张` : ''}
+            {card.stock.redisStock !== null ? ` · 在线库存 ${card.stock.redisStock}` : ''}
           </small>
         </section>
       );

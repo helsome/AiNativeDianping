@@ -55,6 +55,20 @@ export function recordRecentRun(
   return next;
 }
 
+export function restoreRecentRuns(
+  userId: string | null | undefined,
+  entries: RecentRunEntry[],
+): RecentRunEntry[] {
+  if (typeof window === 'undefined' || !userId) return [];
+  const next = entries.slice(0, MAX_RECENT_RUNS);
+  try {
+    window.sessionStorage.setItem(keyForUser(userId), JSON.stringify(next));
+  } catch {
+    // Ignore storage restrictions
+  }
+  return next;
+}
+
 export function clearRecentRuns(userId?: string | null): void {
   if (typeof window === 'undefined') return;
   try {

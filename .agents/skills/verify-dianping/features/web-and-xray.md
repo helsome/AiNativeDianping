@@ -10,9 +10,9 @@ Source entry points are `apps/web/src/components/consumer/`, `merchant/`, `xray/
 
 Use a browser automation tool against the real production page, keeping codes and tokens in driver memory. Capture screenshots and resulting real business/storage state.
 
-- Desktop 1280×800 `/`: Fast ranking, grounded dining with hash/original note, pending purchase then consent/approve and confirmed unpaid-order receipt.
+- Desktop 1280×800 `/`: Fast ranking, grounded dining with hash/original note, pending purchase then direct approve and confirmed unpaid-order receipt.
 - Mobile 390×844 `/mobile`: authenticated sign-in card and no horizontal overflow.
-- `/merchant`: four actual roles, evidence/unknowns, approval disabled before consent, reject/edit, approved Java receipt, and actual X-Ray deep link.
+- `/merchant`: four actual roles, evidence/unknowns, direct dual-transaction HITL approval enabled once complete payload is verified (disabled if payload incomplete or in `effect_may_have_completed`), reject/edit, approved Java receipt, and actual X-Ray deep link.
 - `/xray?runId=<uuid>`: persisted route/events/tools/usage/hash evidence. Run the same supported question through both explicit scenes and inspect real traces; a failed fast query remains failed, never a fabricated comparison.
 - Authorized ops user starts and ends the 60-second global drill. A deep consumer request must render a basic ranking and explicit unverified-constraints warning. Browser never receives admin/internal/provider secrets.
 - Session isolation and HITL replay: logging out or switching accounts immediately clears and remounts consumer/merchant workspace state and aborts active streams without leaking prior prompts/errors. Executing an HITL proposal and revisiting `/xray?runId=<uuid>` drains persisted events past historical `awaiting_confirmation` through `run_finished`.

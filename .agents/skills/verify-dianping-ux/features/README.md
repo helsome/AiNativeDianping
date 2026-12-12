@@ -29,3 +29,4 @@ This directory is the maintained user-facing UI/UX verification map for `AiNativ
 - [HITL one-tap actions](./hitl-one-tap-actions.md) — Direct one-tap voucher claim/redeem/refund/UGC publish with zero consent checkboxes or simulation toggles.
 - [Merchant workbench](./merchant-workbench.md) — Desktop and mobile campaign diagnosis + publish, review reply approval, and 14-day attribution metrics.
 - [X-Ray and theme](./xray-and-theme.md) — Run Ledger trace timeline, fast-vs-grounded comparison, degradation switch, and light/dark mode parity.
+- [Live Web UI & Apple Liquid Glass UX](./live-web-ux.md) — Live Next.js `apps/web` verification via `drive-web.mjs` (Command Palette `⌘K`, LIFO `Escape`, slash `/` menu, mobile `390×660` overlay budgets, and context-aware workspace login).

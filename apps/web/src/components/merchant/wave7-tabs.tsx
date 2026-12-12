@@ -14,7 +14,7 @@ import {
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import { checkedResponse } from '../../lib/api';
+import { checkedResponse, type Shop } from '../../lib/api';
 import {
   formatRemainingCountdown,
   formatShortClock,
@@ -23,10 +23,16 @@ import {
   runStatusMeta,
 } from '../../lib/labels';
 import { recordRecentRun } from '../../lib/recent-runs';
-import type { Shop } from '../../lib/api';
 import { canDecide, proposalBlocksNewRun } from '../consumer/cards';
+import { formatDisplayTime } from '../consumer/format';
 import { CONSUMER_API, consumeRun } from '../consumer/stream';
-import { CopyButton, SmoothDisclosure, Spinner } from '../ui/motion';
+import {
+  CopyButton,
+  Skeleton,
+  SmoothDisclosure,
+  Spinner,
+  smoothScrollIntoView,
+} from '../ui/motion';
 import { useToast } from '../ui/toast';
 
 export const replySourceSchema = z.object({
@@ -91,6 +97,21 @@ export const retroCardSchema = retroTotalsSchema.extend({
   evidence: z.array(z.string().regex(/^[a-f0-9]{64}$/u)),
 });
 
+const REPLY_TONE_PRESETS = [
+  {
+    label: '温和致歉 + 整改',
+    text: '请礼貌共情回应近期差评，诚恳致歉并给出具体核查整改方案',
+  },
+  {
+    label: '核查细节 + 回访',
+    text: '请针对顾客提及的菜品与服务细节做实事求是的核查回应，避免模板化，欢迎联系店长复核',
+  },
+  {
+    label: '感谢反馈 + 邀复购',
+    text: '请感谢顾客给出真实建议，说明门店已推进的改进动作并诚挚邀请再次到店体验',
+  },
+] as const;
+
 function candidatesOf(raw: unknown): unknown[] {
   const out: unknown[] = [raw];
   if (raw && typeof raw === 'object') {
@@ -135,16 +156,34 @@ async function jsonPost(path: string, body?: unknown): Promise<unknown> {
 const pct = (rate: number | null) =>
   rate === null ? '—' : `${(rate * 100).toFixed(1)}%`;
 
+function countDelta(current: number, baseline: number): string {
+  const diff = current - baseline;
+  if (diff === 0) return '与基线持平';
+  return diff > 0 ? `较基线 +${diff}` : `较基线 ${diff}`;
+}
+
+function rateDelta(current: number | null, baseline: number | null): string {
+  if (current === null || baseline === null) return `基线 ${pct(baseline)}`;
+  const pp = (current - baseline) * 100;
+  if (Math.abs(pp) < 0.05) return `基线 ${pct(baseline)}（持平）`;
+  const sign = pp > 0 ? '+' : '';
+  return `基线 ${pct(baseline)}（${sign}${pp.toFixed(1)}pp）`;
+}
+
 export function MerchantReplyTab({
   selected,
   ready,
   userId,
+  active = true,
   onBoundary,
+  onExposeStart,
 }: {
   selected: Shop | null;
   ready: boolean | undefined;
   userId: string | undefined;
+  active?: boolean;
   onBoundary?: ((locked: boolean) => void) | undefined;
+  onExposeStart?: ((fn: () => void) => void) | undefined;
 }) {
   const { pushToast } = useToast();
   const [blogId, setBlogId] = useState('');
@@ -153,9 +192,11 @@ export function MerchantReplyTab({
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const controller = useRef<AbortController | null>(null);
+  const proposalRef = useRef<HTMLElement | null>(null);
 
   const [status, setStatus] = useState('尚未启动');
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
   const [runId, setRunId] = useState('');
   const [source, setSource] = useState<z.output<typeof replySourceSchema> | null>(
     null,
@@ -169,12 +210,32 @@ export function MerchantReplyTab({
   > | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const prevShopIdRef = useRef<string | undefined>(selected?.id);
 
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (prevShopIdRef.current !== selected?.id) {
+      prevShopIdRef.current = selected?.id;
+      controller.current?.abort();
+      busyRef.current = false;
+      setBusy(false);
+      setError('');
+      setRunId('');
+      setSource(null);
+      setDraft(null);
+      setProposal(null);
+      setReceipt(null);
+      setUncertain(false);
+      setBlogId('');
+      setParentId('');
+      setStatus('尚未启动');
+    }
+  }, [selected?.id]);
 
   const locked = busy || uncertain || proposalBlocksNewRun(proposal, now);
   useEffect(() => {
@@ -184,6 +245,7 @@ export function MerchantReplyTab({
   function accept(event: AiStreamEvent) {
     if (event.eventType === 'run.failed') {
       setError(humanizeErrorMessage(event.payload.message));
+      setShakeKey((k) => k + 1);
       setStatus('生成未通过');
     }
     if (event.eventType === 'run.status') {
@@ -203,6 +265,9 @@ export function MerchantReplyTab({
     ) {
       setProposal(event.payload);
       setStatus('已生成回复草稿 · 等待审批发布');
+      requestAnimationFrame(() =>
+        smoothScrollIntoView(proposalRef.current, 'nearest'),
+      );
     }
     if (
       event.eventType === 'result_submitted' ||
@@ -268,12 +333,27 @@ export function MerchantReplyTab({
             failure instanceof Error ? failure.message : '请求失败',
           ),
         );
+        setShakeKey((k) => k + 1);
       }
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
   }
+
+  function stopWaiting() {
+    if (!busyRef.current) return;
+    controller.current?.abort();
+    busyRef.current = false;
+    setBusy(false);
+    setStatus('已停止实时等待（可通过运行透视查看记录）');
+  }
+
+  const startRef = useRef(start);
+  startRef.current = start;
+  useEffect(() => {
+    onExposeStart?.(() => void startRef.current());
+  }, [onExposeStart]);
 
   async function refreshProposal() {
     if (!proposal) return null;
@@ -315,8 +395,13 @@ export function MerchantReplyTab({
       if (result.proposalId !== proposal.proposalId) {
         throw new Error('审批回执编号不匹配，请先刷新提案状态。');
       }
-      await refreshProposal();
+      const latest = await refreshProposal();
       for (const event of result.events) accept(event);
+      if (choice === 'reject') {
+        pushToast('已拒绝该回复草稿，可调整基调后重新生成', 'info');
+      } else if (latest?.status === 'executed') {
+        pushToast('商家回复已公开发布', 'success');
+      }
     } catch (failure) {
       setUncertain(true);
       setStatus('结果暂未确认，请先只读刷新状态，切勿重复提交');
@@ -325,6 +410,7 @@ export function MerchantReplyTab({
           failure instanceof Error ? failure.message : '',
         )}`,
       );
+      setShakeKey((k) => k + 1);
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -338,16 +424,30 @@ export function MerchantReplyTab({
     setError('');
     try {
       await refreshProposal();
+      pushToast('已同步最新审批状态', 'info');
     } catch (failure) {
       setError(
         humanizeErrorMessage(
           failure instanceof Error ? failure.message : '刷新失败',
         ),
       );
+      setShakeKey((k) => k + 1);
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
+  }
+
+  function applyTonePreset(label: string, text: string) {
+    if (locked || guidance === text) return;
+    const prev = guidance;
+    setGuidance(text);
+    pushToast(`已切换回应基调：「${label}」`, 'info', {
+      action: {
+        label: '撤销',
+        onClick: () => setGuidance(prev),
+      },
+    });
   }
 
   const parsedProposalDraft = proposal
@@ -369,7 +469,7 @@ export function MerchantReplyTab({
       <div className="od-section-head">
         <div>
           <h2>差评回复合规审批</h2>
-          <p data-testid="merchant-shop-context">
+          <p data-testid={active ? 'merchant-shop-context' : undefined}>
             {selected
               ? `当前门店：${selected.name} · 编撰后经人工确认才会公开发布`
               : '请先在左侧选择门店'}
@@ -377,65 +477,114 @@ export function MerchantReplyTab({
         </div>
         <span
           className={`od-badge ${ready ? 'success' : ''}`}
-          data-testid="merchant-scene-status"
+          data-testid={active ? 'merchant-scene-status' : undefined}
         >
           {ready ? '合规审查就绪' : '检查中'}
         </span>
       </div>
 
-      <div className="od-grid-2">
+      <form
+        className="od-form-stack"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void start();
+        }}
+      >
+        <div className="od-preset-row" aria-label="快速回应基调">
+          <span className="meta">推荐基调：</span>
+          {REPLY_TONE_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              className="od-preset-chip"
+              disabled={locked}
+              onClick={() => applyTonePreset(preset.label, preset.text)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
         <label>
-          探店笔记编号（可选，留空自动抓取最近评论）
+          商家回应基调提示
           <input
-            value={blogId}
-            inputMode="numeric"
+            value={guidance}
+            maxLength={200}
             disabled={locked}
-            placeholder="例如 1"
-            onChange={(e) => setBlogId(e.target.value)}
+            placeholder="填写期望的致歉、核查或补偿口径（按 ⌘+Enter 生成）"
+            onChange={(e) => setGuidance(e.target.value)}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                void start();
+              }
+            }}
           />
         </label>
-        <label>
-          目标评论编号（可选）
-          <input
-            value={parentId}
-            inputMode="numeric"
-            disabled={locked}
-            placeholder="留空自动选最近待回复评论"
-            onChange={(e) => setParentId(e.target.value)}
-          />
-        </label>
-      </div>
 
-      <label>
-        商家回应基调提示
-        <input
-          value={guidance}
-          maxLength={200}
-          disabled={locked}
-          onChange={(e) => setGuidance(e.target.value)}
-        />
-      </label>
-
-      <div className="od-action-bar">
-        <span className="meta" role="status">
-          {status}
-        </span>
-        <button
-          type="button"
-          data-testid="merchant-reply-start"
-          disabled={!selected || !ready || locked}
-          onClick={() => void start()}
+        <SmoothDisclosure
+          ariaLabel="展开指定笔记或评论编号"
+          summary={
+            <span>
+              指定笔记 / 评论编号（可选，默认自动抓取最近待回复评论）
+            </span>
+          }
         >
-          {busy ? (
-            <>
-              <Spinner size={14} />
-              <span>拟稿与核查中…</span>
-            </>
-          ) : (
-            '生成差评回复草稿'
-          )}
-        </button>
-      </div>
+          <div className="od-grid-2">
+            <label>
+              探店笔记编号（可选）
+              <input
+                value={blogId}
+                inputMode="numeric"
+                disabled={locked}
+                placeholder="例如 1"
+                onChange={(e) => setBlogId(e.target.value)}
+              />
+            </label>
+            <label>
+              目标评论编号（可选）
+              <input
+                value={parentId}
+                inputMode="numeric"
+                disabled={locked}
+                placeholder="留空自动选最近待回复评论"
+                onChange={(e) => setParentId(e.target.value)}
+              />
+            </label>
+          </div>
+        </SmoothDisclosure>
+
+        <div className="od-action-bar">
+          <span className="meta" role="status">
+            {status}
+          </span>
+          <div className="row-center">
+            {busy && !proposal && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={stopWaiting}
+              >
+                停止等待
+              </button>
+            )}
+            <button
+              type="submit"
+              data-testid="merchant-reply-start"
+              disabled={!selected || !ready || locked}
+            >
+              {busy ? (
+                <>
+                  <Spinner size={14} />
+                  <span>拟稿与核查中…</span>
+                </>
+              ) : (
+                '生成差评回复草稿'
+              )}
+            </button>
+          </div>
+        </div>
+      </form>
 
       {runId && (
         <div className="row-center">
@@ -456,13 +605,25 @@ export function MerchantReplyTab({
       )}
 
       {error && (
-        <p role="alert" className="error" data-testid="merchant-error">
+        <p
+          key={shakeKey}
+          role="alert"
+          className="error od-error-shake"
+          data-testid={active ? 'merchant-error' : undefined}
+        >
           {error}
         </p>
       )}
 
+      {busy && !source && !proposal && (
+        <div className="od-surface-subtle" aria-label="正在加载原评论与生成合规草稿">
+          <Skeleton style={{ height: 20, width: '48%' }} />
+          <Skeleton style={{ height: 56, width: '100%', marginTop: 10 }} />
+        </div>
+      )}
+
       {source && (
-        <section className="od-surface">
+        <section className="od-surface od-fade-in">
           <h3>原评论证据 · 笔记 #{source.blogId} / 评论 #{source.parentId}</h3>
           <p>{source.complaint}</p>
           <small className="meta">来源证据指纹：{source.sourceHash.slice(0, 16)}…</small>
@@ -470,7 +631,11 @@ export function MerchantReplyTab({
       )}
 
       {proposal && (
-        <section className="od-surface" data-testid="merchant-reply-proposal">
+        <section
+          ref={proposalRef}
+          className={`od-surface od-fade-in ${isUncertainState ? 'tone-warn' : ''}`}
+          data-testid="merchant-reply-proposal"
+        >
           <div className="od-section-head">
             <div>
               <h2>待审批回复草稿</h2>
@@ -545,7 +710,7 @@ export function MerchantReplyTab({
 
       {receipt && (
         <section
-          className="od-surface tone-success"
+          className="od-surface tone-success od-fade-in"
           data-testid="merchant-reply-receipt"
         >
           <h2>回复已公开发布</h2>
@@ -562,10 +727,18 @@ export function MerchantRetroTab({
   selected,
   ready,
   userId,
+  active = true,
+  onBoundary,
+  onJumpTab,
+  onExposeStart,
 }: {
   selected: Shop | null;
   ready: boolean | undefined;
   userId: string | undefined;
+  active?: boolean;
+  onBoundary?: ((locked: boolean) => void) | undefined;
+  onJumpTab?: ((tab: 'campaign' | 'reply') => void) | undefined;
+  onExposeStart?: ((fn: () => void) => void) | undefined;
 }) {
   const { pushToast } = useToast();
   const [voucherId, setVoucherId] = useState('');
@@ -574,16 +747,37 @@ export function MerchantRetroTab({
   const controller = useRef<AbortController | null>(null);
   const [status, setStatus] = useState('选择门店后可一键生成近 14 天核销与口碑复盘');
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
   const [runId, setRunId] = useState('');
   const [retro, setRetro] = useState<z.output<typeof retroCardSchema> | null>(
     null,
   );
+  const prevShopIdRef = useRef<string | undefined>(selected?.id);
 
   useEffect(() => () => controller.current?.abort(), []);
+
+  useEffect(() => {
+    onBoundary?.(busy);
+  }, [busy, onBoundary]);
+
+  useEffect(() => {
+    if (prevShopIdRef.current !== selected?.id) {
+      prevShopIdRef.current = selected?.id;
+      controller.current?.abort();
+      busyRef.current = false;
+      setBusy(false);
+      setError('');
+      setRunId('');
+      setRetro(null);
+      setVoucherId('');
+      setStatus('选择门店后可一键生成近 14 天核销与口碑复盘');
+    }
+  }, [selected?.id]);
 
   function accept(event: AiStreamEvent) {
     if (event.eventType === 'run.failed') {
       setError(humanizeErrorMessage(event.payload.message));
+      setShakeKey((k) => k + 1);
       setStatus('复盘未完成');
     }
     if (event.eventType === 'run.status') {
@@ -649,6 +843,7 @@ export function MerchantRetroTab({
             failure instanceof Error ? failure.message : '复盘失败',
           ),
         );
+        setShakeKey((k) => k + 1);
       }
     } finally {
       busyRef.current = false;
@@ -656,12 +851,26 @@ export function MerchantRetroTab({
     }
   }
 
+  function stopWaiting() {
+    if (!busyRef.current) return;
+    controller.current?.abort();
+    busyRef.current = false;
+    setBusy(false);
+    setStatus('已停止实时等待（可通过运行透视查看记录）');
+  }
+
+  const startRef = useRef(start);
+  startRef.current = start;
+  useEffect(() => {
+    onExposeStart?.(() => void startRef.current());
+  }, [onExposeStart]);
+
   return (
     <div className="od-form-stack">
       <div className="od-section-head">
         <div>
           <h2>活动复盘归因</h2>
-          <p data-testid="merchant-shop-context">
+          <p data-testid={active ? 'merchant-shop-context' : undefined}>
             {selected
               ? `当前门店：${selected.name} · 真实核销与退款率仅依据已认证订单统计`
               : '请先在左侧选择门店'}
@@ -669,43 +878,66 @@ export function MerchantRetroTab({
         </div>
         <span
           className={`od-badge ${ready ? 'success' : ''}`}
-          data-testid="merchant-scene-status"
+          data-testid={active ? 'merchant-scene-status' : undefined}
         >
           {ready ? '复盘引擎就绪' : '检查中'}
         </span>
       </div>
 
-      <label>
-        指定优惠券编号（可选，留空统计全部活动券）
-        <input
-          value={voucherId}
-          inputMode="numeric"
-          disabled={busy}
-          placeholder="例如 1001（留空聚合全店）"
-          onChange={(e) => setVoucherId(e.target.value)}
-        />
-      </label>
-
-      <div className="od-action-bar">
-        <span className="meta" role="status">
-          {status}
-        </span>
-        <button
-          type="button"
-          data-testid="merchant-retro-start"
-          disabled={!selected || !ready || busy}
-          onClick={() => void start()}
+      <form
+        className="od-form-stack"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void start();
+        }}
+      >
+        <SmoothDisclosure
+          ariaLabel="展开指定优惠券编号"
+          summary={<span>指定单张优惠券编号（可选，默认汇总全店）</span>}
         >
-          {busy ? (
-            <>
-              <Spinner size={14} />
-              <span>生成中…</span>
-            </>
-          ) : (
-            '生成活动复盘'
-          )}
-        </button>
-      </div>
+          <label>
+            优惠券编号（可选）
+            <input
+              value={voucherId}
+              inputMode="numeric"
+              disabled={busy}
+              placeholder="例如 1001（留空聚合全店）"
+              onChange={(e) => setVoucherId(e.target.value)}
+            />
+          </label>
+        </SmoothDisclosure>
+
+        <div className="od-action-bar">
+          <span className="meta" role="status">
+            {status}
+          </span>
+          <div className="row-center">
+            {busy && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={stopWaiting}
+              >
+                停止等待
+              </button>
+            )}
+            <button
+              type="submit"
+              data-testid="merchant-retro-start"
+              disabled={!selected || !ready || busy}
+            >
+              {busy ? (
+                <>
+                  <Spinner size={14} />
+                  <span>生成中…</span>
+                </>
+              ) : (
+                '生成活动复盘'
+              )}
+            </button>
+          </div>
+        </div>
+      </form>
 
       {runId && (
         <div className="row-center">
@@ -726,19 +958,36 @@ export function MerchantRetroTab({
       )}
 
       {error && (
-        <p role="alert" className="error" data-testid="merchant-error">
+        <p
+          key={shakeKey}
+          role="alert"
+          className="error od-error-shake"
+          data-testid={active ? 'merchant-error' : undefined}
+        >
           {error}
         </p>
       )}
 
+      {busy && !retro && (
+        <div className="od-metrics-strip cols-5" aria-label="正在汇总复盘数据">
+          <Skeleton style={{ height: 74 }} />
+          <Skeleton style={{ height: 74 }} />
+          <Skeleton style={{ height: 74 }} />
+          <Skeleton style={{ height: 74 }} />
+          <Skeleton style={{ height: 74 }} />
+        </div>
+      )}
+
       {retro && (
-        <section className="od-surface" data-testid="merchant-retro-card">
+        <section className="od-surface od-fade-in" data-testid="merchant-retro-card">
           <div className="od-section-head">
             <div>
               <h3>本期活动表现 vs 历史基线</h3>
               <p className="tabular meta">
-                统计窗 {retro.statsWindow.from} 至 {retro.statsWindow.to} · 基线窗{' '}
-                {retro.baseline.statsWindow.from} 至 {retro.baseline.statsWindow.to}
+                统计窗 {formatDisplayTime(retro.statsWindow.from)} 至{' '}
+                {formatDisplayTime(retro.statsWindow.to)} · 基线窗{' '}
+                {formatDisplayTime(retro.baseline.statsWindow.from)} 至{' '}
+                {formatDisplayTime(retro.baseline.statsWindow.to)}
               </p>
             </div>
             <span className="od-badge accent">
@@ -746,47 +995,59 @@ export function MerchantRetroTab({
             </span>
           </div>
 
+          {retro.voucherSold === 0 && (
+            <p className="od-notice" style={{ marginBottom: 16 }}>
+              本期暂无售出记录：建议先核查差评痛点，再前往「策划上架」设定更具吸引力的午市或招牌体验券。
+            </p>
+          )}
+
           <div className="od-metrics-strip cols-5" style={{ marginBottom: 16 }}>
             <div className="od-metric">
               <span className="label">总售出</span>
               <strong className="tabular">{retro.voucherSold}</strong>
-              <small className="meta tabular">基线 {retro.baseline.voucherSold}</small>
+              <small className="meta tabular">
+                基线 {retro.baseline.voucherSold} · {countDelta(retro.voucherSold, retro.baseline.voucherSold)}
+              </small>
             </div>
             <div className="od-metric">
               <span className="label">已核销</span>
               <strong className="tabular">{retro.redeemedCount}</strong>
-              <small className="meta tabular">基线 {retro.baseline.redeemedCount}</small>
+              <small className="meta tabular">
+                基线 {retro.baseline.redeemedCount} · {countDelta(retro.redeemedCount, retro.baseline.redeemedCount)}
+              </small>
             </div>
             <div className="od-metric">
               <span className="label">核销率</span>
               <strong className="tabular">{pct(retro.redemptionRate)}</strong>
               <small className="meta tabular">
-                基线 {pct(retro.baseline.redemptionRate)}
+                {rateDelta(retro.redemptionRate, retro.baseline.redemptionRate)}
               </small>
             </div>
             <div className="od-metric">
               <span className="label">已退款</span>
               <strong className="tabular">{retro.refundedCount}</strong>
-              <small className="meta tabular">基线 {retro.baseline.refundedCount}</small>
+              <small className="meta tabular">
+                基线 {retro.baseline.refundedCount} · {countDelta(retro.refundedCount, retro.baseline.refundedCount)}
+              </small>
             </div>
             <div className="od-metric">
               <span className="label">退款率</span>
               <strong className="tabular">{pct(retro.refundRate)}</strong>
               <small className="meta tabular">
-                基线 {pct(retro.baseline.refundRate)}
+                {rateDelta(retro.refundRate, retro.baseline.refundRate)}
               </small>
             </div>
           </div>
 
           <div className="od-compare-grid" style={{ marginBottom: 16 }}>
-            <div className="od-surface" style={{ padding: 14 }}>
+            <div className="od-surface-subtle">
               <strong>本期探店与评价声量</strong>
               <p className="tabular" style={{ margin: '6px 0 0' }}>
                 笔记 {retro.reviews.campaign.blogs} 篇 · 评论{' '}
                 {retro.reviews.campaign.comments} 条
               </p>
             </div>
-            <div className="od-surface" style={{ padding: 14 }}>
+            <div className="od-surface-subtle">
               <strong>基线期探店与评价声量</strong>
               <p className="tabular" style={{ margin: '6px 0 0' }}>
                 笔记 {retro.reviews.baseline.blogs} 篇 · 评论{' '}
@@ -836,6 +1097,28 @@ export function MerchantRetroTab({
               </div>
             ))}
           </SmoothDisclosure>
+
+          {onJumpTab && (
+            <div className="od-action-bar">
+              <span className="meta">下一步建议：结合复盘表现调整活动方案或响应差评</span>
+              <div className="row-center">
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => onJumpTab('campaign')}
+                >
+                  基于复盘策划新活动 →
+                </button>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={() => onJumpTab('reply')}
+                >
+                  去处理差评回复 →
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>
